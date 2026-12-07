@@ -1,0 +1,345 @@
+/* Core game logic: state machine, waves, combat, pickups, shop actions. */
+(function () {
+  const ZS = (window.ZS = window.ZS || {});
+  const C = ZS.CFG, U = ZS.U, World = ZS.World;
+
+  const Game = {
+    state: 'menu', // menu | playing | paused | shop | dying | gameover
+    canvas: null, ctx: null, vw: 480, vh: C.VIEW_H,
+    cam: { x: 0, y: 0, fx: 0, fy: 0 }, shake: 0, hurtFlash: 0, menuT: 0,
+    player: null, zombies: [], bullets: [], pickups: [], fx: new ZS.Effects(),
+    coins: 0, score: 0, wave: 0, stats: null,
+    waveState: 'prep', prepT: 0, clearT: 0, spawnQueue: [], spawnTimer: 0, spawnInterval: 1, maxAlive: 15, deathT: 0,
+    best: U.store.get('zs2d_best', { score: 0, wave: 0 }),
+
+    init(canvas) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext('2d');
+      this.resize();
+      window.addEventListener('resize', () => this.resize());
+      this.resetStats();
+    },
+
+    resize() {
+      const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      this.vh = C.VIEW_H;
+      this.vw = U.clamp(Math.ceil(this.vh * aspect), 320, 1000);
+      this.canvas.width = this.vw; this.canvas.height = this.vh;
+      this.ctx.imageSmoothingEnabled = false;
+    },
+
+    resetStats() { this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType: { walker: 0, runner: 0, brute: 0 } }; },
+
+    mouseWorldX() { return this.cam.x + ZS.Input.mouse.x; },
+    mouseWorldY() { return this.cam.y + ZS.Input.mouse.y; },
+    addShake(n) { this.shake = Math.min(6, this.shake + n); },
+
+    // ---------- Flow ----------
+    newGame() {
+      this.player = new ZS.Player(World.spawn.x, World.spawn.y);
+      this.zombies = []; this.bullets = []; this.pickups = []; this.fx.clear();
+      this.coins = 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
+      this.resetStats();
+      ZS.Input.reset();
+      this.cam.fx = this.player.x - this.vw / 2; this.cam.fy = this.player.y - this.vh / 2;
+      this.state = 'playing';
+      this.startWave(1);
+      ZS.UI.show(null);
+    },
+
+    startWave(n) {
+      this.wave = n;
+      const total = Math.round(6 + n * 3.5 + n * n * 0.25);
+      const brutePct = n >= 4 ? Math.min(0.05 + (n - 4) * 0.015, 0.22) : 0;
+      const runnerPct = n >= 2 ? Math.min(0.12 + (n - 2) * 0.03, 0.45) : 0;
+      const q = [];
+      for (let i = 0; i < total; i++) {
+        const r = Math.random();
+        q.push(r < brutePct ? 'brute' : r < brutePct + runnerPct ? 'runner' : 'walker');
+      }
+      if (n % 5 === 0) for (let i = 0; i < Math.floor(n / 5) + 1; i++) q.push('brute');
+      // Shuffle so brutes arrive throughout the wave.
+      for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+      this.spawnQueue = q;
+      this.spawnInterval = Math.max(0.25, 1.1 - n * 0.06);
+      this.maxAlive = Math.min(60, 14 + n * 3);
+      this.spawnTimer = 0;
+      this.waveState = 'prep'; this.prepT = 2.2;
+
+      // Free pistol resupply and loot in houses.
+      const p = this.player;
+      p.reserve.pistol = Math.min(C.WEAPONS.pistol.maxReserve, p.reserve.pistol + 24);
+      this.spawnHouseLoot();
+      ZS.UI.banner('WAVE ' + n, n % 5 === 0 ? 'Boss wave - brutes incoming!' : total + ' zombies approaching');
+      ZS.Audio.play('wave');
+    },
+
+    spawnHouseLoot() {
+      const houses = World.houses.slice().sort(() => Math.random() - 0.5).slice(0, 4);
+      houses.forEach((h) => {
+        if (this.pickups.some((pk) => pk.house === h)) return;
+        const x = h.x + h.w / 2 + U.rand(-10, 10), y = h.y + h.h / 2 + U.rand(-6, 6);
+        const r = Math.random();
+        if (r < 0.4) { for (let i = 0; i < 3; i++) this.addPickup('coin', x + i * 5 - 5, y, { v: 6 + this.wave, house: h, life: 999 }); }
+        else if (r < 0.75) this.addPickup('ammo', x, y, { w: this.randomOwnedWeapon(), house: h, life: 999 });
+        else this.addPickup('health', x, y, { v: 30, house: h, life: 999 });
+      });
+    },
+
+    randomOwnedWeapon() {
+      const owned = C.WEAPON_ORDER.filter((k) => this.player.owned[k]);
+      return U.pick(owned);
+    },
+
+    addPickup(type, x, y, o) {
+      this.pickups.push(Object.assign({ type, x, y, v: 1, w: 'pistol', life: 30, bob: U.rand(0, 6), vx: U.rand(-25, 25), vy: U.rand(-25, 25), spd: 0 }, o));
+    },
+
+    togglePause() {
+      if (this.state === 'playing') { this.state = 'paused'; ZS.Input.reset(); ZS.UI.show('pause'); }
+      else if (this.state === 'paused') this.resume();
+    },
+    resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
+    toMenu() { this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+
+    openShop() {
+      this.state = 'shop'; ZS.Input.reset();
+      ZS.UI.showShop();
+      ZS.Audio.play('clear');
+    },
+    closeShopAndStart() {
+      if (this.state !== 'shop') return;
+      this.state = 'playing'; ZS.Input.reset();
+      ZS.UI.show(null);
+      this.startWave(this.wave + 1);
+    },
+
+    gameOver() {
+      this.state = 'dying'; this.deathT = 1.4;
+      ZS.Audio.play('gameover');
+      this.fx.burst(this.player.x, this.player.y, 24, '#a01818');
+      this.fx.decals.push({ kind: 'blood', x: this.player.x, y: this.player.y, r: 7, color: '#7a1010', life: 60 });
+      const newBest = this.score > this.best.score;
+      if (newBest || this.wave > this.best.wave) {
+        this.best = { score: Math.max(this.score, this.best.score), wave: Math.max(this.wave, this.best.wave) };
+        U.store.set('zs2d_best', this.best);
+      }
+      this.newBest = newBest;
+    },
+
+    // ---------- Shop ----------
+    upgradeCost(u) { return u.base + u.step * this.player.up[u.id]; },
+
+    buy(kind, id) {
+      const p = this.player;
+      let cost = 0, ok = false;
+      if (kind === 'upgrade') {
+        const u = C.UPGRADES.find((x) => x.id === id);
+        cost = this.upgradeCost(u);
+        if (p.up[id] >= u.max || this.coins < cost) return false;
+        p.up[id]++;
+        if (id === 'health') { p.maxHp += 25; p.heal(25); }
+        ok = true;
+      } else if (kind === 'weapon') {
+        const w = C.WEAPONS[id]; cost = w.price;
+        if (p.owned[id] || this.coins < cost) return false;
+        p.owned[id] = true; p.mag[id] = p.magSize(id); p.reserve[id] = w.startReserve;
+        p.setWeapon(id); ok = true;
+      } else if (kind === 'ammo') {
+        const w = C.WEAPONS[id]; cost = w.ammoPrice;
+        if (!p.owned[id] || p.reserve[id] >= w.maxReserve || this.coins < cost) return false;
+        p.reserve[id] = w.maxReserve; ok = true;
+      } else if (kind === 'heal') {
+        cost = C.HEAL_PRICE;
+        if (p.hp >= p.maxHp || this.coins < cost) return false;
+        p.hp = p.maxHp; ok = true;
+      }
+      if (ok) { this.coins -= cost; ZS.Audio.play('buy'); }
+      return ok;
+    },
+
+    // ---------- Update ----------
+    update(dt) {
+      this.hurtFlash = Math.max(0, this.hurtFlash - dt * 1.5);
+      this.shake = Math.max(0, this.shake - dt * 14);
+
+      if (this.state === 'menu') { this.menuT += dt; return; }
+      if (this.state === 'paused' || this.state === 'shop' || this.state === 'gameover') return;
+
+      const p = this.player;
+      if (this.state === 'dying') {
+        this.fx.update(dt); this.updateZombies(dt); this.updateCamera(dt);
+        this.deathT -= dt;
+        if (this.deathT <= 0) { this.state = 'gameover'; ZS.UI.showGameOver(); }
+        return;
+      }
+
+      this.stats.time += dt;
+      p.update(dt, this);
+      World.updateRoofs(p.x, p.y, dt);
+      this.updateWave(dt);
+      this.updateZombies(dt);
+      this.updateBullets(dt);
+      this.updatePickups(dt);
+      this.fx.update(dt);
+      this.updateCamera(dt);
+      if (p.dead) this.gameOver();
+    },
+
+    updateWave(dt) {
+      if (this.waveState === 'prep') {
+        this.prepT -= dt;
+        if (this.prepT <= 0) this.waveState = 'active';
+        return;
+      }
+      if (this.waveState === 'active') {
+        this.spawnTimer -= dt;
+        if (this.spawnQueue.length && this.zombies.length < this.maxAlive && this.spawnTimer <= 0) {
+          if (this.spawnZombie(this.spawnQueue[this.spawnQueue.length - 1])) this.spawnQueue.pop();
+          this.spawnTimer = this.spawnInterval * U.rand(0.7, 1.3);
+        }
+        if (!this.spawnQueue.length && !this.zombies.length) {
+          this.waveState = 'clear'; this.clearT = 1.8;
+          const bonus = 10 + this.wave * 5;
+          this.coins += bonus; this.stats.coinsEarned += bonus; this.score += this.wave * 50;
+          ZS.UI.banner('WAVE ' + this.wave + ' CLEARED', '+' + bonus + ' coins bonus');
+          ZS.Audio.play('clear');
+        }
+      } else if (this.waveState === 'clear') {
+        this.clearT -= dt;
+        if (this.clearT <= 0) this.openShop();
+      }
+    },
+
+    spawnZombie(type) {
+      const p = this.player;
+      const minD = Math.hypot(this.vw, this.vh) / 2 + 24;
+      for (let i = 0; i < 30; i++) {
+        const a = Math.random() * Math.PI * 2, d = minD + U.rand(0, 90);
+        const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
+        if (x < 14 || y < 14 || x > World.w - 14 || y > World.h - 14) continue;
+        if (World.inHouse(x, y, 6) || !World.isFree(x, y, 9)) continue;
+        this.zombies.push(new ZS.Zombie(type, x, y, this.wave));
+        return true;
+      }
+      return false;
+    },
+
+    updateZombies(dt) {
+      const zs = this.zombies;
+      for (let i = 0; i < zs.length; i++) zs[i].update(dt, this, zs);
+      for (let i = zs.length - 1; i >= 0; i--) {
+        if (zs[i].dead) { this.killZombie(zs[i]); zs.splice(i, 1); }
+      }
+    },
+
+    killZombie(z) {
+      const d = C.ZOMBIES[z.type];
+      this.stats.kills++; this.stats.byType[z.type]++;
+      this.score += d.score + this.wave;
+      this.fx.corpse(z);
+      ZS.Audio.play('zdie');
+      this.addShake(z.type === 'brute' ? 3 : 0.8);
+      // Coins
+      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (1 + 0.04 * (this.wave - 1)));
+      const pieces = Math.min(4, Math.max(1, Math.ceil(total / 6)));
+      for (let i = 0; i < pieces; i++) {
+        this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
+      }
+      // Ammo / health drops
+      const p = this.player;
+      const totalAmmo = C.WEAPON_ORDER.reduce((s, k) => s + (p.owned[k] ? p.reserve[k] + p.mag[k] : 0), 0);
+      const ammoOnGround = this.pickups.some((pk) => pk.type === 'ammo');
+      if (Math.random() < 0.18 || (totalAmmo <= 0 && !ammoOnGround)) {
+        this.addPickup('ammo', z.x, z.y, { w: totalAmmo <= 0 ? 'pistol' : this.randomOwnedWeapon() });
+      }
+      if (Math.random() < 0.07) this.addPickup('health', z.x, z.y, { v: 25 });
+    },
+
+    updateBullets(dt) {
+      const bs = this.bullets, zs = this.zombies;
+      for (let i = bs.length - 1; i >= 0; i--) {
+        const b = bs[i];
+        b.px = b.x; b.py = b.y;
+        const dist = Math.hypot(b.vx, b.vy) * dt;
+        const steps = Math.max(1, Math.ceil(dist / 2.5));
+        const sx = (b.vx * dt) / steps, sy = (b.vy * dt) / steps;
+        let dead = false;
+        for (let s = 0; s < steps && !dead; s++) {
+          b.x += sx; b.y += sy;
+          if (World.blocked(b.x, b.y)) {
+            this.fx.spark(b.x, b.y, -b.vx, -b.vy, 3, '#cfcfcf');
+            dead = true; break;
+          }
+          for (let j = 0; j < zs.length; j++) {
+            const z = zs[j];
+            if (z.dead) continue;
+            const dx = z.x - b.x, dy = z.y - b.y, r = z.radius + 1;
+            if (dx * dx + dy * dy < r * r) {
+              z.damage(b.dmg, this, Math.atan2(b.vy, b.vx));
+              this.stats.hits++;
+              dead = true; break;
+            }
+          }
+        }
+        b.life -= dt;
+        if (dead || b.life <= 0) bs.splice(i, 1);
+      }
+    },
+
+    updatePickups(dt) {
+      const p = this.player, pk = this.pickups;
+      const vacuum = this.waveState === 'clear';
+      const range = vacuum ? 9999 : p.pickupRange();
+      for (let i = pk.length - 1; i >= 0; i--) {
+        const o = pk[i];
+        o.life -= dt; o.bob += dt * 4;
+        o.x += o.vx * dt; o.y += o.vy * dt;
+        o.vx *= Math.max(0, 1 - 6 * dt); o.vy *= Math.max(0, 1 - 6 * dt);
+        if (o.life <= 0) { pk.splice(i, 1); continue; }
+
+        const w = C.WEAPONS[o.w];
+        const canTake = o.type === 'coin' ||
+          (o.type === 'ammo' && p.owned[o.w] && p.reserve[o.w] < w.maxReserve) ||
+          (o.type === 'health' && p.hp < p.maxHp);
+        const d = Math.hypot(p.x - o.x, p.y - o.y);
+        if (canTake && d < range) {
+          o.spd = Math.min(260, o.spd + 600 * dt);
+          const a = Math.atan2(p.y - o.y, p.x - o.x);
+          o.x += Math.cos(a) * o.spd * dt; o.y += Math.sin(a) * o.spd * dt;
+        }
+        if (canTake && d < 8) this.collect(o, i);
+      }
+    },
+
+    collect(o, idx) {
+      const p = this.player;
+      if (o.type === 'coin') {
+        this.coins += o.v; this.stats.coinsEarned += o.v;
+        ZS.Audio.play('coin');
+      } else if (o.type === 'ammo') {
+        const w = C.WEAPONS[o.w];
+        p.reserve[o.w] = Math.min(w.maxReserve, p.reserve[o.w] + w.pickup);
+        this.fx.text(p.x, p.y - 12, '+' + w.pickup + ' ' + w.name, '#e0c060');
+        ZS.Audio.play('pickup');
+      } else {
+        p.heal(o.v);
+        this.fx.text(p.x, p.y - 12, '+' + o.v + ' HP', '#ff7a7a');
+        ZS.Audio.play('pickup');
+      }
+      this.pickups.splice(idx, 1);
+    },
+
+    updateCamera(dt) {
+      const p = this.player, m = ZS.Input.mouse;
+      const tx = p.x + (m.x - this.vw / 2) * 0.18 - this.vw / 2;
+      const ty = p.y + (m.y - this.vh / 2) * 0.18 - this.vh / 2;
+      const k = Math.min(1, dt * 8);
+      this.cam.fx += (tx - this.cam.fx) * k; this.cam.fy += (ty - this.cam.fy) * k;
+      this.cam.x = U.clamp(Math.round(this.cam.fx), 0, Math.max(0, World.w - this.vw));
+      this.cam.y = U.clamp(Math.round(this.cam.fy), 0, Math.max(0, World.h - this.vh));
+    },
+  };
+
+  ZS.Game = Game;
+})();
