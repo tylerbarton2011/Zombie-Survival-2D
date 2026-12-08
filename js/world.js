@@ -158,6 +158,16 @@
       return false;
     },
 
+    // Is there a clear line between two points (no wall or trunk)?
+    lineClear(x0, y0, x1, y1) {
+      const d = Math.hypot(x1 - x0, y1 - y0), steps = Math.ceil(d / 5);
+      for (let i = 1; i < steps; i++) {
+        const t = i / steps;
+        if (this.blocked(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t)) return false;
+      }
+      return true;
+    },
+
     // Free point for spawning things (not inside obstacles).
     isFree(x, y, radius) {
       const probe = { x, y, radius };

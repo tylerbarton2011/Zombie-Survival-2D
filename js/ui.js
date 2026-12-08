@@ -5,14 +5,16 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'howto', 'pause', 'shop', 'gameover'],
+    screens: ['menu', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium',
     cache: {}, bannerTimer: null,
 
     init() {
       const G = ZS.Game, A = ZS.Audio;
       const on = (id, fn) => $(id).addEventListener('click', () => { A.init(); A.play('click'); fn(); });
 
-      on('btn-play', () => G.newGame());
+      on('btn-play', () => G.openBuildSelect());
+      on('btn-build-start', () => G.newGame(this.selected));
+      on('btn-build-back', () => this.show('menu'));
       on('btn-howto', () => this.show('howto'));
       on('btn-howto-back', () => this.show('menu'));
       on('btn-sound', () => this.toggleSound());
@@ -22,7 +24,7 @@
       on('btn-pause-sound', () => this.toggleSound());
       on('btn-pause-menu', () => G.toMenu());
       on('btn-next-wave', () => G.closeShopAndStart());
-      on('btn-again', () => G.newGame());
+      on('btn-again', () => G.openBuildSelect());
       on('btn-go-menu', () => G.toMenu());
 
       // Weapon slots in the HUD.
@@ -34,9 +36,56 @@
         wrap.appendChild(d);
       });
 
+      this.buildCards();
       this.refreshSoundLabels();
       $('best-score').textContent = this.bestText();
       this.show('menu');
+    },
+
+    // ---------- Build select ----------
+    silhouette(sw, hw, hr) {
+      return '<svg viewBox="0 0 100 120"><circle cx="50" cy="24" r="' + hr + '"/>' +
+        '<path d="M' + (50 - sw) + ' 46 Q50 40 ' + (50 + sw) + ' 46 L' + (50 + sw + 4) + ' 92 L' + (50 + sw - 8) + ' 92 L' + (50 + hw) + ' 66 L' + (50 + hw - 2) + ' 116 L52 116 L52 84 L48 84 L48 116 L' + (50 - hw + 2) + ' 116 L' + (50 - hw) + ' 66 L' + (50 - sw + 8) + ' 92 L' + (50 - sw - 4) + ' 92 Z"/></svg>';
+    },
+
+    buildCards() {
+      const wrap = $('build-cards'); wrap.innerHTML = '';
+      const shape = { light: [20, 14, 9], medium: [26, 18, 10], heavy: [36, 26, 12] };
+      C.BUILD_ORDER.forEach((id) => {
+        const b = C.BUILDS[id], sh = shape[id];
+        const el = document.createElement('div');
+        el.className = 'build-card'; el.dataset.build = id;
+        el.innerHTML = '<div class="bc-title">' + b.name + '</div>' +
+          '<div class="bc-fig">' + this.silhouette(sh[0], sh[1], sh[2]) + '<span class="bc-key">' + b.key + '</span></div>' +
+          '<div class="bc-body"><p class="bc-tag">' + b.tagline + '</p>' +
+          '<h4>Traits</h4><ul>' + b.traits.map((t) => '<li>' + t + '</li>').join('') + '</ul>' +
+          '<h4>Abilities</h4><ul class="abil">' + b.abilities.map((a, i) => '<li><b>' + (i ? 'E' : 'Q') + '</b> ' + C.ABILITIES[a].name + ' <span>- ' + C.ABILITIES[a].desc + '</span></li>').join('') + '</ul></div>';
+        el.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.selectBuild(id); });
+        wrap.appendChild(el);
+      });
+      this.selectBuild(ZS.Game.build);
+    },
+
+    selectBuild(id) {
+      if (!C.BUILDS[id]) return;
+      this.selected = id;
+      document.querySelectorAll('.build-card').forEach((c) => c.classList.toggle('selected', c.dataset.build === id));
+    },
+
+    showBuilds() { this.selectBuild(ZS.Game.build); this.show('builds'); },
+
+    // HUD ability boxes for the chosen build
+    setupAbilities() {
+      const p = ZS.Game.player, wrap = $('abilities');
+      wrap.innerHTML = '';
+      p.abil.forEach((a, i) => {
+        const d = document.createElement('div');
+        d.className = 'ability'; d.id = 'abil-' + i;
+        d.innerHTML = '<span class="ak">' + (i ? 'E' : 'Q') + '</span><div class="an">' + C.ABILITIES[a.id].name + '</div><div class="at"></div><div class="cd"></div>';
+        wrap.appendChild(d);
+      });
+      $('build-label').textContent = p.B.name.toUpperCase();
+      this.cache.abilities = null;
     },
 
     bestText() {
@@ -45,6 +94,7 @@
     },
 
     show(name) {
+      this.current = name;
       this.screens.forEach((s) => $(s).classList.toggle('show', s === name));
       if (name === 'menu') $('best-score').textContent = this.bestText();
       document.body.classList.toggle('in-game', !!ZS.Game.player && ZS.Game.state !== 'menu');
@@ -134,7 +184,8 @@
       const acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
       $('go-wave').textContent = G.wave;
       $('go-score').textContent = G.score;
-      $('go-kills').textContent = s.kills + '  (W ' + s.byType.walker + ' / R ' + s.byType.runner + ' / B ' + s.byType.brute + ')';
+      const parts = Object.keys(s.byType).filter((k) => s.byType[k] > 0).map((k) => C.ZOMBIES[k].name + ' ' + s.byType[k]);
+      $('go-kills').textContent = s.kills + (parts.length ? '  (' + parts.join(', ') + ')' : '');
       $('go-coins').textContent = s.coinsEarned;
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
@@ -165,6 +216,19 @@
       set('stat-coins', '$ ' + G.coins);
       const left = G.zombies.length + G.spawnQueue.length;
       set('stat-left', 'ZOMBIES ' + left);
+
+      p.abil.forEach((a, i) => {
+        const el = $('abil-' + i);
+        if (!el) return;
+        const def = C.ABILITIES[a.id], act = p.activeFrac(a.id);
+        const key = a.cd > 0 ? Math.ceil(a.cd) + ':' + act : 'ready:' + act;
+        if (el.dataset.k === key) return;
+        el.dataset.k = key;
+        el.classList.toggle('ready', a.cd <= 0);
+        el.classList.toggle('active', act > 0);
+        el.querySelector('.at').textContent = act > 0 ? Math.ceil(act * def.dur) + 's' : a.cd > 0 ? Math.ceil(a.cd) + 's' : 'READY';
+        el.querySelector('.cd').style.height = a.cd > 0 ? Math.round((a.cd / def.cd) * 100) + '%' : '0';
+      });
 
       const k = p.cur, w = C.WEAPONS[k];
       const ammo = p.reloadT > 0 ? 'RELOADING' : p.mag[k] + ' / ' + p.reserve[k];

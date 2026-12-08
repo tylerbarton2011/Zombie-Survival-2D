@@ -38,15 +38,16 @@
     });
   }
 
-  // ---- Player (faces +x). Frames: 0 idle, 1 and 2 walking.
-  function playerFrame(f) {
+  // ---- Player (faces +x). Frames: 0 idle, 1 and 2 walking. Coloured per build.
+  function playerFrame(f, jacket, dark, heavy) {
     const d = [0, 2, -2][f];
     return mk(16, 16, (g, p) => {
       p('#222a33', 5 + d, 2, 4, 3); p('#222a33', 5 - d, 11, 4, 3); // boots
       p('#5a4a32', 3, 5, 3, 6); // backpack
-      p('#3b6ea8', 5, 3, 6, 10); p('#2f5788', 5, 3, 2, 10); // torso
-      p('#3b6ea8', 9, 3, 3, 2); p('#3b6ea8', 11, 4, 3, 2); p('#e0ac69', 13, 5, 2, 2); // arm
-      p('#3b6ea8', 9, 11, 3, 2); p('#3b6ea8', 11, 10, 3, 2); p('#e0ac69', 13, 9, 2, 2); // arm
+      p(jacket, 5, 3, 6, 10); p(dark, 5, 3, 2, 10); // torso
+      if (heavy) { p('#9a9ca6', 6, 4, 4, 2); p('#9a9ca6', 6, 10, 4, 2); p('#34363e', 4, 3, 1, 10); } // armour plates
+      p(jacket, 9, 3, 3, 2); p(jacket, 11, 4, 3, 2); p('#e0ac69', 13, 5, 2, 2); // arm
+      p(jacket, 9, 11, 3, 2); p(jacket, 11, 10, 3, 2); p('#e0ac69', 13, 9, 2, 2); // arm
       p('#e0ac69', 6, 6, 6, 4); p('#e0ac69', 7, 5, 4, 6); // head
       p('#4a2f1a', 5, 6, 5, 4); p('#4a2f1a', 6, 5, 4, 6); // hair
       p('#c0392b', 9, 5, 1, 6); // bandana
@@ -75,12 +76,22 @@
       p(o.hair, hx, hy + 1, Math.ceil(hw / 2), hw - 2);
       p('#ff2a2a', hx + hw - 1, hy + 1, 1, 1); p('#ff2a2a', hx + hw - 1, hy + hw - 2, 1, 1);
       p('#3a0d0d', hx + hw - 1, hy + Math.floor(hw / 2), 1, 1);
+      if (o.extra) o.extra(g, p, c, f);
     });
   }
 
   const ZDEF = {
     walker: { size: 16, skin: '#7ea65a', shirt: '#5b6c7d', shade: '#46566a', hair: '#2f2a22', boot: '#4a3a2a', tw: 6, th: 10, foot: 4, al: 5, at: 2, hw: 6, stride: 2 },
     runner: { size: 16, skin: '#a6b85a', shirt: '#8a2f2f', shade: '#6d2020', hair: '#1c1c1c', boot: '#2a2a2a', tw: 5, th: 8, foot: 4, al: 5, at: 2, hw: 5, stride: 3 },
+    crawler: { size: 12, skin: '#6a8a5a', shirt: '#4a4a3a', shade: '#33332a', hair: '#222', boot: '#2a2a2a', tw: 4, th: 7, foot: 3, al: 4, at: 2, hw: 4, stride: 2 },
+    spitter: {
+      size: 16, skin: '#b6d04a', shirt: '#3f5a2a', shade: '#2c4220', hair: '#1a2a10', boot: '#2a3a1a', tw: 6, th: 9, foot: 4, al: 4, at: 2, hw: 6, stride: 1,
+      extra: (g, p, c) => { p('#d8ff50', c + 4, c - 1, 2, 2); p('#8ab030', c - 1, c - 4, 3, 2); p('#8ab030', c - 1, c + 3, 3, 2); },
+    },
+    bloater: {
+      size: 22, skin: '#b8c27a', shirt: '#7a8a4a', shade: '#5c6a38', hair: '#444', boot: '#3a3a2a', tw: 14, th: 14, foot: 5, al: 6, at: 3, hw: 7, stride: 1,
+      extra: (g, p, c) => { p('#e8e8a0', c - 4, c - 3, 2, 2); p('#d06060', c - 1, c + 3, 2, 2); p('#e8e8a0', c - 5, c + 2, 2, 2); p('#d06060', c + 1, c - 5, 2, 2); p('#e8e8a0', c - 2, c, 2, 2); },
+    },
     brute: { size: 24, skin: '#58783f', shirt: '#5a3f2a', shade: '#3f2b1b', hair: '#222', boot: '#2d2418', tw: 10, th: 16, foot: 6, al: 8, at: 4, hw: 8, stride: 2 },
   };
 
@@ -92,6 +103,20 @@
     shotgun: mk(20, 5, (g, p) => {
       p('#6b4423', 0, 1, 7, 3); p('#8a5a2e', 1, 1, 5, 1);
       p('#2a2a2a', 7, 1, 13, 1); p('#3a3a3a', 7, 2, 13, 2); p('#8a5a2e', 9, 3, 5, 2);
+    }),
+    revolver: mk(10, 5, (g, p) => {
+      p('#6b4423', 0, 1, 3, 4); p('#777', 3, 1, 4, 2); p('#555', 3, 0, 2, 1); p('#999', 7, 1, 3, 1); p('#777', 7, 2, 3, 1);
+    }),
+    smg: mk(14, 6, (g, p) => {
+      p('#222', 0, 1, 3, 4); p('#3a3a3a', 3, 1, 7, 3); p('#555', 10, 2, 4, 1); p('#222', 6, 4, 2, 2); p('#777', 4, 0, 3, 1);
+    }),
+    sniper: mk(28, 5, (g, p) => {
+      p('#4a3a28', 0, 1, 6, 3); p('#2a2a2a', 6, 1, 12, 2); p('#444', 18, 2, 10, 1);
+      p('#111', 9, 0, 6, 1); p('#4aa0ff', 9, 0, 1, 1); p('#222', 8, 3, 3, 2);
+    }),
+    rocket: mk(26, 8, (g, p) => {
+      p('#556b2f', 3, 1, 18, 6); p('#6b8a3a', 3, 1, 18, 2); p('#3a4a20', 3, 5, 18, 2);
+      p('#444', 21, 2, 4, 4); p('#333', 0, 2, 3, 4); p('#222', 10, 6, 3, 2);
     }),
     rifle: mk(20, 6, (g, p) => {
       p('#222', 0, 1, 4, 4); p('#3a3a3a', 4, 1, 9, 3); p('#555', 13, 2, 7, 1);
@@ -150,8 +175,12 @@
 
   function build() {
     const S = ZS.S = {};
-    S.player = [0, 1, 2].map(playerFrame);
-    S.playerFlash = S.player.map(flash);
+    S.player = {}; S.playerFlash = {};
+    ZS.CFG.BUILD_ORDER.forEach((k) => {
+      const b = ZS.CFG.BUILDS[k];
+      S.player[k] = [0, 1, 2].map((f) => playerFrame(f, b.jacket, b.jacketDark, k === 'heavy'));
+      S.playerFlash[k] = S.player[k].map(flash);
+    });
     S.zombie = {}; S.zombieFlash = {}; S.corpse = {};
     Object.keys(ZDEF).forEach((k) => {
       S.zombie[k] = [0, 1, 2].map((f) => zombieFrame(ZDEF[k], f));

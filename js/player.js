@@ -1,14 +1,16 @@
-/* The player: movement, aiming, weapons, upgrades. */
+/* The player: build traits, movement, aiming, weapons, abilities, upgrades. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
   const C = ZS.CFG, U = ZS.U;
 
   class Player {
-    constructor(x, y) {
-      this.x = x; this.y = y; this.radius = C.PLAYER.radius;
+    constructor(x, y, build) {
+      this.build = build || 'medium';
+      this.B = C.BUILDS[this.build];
+      this.x = x; this.y = y; this.radius = this.B.radius;
       this.angle = 0; this.kx = 0; this.ky = 0;
       this.up = {}; C.UPGRADES.forEach((u) => (this.up[u.id] = 0));
-      this.maxHp = C.PLAYER.hp; this.hp = this.maxHp;
+      this.maxHp = Math.round(C.PLAYER.hp * this.B.hpMul); this.hp = this.maxHp;
       this.owned = {}; this.mag = {}; this.reserve = {};
       C.WEAPON_ORDER.forEach((k) => {
         this.owned[k] = k === 'pistol';
@@ -19,29 +21,51 @@
       this.cool = 0; this.reloadT = 0; this.reloadDur = 0; this.dryT = 0;
       this.invuln = 0; this.anim = 0; this.moving = false; this.flashT = 0; this.muzzleT = 0;
       this.dead = false;
+      // Abilities (Q = first, E = second)
+      this.abil = this.B.abilities.map((id) => ({ id, cd: 0 }));
+      this.dashT = 0; this.dashVx = 0; this.dashVy = 0;
+      this.adrenT = 0; this.stimT = 0; this.ironT = 0; this.readyPing = [false, false];
     }
 
     get weapon() { return C.WEAPONS[this.cur]; }
     magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + 0.2 * this.up.mag)); }
     pickupRange() { return 34 * (1 + 0.3 * this.up.magnet); }
+    moveSpeed() {
+      return C.PLAYER.speed * (1 + 0.06 * this.up.speed) * this.B.speedMul *
+        (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1);
+    }
 
     update(dt, game) {
       const I = ZS.Input;
       const ax = I.axis();
       this.moving = ax.x !== 0 || ax.y !== 0;
-      const speed = C.PLAYER.speed * (1 + 0.06 * this.up.speed) * (this.reloadT > 0 ? 0.92 : 1);
-      this.x += (ax.x * speed + this.kx) * dt;
-      this.y += (ax.y * speed + this.ky) * dt;
+
+      if (this.dashT > 0) {
+        this.dashT -= dt;
+        this.x += this.dashVx * dt; this.y += this.dashVy * dt;
+        game.fx.burst(this.x, this.y, 2, '#ffffff');
+      } else {
+        const speed = this.moveSpeed();
+        this.x += (ax.x * speed + this.kx) * dt;
+        this.y += (ax.y * speed + this.ky) * dt;
+      }
       const decay = Math.min(1, dt * 12);
       this.kx -= this.kx * decay; this.ky -= this.ky * decay;
       ZS.World.collide(this);
 
-      // Aim at the mouse (world space).
       this.angle = Math.atan2(game.mouseWorldY() - this.y, game.mouseWorldX() - this.x);
 
       if (this.moving) this.anim += dt * 9;
       this.cool -= dt; this.invuln -= dt; this.dryT -= dt;
       this.flashT -= dt; this.muzzleT -= dt;
+      this.adrenT -= dt; this.stimT -= dt; this.ironT -= dt;
+      if (this.adrenT > 0 && Math.random() < 0.5) game.fx.burst(this.x, this.y, 1, '#ffd040');
+      this.abil.forEach((a, i) => {
+        if (a.cd > 0) {
+          a.cd -= dt;
+          if (a.cd <= 0) { a.cd = 0; ZS.Audio.play('ready'); }
+        }
+      });
 
       if (this.reloadT > 0) {
         this.reloadT -= dt;
@@ -54,10 +78,16 @@
       if (wantsFire && this.cool <= 0) {
         if (this.shoot(game) && !w.auto) I.mouse.pressT = 0;
       }
-      // Auto-reload when the magazine is empty.
       if (this.mag[this.cur] <= 0 && this.reserve[this.cur] > 0 && this.reloadT <= 0 && this.cool <= 0) this.startReload();
+
+      // Bleeding when badly hurt.
+      if (this.hp < this.maxHp * 0.3 && !this.dead) {
+        game.fx.dripT -= dt;
+        if (game.fx.dripT <= 0) { game.fx.dripT = 0.35; game.fx.drip(this.x, this.y); }
+      }
     }
 
+    // ---------- Combat ----------
     shoot(game) {
       const w = this.weapon;
       if (this.reloadT > 0) return false;
@@ -67,20 +97,25 @@
         return false;
       }
       this.mag[this.cur]--;
-      this.cool = w.interval / (1 + 0.1 * this.up.rate);
-      const dmg = w.dmg * (1 + 0.12 * this.up.damage);
+      this.cool = w.interval / (1 + 0.1 * this.up.rate) / (this.adrenT > 0 ? 1.35 : 1);
+      const dmg = w.dmg * (1 + 0.12 * this.up.damage) * this.B.damageMul;
       const cos = Math.cos(this.angle), sin = Math.sin(this.angle);
-      const mx = this.x + cos * w.muzzle - sin * 0.5, my = this.y + sin * w.muzzle + cos * 0.5;
+      const mo = w.muzzle * this.B.scale;
+      const mx = this.x + cos * mo - sin * 0.5, my = this.y + sin * mo + cos * 0.5;
+      const spread = w.spread * this.B.spreadMul;
       for (let i = 0; i < w.pellets; i++) {
-        const a = this.angle + (Math.random() - 0.5) * 2 * w.spread;
+        const a = this.angle + (Math.random() - 0.5) * 2 * spread;
         const s = w.speed * (0.92 + Math.random() * 0.16);
-        game.bullets.push({ x: mx, y: my, px: mx, py: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, dmg, life: w.life, color: w.color });
+        game.bullets.push({
+          x: mx, y: my, px: mx, py: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, dmg, life: w.life,
+          color: w.color, pierce: w.pierce || 0, explosive: w.explosive || null, hitSet: null,
+        });
       }
-      this.kx -= cos * w.kick; this.ky -= sin * w.kick;
+      this.kx -= cos * w.kick * this.B.knockMul; this.ky -= sin * w.kick * this.B.knockMul;
       this.muzzleT = 0.05;
       game.addShake(w.shake);
       game.fx.spark(mx, my, cos, sin, 3, w.color);
-      game.fx.casing(this.x, this.y, this.angle);
+      if (!w.explosive) game.fx.casing(this.x, this.y, this.angle);
       ZS.Audio.play(this.cur);
       game.stats.shots++;
       return true;
@@ -90,7 +125,8 @@
       if (this.reloadT > 0) return;
       const k = this.cur;
       if (this.mag[k] >= this.magSize(k) || this.reserve[k] <= 0) return;
-      this.reloadDur = C.WEAPONS[k].reload * (1 - 0.12 * this.up.reload);
+      const mul = (1 - 0.12 * this.up.reload) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
+      this.reloadDur = Math.max(0.25, C.WEAPONS[k].reload * mul);
       this.reloadT = this.reloadDur;
       ZS.Audio.play('reload');
     }
@@ -110,6 +146,8 @@
       return true;
     }
 
+    weaponAt(i) { const k = C.WEAPON_ORDER[i]; return k ? this.setWeapon(k) : false; }
+
     cycleWeapon(dir) {
       const order = C.WEAPON_ORDER.filter((k) => this.owned[k]);
       if (order.length < 2) return;
@@ -121,24 +159,80 @@
 
     hurt(dmg, game, fromX, fromY) {
       if (this.invuln > 0 || this.dead) return;
+      dmg *= this.B.damageTaken * (this.ironT > 0 ? 0.4 : 1);
       this.hp -= dmg;
       this.invuln = 0.25; this.flashT = 0.12;
       const a = Math.atan2(this.y - fromY, this.x - fromX);
-      this.kx += Math.cos(a) * 40; this.ky += Math.sin(a) * 40;
+      const kn = this.B.knockMul * (this.ironT > 0 ? 0 : 1);
+      this.kx += Math.cos(a) * 40 * kn; this.ky += Math.sin(a) * 40 * kn;
       game.addShake(3); game.hurtFlash = 0.5;
       ZS.Audio.play('hurt');
-      game.fx.blood(this.x, this.y, a, 6, '#a01818');
+      game.fx.blood(this.x, this.y, a, 6);
       if (this.hp <= 0) { this.hp = 0; this.dead = true; }
+    }
+
+    // ---------- Abilities ----------
+    useAbility(i, game) {
+      const a = this.abil[i];
+      if (!a || a.cd > 0 || this.dead) return false;
+      const def = C.ABILITIES[a.id];
+      const A = ZS.Audio;
+      switch (a.id) {
+        case 'dash': {
+          const ax = ZS.Input.axis();
+          let dx = ax.x, dy = ax.y;
+          if (!dx && !dy) { dx = Math.cos(this.angle); dy = Math.sin(this.angle); }
+          this.dashT = 0.18; this.dashVx = dx * 300; this.dashVy = dy * 300;
+          this.invuln = Math.max(this.invuln, 0.3);
+          game.fx.burst(this.x, this.y, 8, '#ffffff');
+          A.play('dash');
+          break;
+        }
+        case 'adrenaline':
+          this.adrenT = def.dur; game.fx.ring(this.x, this.y, 26, '#ffd040'); A.play('adrenaline');
+          break;
+        case 'grenade': {
+          let tx = game.mouseWorldX(), ty = game.mouseWorldY();
+          const d = Math.hypot(tx - this.x, ty - this.y), max = 150;
+          if (d > max) { tx = this.x + ((tx - this.x) / d) * max; ty = this.y + ((ty - this.y) / d) * max; }
+          game.throwGrenade(this.x, this.y, tx, ty, def);
+          A.play('throw');
+          break;
+        }
+        case 'stim':
+          this.heal(40); this.stimT = def.dur;
+          game.fx.text(this.x, this.y - 12, '+40 HP', '#7aff9a'); game.fx.ring(this.x, this.y, 22, '#5aff8a');
+          A.play('stim');
+          break;
+        case 'slam':
+          game.slam(this.x, this.y, def.radius, def.dmg);
+          break;
+        case 'ironskin':
+          this.ironT = def.dur; game.fx.ring(this.x, this.y, 24, '#b8c0d0'); A.play('ironskin');
+          break;
+      }
+      a.cd = def.cd;
+      return true;
+    }
+
+    // 0..1 progress of an ability still running (for HUD), or 0
+    activeFrac(id) {
+      const d = C.ABILITIES[id];
+      if (id === 'adrenaline') return Math.max(0, this.adrenT / d.dur);
+      if (id === 'stim') return Math.max(0, this.stimT / d.dur);
+      if (id === 'ironskin') return Math.max(0, this.ironT / d.dur);
+      return 0;
     }
 
     draw(ctx, camX, camY) {
       const S = ZS.S;
       const frame = this.moving ? 1 + (Math.floor(this.anim) % 2) : 0;
-      const spr = this.flashT > 0 ? S.playerFlash[frame] : S.player[frame];
+      const spr = this.flashT > 0 ? S.playerFlash[this.build][frame] : S.player[this.build][frame];
       const x = Math.round(this.x - camX), y = Math.round(this.y - camY);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.angle);
+      ctx.scale(this.B.scale, this.B.scale);
       ctx.drawImage(spr, -8, -8);
       const gun = S.weapons[this.cur];
       ctx.drawImage(gun, 2, -Math.floor(gun.height / 2));
@@ -148,6 +242,12 @@
         ctx.fillStyle = '#ffb030'; ctx.fillRect(m + 3, -1, 4, 2);
       }
       ctx.restore();
+      if (this.ironT > 0) {
+        ctx.globalAlpha = 0.45 + 0.25 * Math.sin(this.ironT * 14);
+        ctx.strokeStyle = '#c8d4ea'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 10, 0, 6.283); ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
     }
   }
 

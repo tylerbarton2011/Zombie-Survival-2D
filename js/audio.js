@@ -77,6 +77,21 @@
         case 'buy': this.tone(700, 0.06, 'square', 0.12); this.tone(1050, 0.06, 'square', 0.12, 0, 0.06); this.tone(1400, 0.1, 'square', 0.12, 0, 0.12); break;
         case 'deny': this.tone(160, 0.12, 'square', 0.15, 110); break;
         case 'groan': this.tone(70 + Math.random() * 30, 0.5, 'sawtooth', 0.07, 45 + Math.random() * 15); break;
+        case 'revolver': this.noise(0.16, 0.55, 2600); this.tone(140, 0.16, 'sawtooth', 0.28, 45); break;
+        case 'smg': this.noise(0.05, 0.25, 4200); this.tone(260, 0.05, 'square', 0.1, 120); break;
+        case 'sniper': this.noise(0.35, 0.7, 2200); this.tone(70, 0.4, 'sawtooth', 0.35, 28); this.tone(900, 0.08, 'square', 0.1, 200); break;
+        case 'rocket': this.noise(0.5, 0.45, 900); this.tone(120, 0.45, 'sawtooth', 0.25, 40); break;
+        case 'explosion': this.noise(0.7, 0.9, 700); this.tone(70, 0.6, 'sawtooth', 0.45, 24); this.noise(0.25, 0.5, 2400); break;
+        case 'spit': this.noise(0.12, 0.2, 1500); this.tone(380, 0.14, 'sine', 0.14, 160); break;
+        case 'splat': this.noise(0.1, 0.25, 500); this.tone(90, 0.08, 'sawtooth', 0.12, 50); break;
+        case 'gib': this.noise(0.22, 0.45, 450); this.tone(80, 0.2, 'sawtooth', 0.2, 30); break;
+        case 'dash': this.noise(0.18, 0.3, 1800); this.tone(500, 0.15, 'sine', 0.1, 900); break;
+        case 'adrenaline': this.tone(330, 0.1, 'square', 0.12); this.tone(495, 0.1, 'square', 0.12, 0, 0.08); this.tone(660, 0.16, 'square', 0.12, 0, 0.16); break;
+        case 'throw': this.noise(0.12, 0.2, 1400); this.tone(300, 0.1, 'sine', 0.08, 500); break;
+        case 'stim': this.tone(600, 0.2, 'triangle', 0.2, 1100); this.tone(900, 0.2, 'triangle', 0.15, 1400, 0.1); break;
+        case 'slam': this.noise(0.5, 0.8, 500); this.tone(60, 0.5, 'sawtooth', 0.45, 22); break;
+        case 'ironskin': this.tone(150, 0.4, 'square', 0.2, 300); this.noise(0.25, 0.3, 3000); break;
+        case 'ready': this.tone(880, 0.05, 'square', 0.06); break;
         case 'gameover': this.tone(300, 0.6, 'sawtooth', 0.25, 60); this.tone(200, 0.9, 'sawtooth', 0.2, 40, 0.3); break;
         case 'clear': this.tone(523, 0.12, 'square', 0.12); this.tone(659, 0.12, 'square', 0.12, 0, 0.12); this.tone(784, 0.2, 'square', 0.12, 0, 0.24); break;
       }

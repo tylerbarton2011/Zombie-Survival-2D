@@ -16,6 +16,7 @@
   <!-- In-game HUD -->
   <div id="hud">
     <div id="hud-left">
+      <div id="build-label">MEDIUM BUILD</div>
       <div class="bar"><div id="hp-fill"></div><span id="hp-text">100 / 100</span></div>
       <div id="weapons"></div>
     </div>
@@ -30,6 +31,7 @@
       <div id="ammo-big">12 / 48</div>
       <div id="ammo-hint">[R] reload</div>
     </div>
+    <div id="abilities"></div>
     <canvas id="minimap" width="160" height="120"></canvas>
     <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
   </div>
@@ -47,6 +49,19 @@
     </div>
   </div>
 
+  <!-- Build select -->
+  <div id="builds" class="screen">
+    <div class="builds-wrap">
+      <h2>CHOOSE YOUR BUILD</h2>
+      <div id="build-cards" class="build-cards"></div>
+      <div class="builds-actions">
+        <button id="btn-build-start" class="btn primary">Start game  [Enter]</button>
+        <button id="btn-build-back" class="btn">Back</button>
+      </div>
+      <p class="hint">Click a build or press L / M / H. Abilities: Q and E.</p>
+    </div>
+  </div>
+
   <!-- How to play -->
   <div id="howto" class="screen">
     <div class="panel wide">
@@ -59,7 +74,8 @@
             <tr><td>Mouse</td><td>Aim</td></tr>
             <tr><td>Left click</td><td>Shoot (hold for auto weapons)</td></tr>
             <tr><td>R</td><td>Reload</td></tr>
-            <tr><td>1 / 2 / 3 / wheel / Q</td><td>Switch weapon</td></tr>
+            <tr><td>1 - 7 / mouse wheel</td><td>Switch weapon</td></tr>
+            <tr><td>Q / E</td><td>Build abilities</td></tr>
             <tr><td>Esc / P</td><td>Pause</td></tr>
             <tr><td>M</td><td>Mute</td></tr>
           </table>
@@ -70,6 +86,10 @@
             <li><b class="g">Walkers</b> are slow and steady.</li>
             <li><b class="r">Runners</b> are fast but fragile.</li>
             <li><b class="b">Brutes</b> are slow tanks that hit hard.</li>
+            <li><b class="g">Crawlers</b> are small and dart in bursts.</li>
+            <li><b class="y">Bloaters</b> burst in a blast of gore when killed. Shoot them from range.</li>
+            <li><b class="g">Spitters</b> keep their distance and spit acid.</li>
+            <li>Pick a <b class="r">build</b>: Light, Medium or Heavy. Each has traits and two abilities.</li>
             <li>Zombies drop <b class="y">coins</b>, ammo and medkits.</li>
             <li>Houses hold extra loot. Walk inside to see through the roof.</li>
             <li>Between waves, spend coins in the shop on weapons, upgrades and supplies.</li>

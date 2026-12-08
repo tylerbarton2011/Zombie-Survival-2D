@@ -13,22 +13,27 @@
       onFirstGesture() { Audio.init(); },
       onKey(code) {
         const p = Game.player;
-        if (code === 'KeyM') { UI.toggleSound(); return; }
+        if (code === 'KeyM' && !(Game.state === 'menu' && UI.current === 'builds')) { UI.toggleSound(); return; }
         if (Game.state === 'playing') {
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();
           else if (code === 'KeyR') p.startReload();
-          else if (code === 'Digit1') p.setWeapon('pistol');
-          else if (code === 'Digit2') p.setWeapon('shotgun');
-          else if (code === 'Digit3') p.setWeapon('rifle');
-          else if (code === 'KeyQ') p.cycleWeapon(1);
+          else if (code === 'KeyQ') p.useAbility(0, Game);
+          else if (code === 'KeyE') p.useAbility(1, Game);
+          else if (/^Digit[1-9]$/.test(code)) p.weaponAt(Number(code.slice(5)) - 1);
         } else if (Game.state === 'paused') {
           if (code === 'Escape' || code === 'KeyP') Game.resume();
         } else if (Game.state === 'shop') {
           if (code === 'Enter') Game.closeShopAndStart();
         } else if (Game.state === 'gameover') {
-          if (code === 'Enter') Game.newGame();
+          if (code === 'Enter') Game.openBuildSelect();
         } else if (Game.state === 'menu') {
-          if (code === 'Enter') { Audio.init(); Game.newGame(); }
+          if (UI.current === 'builds') {
+            if (code === 'KeyL') UI.selectBuild('light');
+            else if (code === 'KeyM') UI.selectBuild('medium');
+            else if (code === 'KeyH') UI.selectBuild('heavy');
+            else if (code === 'Enter') { Audio.init(); Game.newGame(UI.selected); }
+            else if (code === 'Escape') UI.show('menu');
+          } else if (UI.current === 'menu' && code === 'Enter') { Audio.init(); Game.openBuildSelect(); }
         }
       },
       onWheel(dir) { if (Game.state === 'playing') Game.player.cycleWeapon(dir); },
@@ -41,14 +46,19 @@
     });
 
     let last = performance.now();
+    let lastErr = '';
     function frame(now) {
+      requestAnimationFrame(frame); // always schedule the next frame, even if this one throws
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      Game.update(dt);
-      Game.render();
-      UI.updateHUD();
-      document.body.classList.toggle('aiming', Game.state === 'playing');
-      requestAnimationFrame(frame);
+      try {
+        Game.update(dt);
+        Game.render();
+        UI.updateHUD();
+        document.body.classList.toggle('aiming', Game.state === 'playing');
+      } catch (e) {
+        if (String(e) !== lastErr) { lastErr = String(e); console.error(e); }
+      }
     }
     requestAnimationFrame(frame);
   }

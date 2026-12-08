@@ -29,11 +29,14 @@
     }
 
     const p = this.player;
+    this.fx.drawBloodLayer(ctx, camX, camY, vw, vh);
     this.fx.drawDecals(ctx, camX, camY, vw, vh);
     this.drawPickups(ctx, camX, camY);
     this.drawScenery(ctx, camX, camY, p);
     this.drawBullets(ctx, camX, camY);
+    this.drawProjectiles(ctx, camX, camY);
     this.fx.drawParticles(ctx, camX, camY);
+    this.fx.drawRings(ctx, camX, camY);
     World.drawRoofs(ctx, camX, camY, vw, vh);
 
     // Reload progress bar.
@@ -123,10 +126,28 @@
     }
   };
 
+  Game.drawProjectiles = function (ctx, camX, camY) {
+    for (let i = 0; i < this.grenades.length; i++) {
+      const g = this.grenades[i];
+      const x = Math.round(g.x - camX), y = Math.round(g.y - camY);
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 2, y, 4, 2);
+      const h = Math.round(g.h || 0);
+      ctx.fillStyle = '#2f4a22'; ctx.fillRect(x - 2, y - h - 3, 4, 4);
+      ctx.fillStyle = '#5a7a3a'; ctx.fillRect(x - 2, y - h - 3, 2, 2);
+      ctx.fillStyle = '#d9d040'; ctx.fillRect(x, y - h - 4, 1, 1);
+    }
+    for (let i = 0; i < this.spits.length; i++) {
+      const s = this.spits[i];
+      const x = Math.round(s.x - camX), y = Math.round(s.y - camY);
+      ctx.fillStyle = '#3e8a14'; ctx.fillRect(x - 2, y - 2, 4, 4);
+      ctx.fillStyle = '#9ae040'; ctx.fillRect(x - 1, y - 1, 2, 2);
+    }
+  };
+
   Game.drawCrosshair = function (ctx) {
     const m = ZS.Input.mouse, w = this.player.weapon;
     const x = Math.round(m.x), y = Math.round(m.y);
-    const gap = 3 + Math.round(w.spread * 28);
+    const gap = 3 + Math.round(w.spread * this.player.B.spreadMul * 28);
     const col = this.player.reloadT > 0 ? '#f1c40f' : '#ffffff';
     const arm = (c, ox, oy) => {
       ctx.fillStyle = c;

@@ -99,3 +99,43 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
   #minimap { width: 120px; height: 90px; }
   #banner-title { font-size: 34px; }
 }
+
+/* ---------- Build select ---------- */
+#builds { background: linear-gradient(180deg, #b8102c 0%, #8c0a20 100%); }
+.builds-wrap { width: min(980px, 100%); margin: auto; text-align: center; }
+.builds-wrap h2 { color: #fff; font-style: italic; margin-bottom: 18px; }
+.build-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.build-card { background: #1b1b20; border: 4px solid transparent; cursor: pointer; text-align: left; transition: transform .1s; box-shadow: 0 6px 0 rgba(0,0,0,0.35); }
+.build-card:hover { transform: translateY(-3px); }
+.build-card.selected { border-color: #f5a623; box-shadow: 0 0 0 2px #f5a623, 0 6px 0 rgba(0,0,0,0.35); }
+.bc-title { background: #f4f4f6; color: #111; font: italic 900 22px var(--font); text-align: center; padding: 8px 4px; letter-spacing: 1px; text-transform: uppercase; }
+.bc-fig { position: relative; height: 170px; background: linear-gradient(#55555e, #3a3a42 70%, #17171b 70%); display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+.build-card.selected .bc-fig { background: linear-gradient(#a8a8b8, #8a8a9c 70%, #17171b 70%); }
+.bc-fig svg { height: 92%; fill: #101014; }
+.bc-key { position: absolute; left: 8px; bottom: 8px; width: 28px; height: 28px; line-height: 28px; text-align: center; background: #eee; color: #222; font: bold 16px var(--font); border-radius: 5px; }
+.bc-body { padding: 10px 12px 14px; font-size: 13px; }
+.bc-tag { color: #f5a623; font-weight: bold; margin: 0 0 6px; text-transform: uppercase; letter-spacing: 1px; }
+.bc-body h4 { margin: 8px 0 3px; color: #9aa; font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+.bc-body ul { margin: 0; padding-left: 16px; line-height: 1.45; font-size: 12.5px; }
+.bc-body li b { color: #f5a623; }
+.bc-body .abil span { color: var(--dim); }
+.builds-actions { max-width: 420px; margin: 18px auto 0; }
+.hint { color: #ffd0d6; font-size: 12px; margin: 6px 0 0; }
+
+/* ---------- HUD additions ---------- */
+#build-label { font-size: 12px; color: var(--gold); letter-spacing: 2px; margin-bottom: 4px; }
+#weapons { flex-wrap: wrap; }
+.slot { flex: 1 0 22%; font-size: 10px; padding: 3px 2px; }
+#abilities { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); display: flex; gap: 12px; }
+.ability { position: relative; width: 130px; height: 52px; background: rgba(0,0,0,0.6); border: 3px solid #444; overflow: hidden; text-align: center; }
+.ability .ak { position: absolute; left: 0; top: 0; font-size: 13px; color: #111; background: var(--gold); padding: 1px 6px; text-shadow: none; }
+.ability .an { position: absolute; left: 22px; right: 0; top: 4px; font-size: 11px; color: #fff; white-space: nowrap; }
+.ability .at { position: absolute; left: 0; right: 0; bottom: 5px; font-size: 13px; color: var(--gold); }
+.ability .cd { position: absolute; left: 0; right: 0; bottom: 0; height: 0; background: rgba(0,0,0,0.65); }
+.ability.ready { border-color: var(--gold); }
+.ability.active { border-color: #5aff8a; box-shadow: 0 0 10px #5aff8a; }
+
+@media (max-width: 860px) {
+  .build-cards { grid-template-columns: 1fr; }
+  .bc-fig { height: 110px; }
+}

@@ -7,7 +7,8 @@
     state: 'menu', // menu | playing | paused | shop | dying | gameover
     canvas: null, ctx: null, vw: 480, vh: C.VIEW_H,
     cam: { x: 0, y: 0, fx: 0, fy: 0 }, shake: 0, hurtFlash: 0, menuT: 0,
-    player: null, zombies: [], bullets: [], pickups: [], fx: new ZS.Effects(),
+    player: null, zombies: [], bullets: [], pickups: [], spits: [], grenades: [], fx: new ZS.Effects(),
+    build: U.store.get('zs2d_build', 'medium'),
     coins: 0, score: 0, wave: 0, stats: null,
     waveState: 'prep', prepT: 0, clearT: 0, spawnQueue: [], spawnTimer: 0, spawnInterval: 1, maxAlive: 15, deathT: 0,
     best: U.store.get('zs2d_best', { score: 0, wave: 0 }),
@@ -28,16 +29,23 @@
       this.ctx.imageSmoothingEnabled = false;
     },
 
-    resetStats() { this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType: { walker: 0, runner: 0, brute: 0 } }; },
+    resetStats() {
+      const byType = {}; Object.keys(C.ZOMBIES).forEach((k) => (byType[k] = 0));
+      this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType };
+    },
 
     mouseWorldX() { return this.cam.x + ZS.Input.mouse.x; },
     mouseWorldY() { return this.cam.y + ZS.Input.mouse.y; },
     addShake(n) { this.shake = Math.min(6, this.shake + n); },
 
     // ---------- Flow ----------
-    newGame() {
-      this.player = new ZS.Player(World.spawn.x, World.spawn.y);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.fx.clear();
+    openBuildSelect() { this.state = 'menu'; ZS.UI.showBuilds(); },
+
+    newGame(build) {
+      if (build && C.BUILDS[build]) { this.build = build; U.store.set('zs2d_build', build); }
+      if (!C.BUILDS[this.build]) this.build = 'medium';
+      this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.fx.clear();
       this.coins = 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       this.resetStats();
       ZS.Input.reset();
@@ -45,18 +53,14 @@
       this.state = 'playing';
       this.startWave(1);
       ZS.UI.show(null);
+      ZS.UI.setupAbilities();
     },
 
     startWave(n) {
       this.wave = n;
       const total = Math.round(6 + n * 3.5 + n * n * 0.25);
-      const brutePct = n >= 4 ? Math.min(0.05 + (n - 4) * 0.015, 0.22) : 0;
-      const runnerPct = n >= 2 ? Math.min(0.12 + (n - 2) * 0.03, 0.45) : 0;
       const q = [];
-      for (let i = 0; i < total; i++) {
-        const r = Math.random();
-        q.push(r < brutePct ? 'brute' : r < brutePct + runnerPct ? 'runner' : 'walker');
-      }
+      for (let i = 0; i < total; i++) q.push(this.pickType(n));
       if (n % 5 === 0) for (let i = 0; i < Math.floor(n / 5) + 1; i++) q.push('brute');
       // Shuffle so brutes arrive throughout the wave.
       for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
@@ -70,8 +74,23 @@
       const p = this.player;
       p.reserve.pistol = Math.min(C.WEAPONS.pistol.maxReserve, p.reserve.pistol + 24);
       this.spawnHouseLoot();
-      ZS.UI.banner('WAVE ' + n, n % 5 === 0 ? 'Boss wave - brutes incoming!' : total + ' zombies approaching');
+      const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range' };
+      ZS.UI.banner('WAVE ' + n, n % 5 === 0 ? 'Boss wave - brutes incoming!' : (intro[n] || total + ' zombies approaching'));
       ZS.Audio.play('wave');
+    },
+
+    pickType(n) {
+      const r = Math.random();
+      const table = [
+        ['brute', n >= 4 ? Math.min(0.04 + 0.012 * (n - 4), 0.14) : 0],
+        ['spitter', n >= 5 ? Math.min(0.06 + 0.015 * (n - 5), 0.14) : 0],
+        ['bloater', n >= 4 ? Math.min(0.05 + 0.015 * (n - 4), 0.12) : 0],
+        ['crawler', n >= 3 ? Math.min(0.08 + 0.02 * (n - 3), 0.2) : 0],
+        ['runner', n >= 2 ? Math.min(0.12 + 0.03 * (n - 2), 0.3) : 0],
+      ];
+      let t = 0;
+      for (let i = 0; i < table.length; i++) { t += table[i][1]; if (r < t) return table[i][0]; }
+      return 'walker';
     },
 
     spawnHouseLoot() {
@@ -118,7 +137,8 @@
       this.state = 'dying'; this.deathT = 1.4;
       ZS.Audio.play('gameover');
       this.fx.burst(this.player.x, this.player.y, 24, '#a01818');
-      this.fx.decals.push({ kind: 'blood', x: this.player.x, y: this.player.y, r: 7, color: '#7a1010', life: 60 });
+      this.fx.splat(this.player.x, this.player.y, 9, null);
+      this.fx.pool(this.player.x, this.player.y, 10);
       const newBest = this.score > this.best.score;
       if (newBest || this.wave > this.best.wave) {
         this.best = { score: Math.max(this.score, this.best.score), wave: Math.max(this.wave, this.best.wave) };
@@ -180,6 +200,7 @@
       this.updateWave(dt);
       this.updateZombies(dt);
       this.updateBullets(dt);
+      this.updateProjectiles(dt);
       this.updatePickups(dt);
       this.fx.update(dt);
       this.updateCamera(dt);
@@ -234,26 +255,116 @@
     },
 
     killZombie(z) {
-      const d = C.ZOMBIES[z.type];
+      const d = C.ZOMBIES[z.type], p = this.player;
       this.stats.kills++; this.stats.byType[z.type]++;
       this.score += d.score + this.wave;
-      this.fx.corpse(z);
-      ZS.Audio.play('zdie');
-      this.addShake(z.type === 'brute' ? 3 : 0.8);
+      const kind = z.type === 'spitter' ? 'acid' : 'blood';
+      const big = z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6;
+      if (big) {
+        this.fx.goreBurst(z.x, z.y, z.angle, true, kind);
+        ZS.Audio.play('gib');
+      } else {
+        this.fx.corpse(z);
+        this.fx.goreBurst(z.x, z.y, z.angle, false, kind);
+        ZS.Audio.play('zdie');
+      }
+      if (z.type === 'bloater') {
+        // Pops in a burst of gore that hurts everything nearby.
+        this.fx.ring(z.x, z.y, 36, '#a8d060');
+        this.blast(z.x, z.y, 34, 45, { hurtsPlayer: true, playerDmg: 26, gib: true });
+        this.addShake(4);
+      } else this.addShake(z.type === 'brute' ? 3 : 0.8);
+      if (kind === 'acid') this.fx.acidPool(z.x, z.y, 7);
       // Coins
-      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (1 + 0.04 * (this.wave - 1)));
+      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (1 + 0.04 * (this.wave - 1)) * p.B.coinMul);
       const pieces = Math.min(4, Math.max(1, Math.ceil(total / 6)));
       for (let i = 0; i < pieces; i++) {
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
       }
       // Ammo / health drops
-      const p = this.player;
       const totalAmmo = C.WEAPON_ORDER.reduce((s, k) => s + (p.owned[k] ? p.reserve[k] + p.mag[k] : 0), 0);
       const ammoOnGround = this.pickups.some((pk) => pk.type === 'ammo');
       if (Math.random() < 0.18 || (totalAmmo <= 0 && !ammoOnGround)) {
         this.addPickup('ammo', z.x, z.y, { w: totalAmmo <= 0 ? 'pistol' : this.randomOwnedWeapon() });
       }
       if (Math.random() < 0.07) this.addPickup('health', z.x, z.y, { v: 25 });
+    },
+
+    // Area damage without visuals. Used by explosions, grenades, bloaters.
+    blast(x, y, radius, dmg, opts) {
+      opts = opts || {};
+      for (let i = 0; i < this.zombies.length; i++) {
+        const z = this.zombies[i];
+        if (z.dead || z === opts.skip) continue;
+        const d = Math.hypot(z.x - x, z.y - y), reach = radius + z.radius;
+        if (d > reach) continue;
+        const f = Math.max(0.4, 1 - (d / reach) * 0.6);
+        z.damage(dmg * f, this, Math.atan2(z.y - y, z.x - x), { knock: 220 * f, gib: opts.gib !== false });
+        if (opts.stun) z.stunT = opts.stun;
+        this.stats.hits++;
+      }
+      const p = this.player;
+      if (opts.hurtsPlayer && p && !p.dead) {
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < radius + p.radius) p.hurt(opts.playerDmg * Math.max(0.4, 1 - d / (radius + p.radius)), this, x, y);
+      }
+    },
+
+    explode(x, y, radius, dmg, opts) {
+      this.fx.explosion(x, y, radius);
+      ZS.Audio.play('explosion');
+      this.addShake(Math.min(6, radius / 7));
+      this.blast(x, y, radius, dmg, opts);
+    },
+
+    slam(x, y, radius, dmg) {
+      ZS.Audio.play('slam');
+      this.addShake(6);
+      this.fx.ring(x, y, radius, '#e8d8b0'); this.fx.ring(x, y, radius * 0.6, '#ffffff');
+      this.fx.dust(x, y, 26);
+      this.blast(x, y, radius, dmg, { stun: 1.4, gib: false });
+    },
+
+    throwGrenade(x, y, tx, ty, def) {
+      this.grenades.push({ x, y, sx: x, sy: y, tx, ty, t: 0, dur: 0.55, def });
+    },
+
+    spit(x, y, angle, dmg) {
+      ZS.Audio.play('spit');
+      this.spits.push({ x, y, vx: Math.cos(angle) * 115, vy: Math.sin(angle) * 115, dmg, life: 2 });
+    },
+
+    updateProjectiles(dt) {
+      const p = this.player;
+      for (let i = this.grenades.length - 1; i >= 0; i--) {
+        const g = this.grenades[i];
+        g.t += dt;
+        const k = Math.min(1, g.t / g.dur);
+        g.x = g.sx + (g.tx - g.sx) * k; g.y = g.sy + (g.ty - g.sy) * k;
+        g.h = Math.sin(k * Math.PI) * 14; // arc height for drawing
+        if (g.t >= g.dur) {
+          this.explode(g.tx, g.ty, g.def.radius, g.def.dmg, { gib: true });
+          this.grenades.splice(i, 1);
+        }
+      }
+      for (let i = this.spits.length - 1; i >= 0; i--) {
+        const s = this.spits[i];
+        s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt;
+        const a = Math.atan2(s.vy, s.vx);
+        if (Math.random() < 0.5) this.fx.add({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: '#7ac82e', size: 1.5, drag: 1 });
+        let end = false;
+        if (World.blocked(s.x, s.y) || s.life <= 0) end = true;
+        else if (!p.dead && Math.hypot(p.x - s.x, p.y - s.y) < p.radius + 2) {
+          p.hurt(s.dmg, this, s.x - s.vx * 0.1, s.y - s.vy * 0.1);
+          end = true;
+        }
+        if (end) {
+          this.fx.blood(s.x, s.y, a + Math.PI, 3, 'acid');
+          this.fx.acidPool(s.x, s.y, 4);
+          ZS.Audio.play('splat');
+          this.spits.splice(i, 1);
+        }
+      }
     },
 
     updateBullets(dt) {
@@ -268,21 +379,30 @@
         for (let s = 0; s < steps && !dead; s++) {
           b.x += sx; b.y += sy;
           if (World.blocked(b.x, b.y)) {
-            this.fx.spark(b.x, b.y, -b.vx, -b.vy, 3, '#cfcfcf');
+            if (b.explosive) this.explode(b.x - sx, b.y - sy, b.explosive.radius, b.explosive.dmg);
+            else this.fx.spark(b.x, b.y, -b.vx, -b.vy, 3, '#cfcfcf');
             dead = true; break;
           }
           for (let j = 0; j < zs.length; j++) {
             const z = zs[j];
-            if (z.dead) continue;
+            if (z.dead || (b.hitSet && b.hitSet.has(z))) continue;
             const dx = z.x - b.x, dy = z.y - b.y, r = z.radius + 1;
             if (dx * dx + dy * dy < r * r) {
               z.damage(b.dmg, this, Math.atan2(b.vy, b.vx));
               this.stats.hits++;
+              if (b.explosive) { this.explode(b.x, b.y, b.explosive.radius, b.explosive.dmg, { skip: z }); dead = true; break; }
+              if (b.pierce > 0) {
+                b.pierce--; b.dmg *= 0.8;
+                (b.hitSet || (b.hitSet = new Set())).add(z);
+                continue;
+              }
               dead = true; break;
             }
           }
         }
+        if (b.explosive && !dead && Math.random() < 0.8) this.fx.add({ x: b.x, y: b.y, vx: U.rand(-8, 8), vy: U.rand(-8, 8), life: 0.45, max: 0.45, color: Math.random() < 0.3 ? '#ffb040' : '#8a8a8a', size: 2, drag: 2 });
         b.life -= dt;
+        if (!dead && b.life <= 0 && b.explosive) { this.explode(b.x, b.y, b.explosive.radius, b.explosive.dmg); dead = true; }
         if (dead || b.life <= 0) bs.splice(i, 1);
       }
     },
@@ -319,8 +439,9 @@
         ZS.Audio.play('coin');
       } else if (o.type === 'ammo') {
         const w = C.WEAPONS[o.w];
-        p.reserve[o.w] = Math.min(w.maxReserve, p.reserve[o.w] + w.pickup);
-        this.fx.text(p.x, p.y - 12, '+' + w.pickup + ' ' + w.name, '#e0c060');
+        const amt = Math.max(1, Math.round(w.pickup * p.B.ammoMul));
+        p.reserve[o.w] = Math.min(w.maxReserve, p.reserve[o.w] + amt);
+        this.fx.text(p.x, p.y - 12, '+' + amt + ' ' + w.name, '#e0c060');
         ZS.Audio.play('pickup');
       } else {
         p.heal(o.v);
