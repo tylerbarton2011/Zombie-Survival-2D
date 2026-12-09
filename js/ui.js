@@ -5,26 +5,28 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium',
+    screens: ['menu', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
       const G = ZS.Game, A = ZS.Audio;
       const on = (id, fn) => $(id).addEventListener('click', () => { A.init(); A.play('click'); fn(); });
 
-      on('btn-play', () => G.openBuildSelect());
-      on('btn-build-start', () => G.newGame(this.selected));
-      on('btn-build-back', () => this.show('menu'));
+      on('btn-play', () => G.openMapSelect());
+      on('btn-map-next', () => { G.setMap(this.selectedMap); G.openBuildSelect(); });
+      on('btn-map-back', () => this.show('menu'));
+      on('btn-build-start', () => G.newGame(this.selected, this.selectedMap));
+      on('btn-build-back', () => this.showMaps());
       on('btn-howto', () => this.show('howto'));
       on('btn-howto-back', () => this.show('menu'));
       on('btn-sound', () => this.toggleSound());
       on('btn-fullscreen', () => this.toggleFullscreen());
       on('btn-resume', () => G.resume());
-      on('btn-restart', () => G.newGame());
+      on('btn-restart', () => G.newGame(G.build, G.mapId));
       on('btn-pause-sound', () => this.toggleSound());
       on('btn-pause-menu', () => G.toMenu());
       on('btn-next-wave', () => G.closeShopAndStart());
-      on('btn-again', () => G.openBuildSelect());
+      on('btn-again', () => G.openMapSelect());
       on('btn-go-menu', () => G.toMenu());
 
       // Weapon slots in the HUD.
@@ -36,10 +38,47 @@
         wrap.appendChild(d);
       });
 
+      this.mapCards();
       this.buildCards();
       this.refreshSoundLabels();
       $('best-score').textContent = this.bestText();
       this.show('menu');
+    },
+
+    // ---------- Map select ----------
+    mapCards() {
+      const wrap = $('map-cards'); wrap.innerHTML = '';
+      ZS.MAP_ORDER.forEach((id, i) => {
+        const m = ZS.MAPS[id];
+        const el = document.createElement('div');
+        el.className = 'build-card map-card ' + m.bodyClass; el.dataset.map = id;
+        const stars = '<span class="stars">' + '\u2605'.repeat(m.level) + '<i>' + '\u2605'.repeat(3 - m.level) + '</i></span>';
+        el.innerHTML = '<div class="bc-title">' + m.name + '</div>' +
+          '<div class="bc-fig map-fig"></div>' +
+          '<div class="bc-body"><p class="bc-tag">' + m.diffLabel + ' ' + stars + '</p><p class="map-tag">' + m.tagline + '</p>' +
+          '<ul>' + m.notes.map((t) => '<li>' + t + '</li>').join('') + '</ul><p class="map-best"></p></div>';
+        const fig = el.querySelector('.map-fig');
+        const L = ZS.World.levels[id];
+        if (L && L.preview) { L.preview.className = 'map-prev'; fig.appendChild(L.preview); }
+        fig.insertAdjacentHTML('beforeend', '<span class="bc-key">' + (i + 1) + '</span>');
+        el.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.selectMap(id); });
+        wrap.appendChild(el);
+      });
+    },
+
+    selectMap(id) {
+      if (!ZS.MAPS[id]) return;
+      this.selectedMap = id;
+      document.querySelectorAll('.map-card').forEach((c) => c.classList.toggle('selected', c.dataset.map === id));
+    },
+
+    showMaps() {
+      this.selectMap(ZS.Game.mapId);
+      document.querySelectorAll('.map-card').forEach((c) => {
+        const b = ZS.Game.bestFor(c.dataset.map);
+        c.querySelector('.map-best').textContent = b.score > 0 ? 'BEST: ' + b.score + ' pts - wave ' + b.wave : 'NO RECORD YET';
+      });
+      this.show('maps');
     },
 
     // ---------- Build select ----------
@@ -84,13 +123,13 @@
         d.innerHTML = '<span class="ak">' + (i ? 'E' : 'Q') + '</span><div class="an">' + C.ABILITIES[a.id].name + '</div><div class="at"></div><div class="cd"></div>';
         wrap.appendChild(d);
       });
-      $('build-label').textContent = p.B.name.toUpperCase();
+      $('build-label').textContent = p.B.name.toUpperCase() + ' - ' + ZS.MAPS[ZS.Game.mapId].name.toUpperCase();
       this.cache.abilities = null;
     },
 
     bestText() {
-      const b = ZS.Game.best;
-      return b.score > 0 ? 'BEST: ' + b.score + ' pts  -  WAVE ' + b.wave : 'NO HIGH SCORE YET';
+      const G = ZS.Game, b = G.bestFor(), n = ZS.MAPS[G.mapId].name.toUpperCase();
+      return b.score > 0 ? n + ' BEST: ' + b.score + ' pts  -  WAVE ' + b.wave : n + ': NO HIGH SCORE YET';
     },
 
     show(name) {
@@ -183,6 +222,7 @@
       const mins = Math.floor(s.time / 60), secs = Math.floor(s.time % 60);
       const acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
       $('go-wave').textContent = G.wave;
+      $('go-map').textContent = ZS.MAPS[G.mapId].name + ' (' + ZS.MAPS[G.mapId].diffLabel + ')';
       $('go-score').textContent = G.score;
       const parts = Object.keys(s.byType).filter((k) => s.byType[k] > 0).map((k) => C.ZOMBIES[k].name + ' ' + s.byType[k]);
       $('go-kills').textContent = s.kills + (parts.length ? '  (' + parts.join(', ') + ')' : '');
@@ -228,6 +268,11 @@
         el.classList.toggle('active', act > 0);
         el.querySelector('.at').textContent = act > 0 ? Math.ceil(act * def.dur) + 's' : a.cd > 0 ? Math.ceil(a.cd) + 's' : 'READY';
         el.querySelector('.cd').style.height = a.cd > 0 ? Math.round((a.cd / def.cd) * 100) + '%' : '0';
+      });
+
+      ['grenade', 'mine'].forEach((id) => {
+        const el = $('it-' + id), n = p.items[id];
+        if (c['it' + id] !== n) { c['it' + id] = n; el.querySelector('span').textContent = n; el.classList.toggle('has', n > 0); }
       });
 
       const k = p.cur, w = C.WEAPONS[k];

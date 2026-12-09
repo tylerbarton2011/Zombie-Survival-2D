@@ -1,0 +1,110 @@
+/* Map definitions: layout, palette, props, atmosphere and difficulty. */
+(function () {
+  const ZS = (window.ZS = window.ZS || {});
+
+  const FOREST_ROADS = [
+    { x: 0, y: 584, w: 1600, h: 32, dir: 'h' },
+    { x: 784, y: 0, w: 32, h: 1200, dir: 'v' },
+    { x: 0, y: 230, w: 1600, h: 24, dir: 'h' },
+    { x: 0, y: 950, w: 1600, h: 24, dir: 'h' },
+  ];
+
+  // x, y, w, h, door side
+  const FOREST_HOUSES = [
+    [560, 514, 72, 56, 'S'], [1000, 514, 88, 56, 'S'], [200, 514, 64, 56, 'S'],
+    [480, 630, 72, 56, 'N'], [1020, 630, 56, 48, 'N'], [1300, 630, 88, 64, 'N'],
+    [698, 360, 72, 56, 'E'], [830, 760, 72, 56, 'W'],
+    [300, 266, 72, 56, 'N'], [1100, 266, 88, 64, 'N'],
+    [560, 160, 72, 56, 'S'], [1300, 160, 64, 56, 'S'],
+    [350, 880, 72, 56, 'S'], [1150, 880, 88, 56, 'S'],
+    [600, 988, 72, 56, 'N'], [1000, 988, 72, 56, 'N'],
+  ];
+
+  const MAPS = {
+    // ---------------------------------------------------------------- 1
+    forest: {
+      id: 'forest', name: 'Pine Hollow', level: 1, diffLabel: 'Easy',
+      tagline: 'A quiet forest town. Plenty of cover and loot.',
+      seed: 20241203, bodyClass: 'map-forest',
+      roads: FOREST_ROADS,
+      houses: { fixed: FOREST_HOUSES, ruin: 0 },
+      trees: { count: 360, clumps: 10, border: true, variants: [0, 1, 2, 3], burnChance: 0 },
+      props: {},
+      ground: {
+        tiles: ['#3f7a3a', '#437f3d', '#3a7236', '#468541'], blades: ['#2f6a2f', '#559a4c'], bladeDensity: 30,
+        flowers: true, rocks: true, shadow: 0.22,
+        road: '#46464e', roadDark: '#3d3d45', roadLight: '#53535c', curb: '#6d6d75', dash: '#d6c24a', cracks: 60, potholes: 0,
+        floor: '#a8794a', plank: '#8e6339', wall: '#6b533f', wallHi: '#8b6f55', wallLo: '#4a3a2c', soot: 0,
+      },
+      roofCols: ['#a8452f', '#7d4a32', '#4f5f6b', '#8a3a3a', '#6b5a3a'],
+      ambient: { tint: null, ash: 0, embers: 0 },
+      mini: { grass: '#2d5a2d', tree: '#1f451f', road: '#7a7a82', house: '#c28a5a' },
+      mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+      notes: ['Standard zombie strength', 'Standard rewards'],
+    },
+
+    // ---------------------------------------------------------------- 2
+    town: {
+      id: 'town', name: 'Ashbury Town', level: 2, diffLabel: 'Hard',
+      tagline: 'A ruined suburb. Wrecked cars, broken walls, fires burning.',
+      seed: 7770042, bodyClass: 'map-town',
+      roads: [
+        { x: 0, y: 284, w: 1600, h: 32, dir: 'h' },
+        { x: 0, y: 584, w: 1600, h: 32, dir: 'h' },
+        { x: 0, y: 884, w: 1600, h: 32, dir: 'h' },
+        { x: 384, y: 0, w: 32, h: 1200, dir: 'v' },
+        { x: 784, y: 0, w: 32, h: 1200, dir: 'v' },
+        { x: 1184, y: 0, w: 32, h: 1200, dir: 'v' },
+      ],
+      houses: { scatter: 24, ruin: 0.4 },
+      trees: { count: 110, clumps: 3, border: true, variants: [0, 2, 4, 4, 1], burnChance: 0.04 },
+      props: { cars: 26, barrels: 16, barriers: 9, rubble: 40, bones: 6, craters: 0, blood: 40, fireChance: 0.22, fires: 3 },
+      ground: {
+        tiles: ['#59693a', '#546335', '#4c5b30', '#5e6e3e'], blades: ['#3d4a22', '#7a7a3a'], bladeDensity: 24,
+        flowers: false, rocks: true, shadow: 0.3, patches: { col: '#6a5a3a', alt: '#4f4a38', count: 46, size: 18 },
+        road: '#3b3b42', roadDark: '#2e2e35', roadLight: '#4a4a52', curb: '#5a5a60', dash: '#a8964a', cracks: 220, potholes: 24,
+        floor: '#8a6a42', plank: '#6e4f2e', wall: '#5a4a3c', wallHi: '#76624f', wallLo: '#3a2e24', soot: 26,
+      },
+      roofCols: ['#7a4030', '#5e4636', '#46525c', '#6a3636', '#574a32'],
+      ambient: { tint: 'rgba(70,55,20,0.16)', ash: 26, embers: 0 },
+      mini: { grass: '#4a5a30', tree: '#34401f', road: '#6a6a72', house: '#a8744a' },
+      mods: { hp: 1.25, speed: 1.05, dmg: 1.1, count: 1.3, interval: 0.85, alive: 4, coins: 1.25, score: 1.5 },
+      notes: ['+25% zombie health', '+30% zombies per wave', '+25% coins, x1.5 score'],
+    },
+
+    // ---------------------------------------------------------------- 3
+    waste: {
+      id: 'waste', name: 'Ground Zero', level: 3, diffLabel: 'Nightmare',
+      tagline: 'A burning wasteland. Scorched earth, craters and no mercy.',
+      seed: 666013, bodyClass: 'map-waste',
+      roads: [
+        { x: 0, y: 560, w: 1600, h: 48, dir: 'h' },
+        { x: 760, y: 0, w: 48, h: 1200, dir: 'v' },
+        { x: 0, y: 190, w: 600, h: 24, dir: 'h' },
+        { x: 1000, y: 190, w: 600, h: 24, dir: 'h' },
+        { x: 0, y: 960, w: 480, h: 24, dir: 'h' },
+        { x: 1120, y: 960, w: 480, h: 24, dir: 'h' },
+        { x: 300, y: 214, w: 24, h: 346, dir: 'v' },
+        { x: 1280, y: 608, w: 24, h: 352, dir: 'v' },
+      ],
+      houses: { scatter: 12, ruin: 0.8 },
+      trees: { count: 90, clumps: 4, border: true, variants: [4, 5, 5], burnChance: 0.22 },
+      props: { cars: 34, barrels: 20, barriers: 12, rubble: 80, bones: 34, craters: 16, blood: 90, fireChance: 0.35, fires: 12 },
+      ground: {
+        tiles: ['#3b3430', '#363029', '#41392f', '#2f2926'], blades: ['#1d1917', '#5c4a3e'], bladeDensity: 34,
+        flowers: false, rocks: true, shadow: 0.4, patches: { col: '#241f1c', alt: '#4a3a30', count: 60, size: 22 },
+        lava: { count: 120, rim: '#1a0d08', core: '#ff6a1a', glow: '#ffb050' },
+        road: '#2b2b2f', roadDark: '#1f1f23', roadLight: '#38383d', curb: '#4a4a4e', dash: '#7a6a3a', cracks: 260, potholes: 40,
+        floor: '#5a4632', plank: '#42301f', wall: '#3a2f2a', wallHi: '#52443c', wallLo: '#201814', soot: 60,
+      },
+      roofCols: ['#2a2220', '#33281f', '#262a2e', '#3a2420'],
+      ambient: { tint: 'rgba(150,30,10,0.24)', ash: 55, embers: 28 },
+      mini: { grass: '#3a2f28', tree: '#1a1412', road: '#55555a', house: '#7a5a42' },
+      mods: { hp: 1.6, speed: 1.1, dmg: 1.25, count: 1.6, interval: 0.7, alive: 10, coins: 1.6, score: 2 },
+      notes: ['+60% zombie health, faster zombies', '+60% zombies per wave, spawn quicker', '+60% coins, x2 score'],
+    },
+  };
+
+  ZS.MAPS = MAPS;
+  ZS.MAP_ORDER = ['forest', 'town', 'waste'];
+})();

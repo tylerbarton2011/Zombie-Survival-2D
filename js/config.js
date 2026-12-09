@@ -115,5 +115,11 @@
     ],
 
     HEAL_PRICE: 40,
+
+    // Throwable / placeable floor items.
+    ITEMS: {
+      grenade: { name: 'Grenade', key: 'G', max: 6, radius: 46, dmg: 130, range: 160 },
+      mine: { name: 'Land Mine', key: 'F', max: 5, radius: 40, dmg: 125, arm: 0.8, trigger: 15 },
+    },
   };
 })();

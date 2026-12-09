@@ -5,6 +5,7 @@
 
   class Player {
     constructor(x, y, build) {
+      this.items = { grenade: 0, mine: 0 };
       this.build = build || 'medium';
       this.B = C.BUILDS[this.build];
       this.x = x; this.y = y; this.radius = this.B.radius;

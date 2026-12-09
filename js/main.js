@@ -6,8 +6,9 @@
   function start() {
     const canvas = document.getElementById('game');
     ZS.buildSprites();
-    ZS.World.build();
+    ZS.World.buildAll();
     Game.init(canvas);
+    Game.setMap(Game.mapId);
 
     Input.init(canvas, {
       onFirstGesture() { Audio.init(); },
@@ -17,6 +18,8 @@
         if (Game.state === 'playing') {
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();
           else if (code === 'KeyR') p.startReload();
+          else if (code === 'KeyG') Game.useGrenade();
+          else if (code === 'KeyF') Game.plantMine();
           else if (code === 'KeyQ') p.useAbility(0, Game);
           else if (code === 'KeyE') p.useAbility(1, Game);
           else if (/^Digit[1-9]$/.test(code)) p.weaponAt(Number(code.slice(5)) - 1);
@@ -25,15 +28,19 @@
         } else if (Game.state === 'shop') {
           if (code === 'Enter') Game.closeShopAndStart();
         } else if (Game.state === 'gameover') {
-          if (code === 'Enter') Game.openBuildSelect();
+          if (code === 'Enter') Game.openMapSelect();
         } else if (Game.state === 'menu') {
           if (UI.current === 'builds') {
             if (code === 'KeyL') UI.selectBuild('light');
             else if (code === 'KeyM') UI.selectBuild('medium');
             else if (code === 'KeyH') UI.selectBuild('heavy');
-            else if (code === 'Enter') { Audio.init(); Game.newGame(UI.selected); }
+            else if (code === 'Enter') { Audio.init(); Game.newGame(UI.selected, UI.selectedMap); }
+            else if (code === 'Escape') UI.showMaps();
+          } else if (UI.current === 'maps') {
+            if (/^Digit[1-3]$/.test(code)) UI.selectMap(ZS.MAP_ORDER[Number(code.slice(5)) - 1]);
+            else if (code === 'Enter') { Audio.init(); Game.setMap(UI.selectedMap); Game.openBuildSelect(); }
             else if (code === 'Escape') UI.show('menu');
-          } else if (UI.current === 'menu' && code === 'Enter') { Audio.init(); Game.openBuildSelect(); }
+          } else if (UI.current === 'menu' && code === 'Enter') { Audio.init(); Game.openMapSelect(); }
         }
       },
       onWheel(dir) { if (Game.state === 'playing') Game.player.cycleWeapon(dir); },

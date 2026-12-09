@@ -87,6 +87,8 @@
         case 'gib': this.noise(0.22, 0.45, 450); this.tone(80, 0.2, 'sawtooth', 0.2, 30); break;
         case 'dash': this.noise(0.18, 0.3, 1800); this.tone(500, 0.15, 'sine', 0.1, 900); break;
         case 'adrenaline': this.tone(330, 0.1, 'square', 0.12); this.tone(495, 0.1, 'square', 0.12, 0, 0.08); this.tone(660, 0.16, 'square', 0.12, 0, 0.16); break;
+        case 'mineArm': this.tone(900, 0.05, 'square', 0.1); this.tone(900, 0.05, 'square', 0.1, 0, 0.12); break;
+        case 'minePlant': this.noise(0.05, 0.2, 900); this.tone(240, 0.08, 'square', 0.12, 140); break;
         case 'throw': this.noise(0.12, 0.2, 1400); this.tone(300, 0.1, 'sine', 0.08, 500); break;
         case 'stim': this.tone(600, 0.2, 'triangle', 0.2, 1100); this.tone(900, 0.2, 'triangle', 0.15, 1400, 0.1); break;
         case 'slam': this.noise(0.5, 0.8, 500); this.tone(60, 0.5, 'sawtooth', 0.45, 22); break;

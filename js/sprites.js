@@ -149,12 +149,27 @@
     });
   }
 
+  // Dead tree: bare trunk and twisted branches. Burnt: blackened stump with embers.
+  function deadTree(trunk, trunkDark, burnt) {
+    return mk(26, 34, (g, p) => {
+      p(trunk, 11, 14, 4, 20); p(trunkDark, 11, 14, 1, 20);
+      p(trunk, 7, 18, 4, 2); p(trunk, 5, 14, 2, 5); p(trunk, 3, 11, 2, 4);
+      p(trunk, 15, 12, 5, 2); p(trunk, 19, 8, 2, 5); p(trunk, 21, 5, 2, 4);
+      p(trunk, 12, 8, 2, 7); p(trunk, 10, 4, 2, 5); p(trunk, 14, 3, 2, 6);
+      p(trunkDark, 8, 19, 3, 1); p(trunkDark, 16, 13, 3, 1);
+      if (burnt) { p('#1a1210', 11, 28, 4, 6); p('#e0521a', 12, 20, 1, 1); p('#ff9a2a', 12, 25, 1, 1); p('#e0521a', 6, 15, 1, 1); p('#ff9a2a', 20, 9, 1, 1); }
+      else { p('#5a4a3a', 13, 24, 1, 4); }
+    });
+  }
+
   function makeTrees() {
     const list = [
       pine('#2d6a35', '#215228', '#3a8443'),
       oak('#2f7a3a', '#245f2d', '#4a9a4a'),
       pine('#27603a', '#1b4a2b', '#33774a'),
       oak('#3a8a3a', '#2a6a2c', '#5aaa4a'),
+      deadTree('#6a5a4a', '#4a3e32', false),
+      deadTree('#2a2522', '#14100e', true),
     ];
     return list;
   }
@@ -173,6 +188,19 @@
     p('#c0392b', 4, 2, 2, 6); p('#c0392b', 2, 4, 6, 2);
   });
 
+  const grenadeItem = mk(8, 10, (g, p) => {
+    p('#1c2a14', 2, 0, 4, 2); p('#9a9a9a', 3, 0, 2, 1); p('#3a5a28', 1, 2, 6, 7); p('#2f4a22', 0, 4, 8, 4);
+    p('#4f7a38', 2, 3, 2, 2); p('#1c2a14', 1, 9, 6, 1); p('#c8c8c8', 6, 1, 1, 2);
+  });
+  const mineItem = mk(10, 8, (g, p) => {
+    p('#222', 1, 2, 8, 5); p('#3a3a3a', 2, 1, 6, 6); p('#555', 3, 2, 4, 2);
+    p('#d63a3a', 4, 3, 2, 2); p('#111', 0, 3, 1, 3); p('#111', 9, 3, 1, 3);
+  });
+  const mineArmed = mk(10, 8, (g, p) => {
+    p('#222', 1, 2, 8, 5); p('#3a3a3a', 2, 1, 6, 6); p('#555', 3, 2, 4, 2);
+    p('#ff4a2a', 4, 3, 2, 2); p('#111', 0, 3, 1, 3); p('#111', 9, 3, 1, 3);
+  });
+
   function build() {
     const S = ZS.S = {};
     S.player = {}; S.playerFlash = {};
@@ -189,7 +217,7 @@
     });
     S.weapons = weapons;
     S.trees = makeTrees();
-    S.coin = coin; S.ammo = ammoBox; S.medkit = medkit;
+    S.coin = coin; S.ammo = ammoBox; S.medkit = medkit; S.grenadeItem = grenadeItem; S.mineItem = mineItem; S.mineArmed = mineArmed;
     S.mk = mk; S.disc = disc;
   }
 

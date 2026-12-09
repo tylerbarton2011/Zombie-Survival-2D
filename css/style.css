@@ -139,3 +139,21 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
   .build-cards { grid-template-columns: 1fr; }
   .bc-fig { height: 110px; }
 }
+
+/* ---------- Maps & items ---------- */
+.map-fig { background: #111; padding: 0; height: 150px; }
+.map-prev { width: 100%; height: 100%; object-fit: cover; image-rendering: pixelated; display: block; }
+.map-card .bc-key { background: #eee; }
+.map-tag { margin: 0 0 6px; color: var(--dim); font-style: italic; }
+.map-best { margin: 8px 0 0; color: var(--gold); font-size: 12px; letter-spacing: 1px; }
+.stars { color: #f5a623; letter-spacing: 2px; margin-left: 6px; } .stars i { color: #444; font-style: normal; }
+#items { position: absolute; left: 14px; bottom: 84px; display: flex; gap: 8px; }
+.item-box { background: rgba(0,0,0,0.55); border: 2px solid #444; padding: 3px 8px; font-size: 12px; color: #777; }
+.item-box b { display: inline-block; background: #eee; color: #222; padding: 0 5px; margin-right: 4px; }
+.item-box span { color: #fff; font-weight: bold; margin-left: 4px; }
+.item-box.has { border-color: #7ea65a; color: var(--text); }
+body.map-town #vignette { background: radial-gradient(ellipse at center, transparent 50%, rgba(40,25,0,0.6) 100%); }
+body.map-waste #vignette { background: radial-gradient(ellipse at center, transparent 40%, rgba(60,8,0,0.7) 100%); }
+body.map-waste.low-hp #vignette, body.map-town.low-hp #vignette { background: radial-gradient(ellipse at center, transparent 45%, rgba(150,0,0,0.6) 100%); }
+body.map-waste .panel, body.map-waste .build-card.map-card { outline-color: #a03a22; }
+body.map-town .panel { outline-color: #8a7a3a; }

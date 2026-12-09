@@ -32,6 +32,7 @@
       <div id="ammo-hint">[R] reload</div>
     </div>
     <div id="abilities"></div>
+    <div id="items"><div class="item-box" id="it-grenade"><b>G</b> Grenade <span>0</span></div><div class="item-box" id="it-mine"><b>F</b> Mine <span>0</span></div></div>
     <canvas id="minimap" width="160" height="120"></canvas>
     <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
   </div>
@@ -46,6 +47,19 @@
       <button id="btn-sound" class="btn">Sound: ON</button>
       <button id="btn-fullscreen" class="btn">Fullscreen</button>
       <p id="best-score" class="best"></p>
+    </div>
+  </div>
+
+  <!-- Map select -->
+  <div id="maps" class="screen">
+    <div class="builds-wrap">
+      <h2>CHOOSE YOUR MAP</h2>
+      <div id="map-cards" class="build-cards"></div>
+      <div class="builds-actions">
+        <button id="btn-map-next" class="btn primary">Choose build  [Enter]</button>
+        <button id="btn-map-back" class="btn">Back</button>
+      </div>
+      <p class="hint">Click a map or press 1 / 2 / 3. Harder maps pay more coins and score.</p>
     </div>
   </div>
 
@@ -76,6 +90,8 @@
             <tr><td>R</td><td>Reload</td></tr>
             <tr><td>1 - 7 / mouse wheel</td><td>Switch weapon</td></tr>
             <tr><td>Q / E</td><td>Build abilities</td></tr>
+            <tr><td>G</td><td>Throw a grenade at the cursor</td></tr>
+            <tr><td>F</td><td>Plant a land mine</td></tr>
             <tr><td>Esc / P</td><td>Pause</td></tr>
             <tr><td>M</td><td>Mute</td></tr>
           </table>
@@ -91,6 +107,8 @@
             <li><b class="g">Spitters</b> keep their distance and spit acid.</li>
             <li>Pick a <b class="r">build</b>: Light, Medium or Heavy. Each has traits and two abilities.</li>
             <li>Zombies drop <b class="y">coins</b>, ammo and medkits.</li>
+            <li>Find <b class="g">grenades</b> and <b class="r">land mines</b> on the ground and in houses. Mines arm after a moment and blow up when a zombie walks over them.</li>
+            <li>Three maps: <b class="g">Pine Hollow</b>, <b class="y">Ashbury Town</b> and <b class="r">Ground Zero</b>. Harder maps have tougher, more numerous zombies and pay more.</li>
             <li>Houses hold extra loot. Walk inside to see through the roof.</li>
             <li>Between waves, spend coins in the shop on weapons, upgrades and supplies.</li>
           </ul>
@@ -133,6 +151,7 @@
       <h2 class="dead">YOU DIED</h2>
       <p id="go-new" class="newbest">NEW HIGH SCORE!</p>
       <table class="results">
+        <tr><td>Map</td><td id="go-map"></td></tr>
         <tr><td>Wave reached</td><td id="go-wave">0</td></tr>
         <tr><td>Score</td><td id="go-score">0</td></tr>
         <tr><td>Zombies killed</td><td id="go-kills">0</td></tr>
@@ -150,6 +169,7 @@
 
   <script src="js/util.js"></script>
   <script src="js/config.js"></script>
+  <script src="js/maps.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/world.js"></script>
   <script src="js/worldgfx.js"></script>

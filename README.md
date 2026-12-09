@@ -22,6 +22,8 @@ then visit http://localhost:8000.
 | R | Reload |
 | 1 - 7, mouse wheel | Switch weapon |
 | Q / E | Build abilities |
+| G | Throw a grenade at the cursor |
+| F | Plant a land mine |
 | Esc / P | Pause |
 | M | Mute |
 
@@ -42,7 +44,9 @@ Pick a build before each run (click a card or press L / M / H). Each has traits 
 - Seven weapons: Pistol, Revolver, SMG, Shotgun, Assault Rifle, Sniper Rifle (pierces) and Rocket Launcher (explosive)
 - Gore: persistent blood splatter and pools, flying gibs, overkill and explosion dismemberment, acid stains
 - Health, ammo, coins, medkits and 7 upgrade tracks, bought in the shop between waves
-- Forest map with trees, roads and enterable houses (roofs fade when you step inside)
+- Three maps that get harder and more apocalyptic: Pine Hollow (easy forest), Ashbury Town (hard, ruined suburb with wrecks and fires) and Ground Zero (nightmare, burning wasteland with craters and lava cracks). Harder maps have tougher, more numerous zombies and pay more coins and score. High scores are kept per map
+- Grenades and land mines found on the floor and in houses: G throws a grenade, F plants a mine that arms after a moment and blows when a zombie steps near
+- Enterable houses (roofs fade when you step inside)
 - Main menu, build select, pause menu, shop and game over screen, with a saved high score
 
 ## Project layout
@@ -52,7 +56,8 @@ index.html        page and all menu / HUD markup
 css/style.css     styling
 js/config.js      weapons, zombies, builds, abilities and upgrade balance
 js/sprites.js     procedural pixel-art sprites
-js/world.js       map layout, collision
+js/maps.js        the three map definitions and difficulty modifiers
+js/world.js       level generation, collision
 js/worldgfx.js    ground, roofs and minimap rendering
 js/effects.js     gore, blood layer, particles
 js/player.js      player, builds, abilities and weapons

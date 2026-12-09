@@ -24,7 +24,9 @@
 
     if (this.state === 'menu' || !this.player) {
       this.drawScenery(ctx, camX, camY, null);
+      World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
       World.drawRoofs(ctx, camX, camY, vw, vh);
+      this.drawAtmosphere(ctx);
       return;
     }
 
@@ -32,7 +34,9 @@
     this.fx.drawBloodLayer(ctx, camX, camY, vw, vh);
     this.fx.drawDecals(ctx, camX, camY, vw, vh);
     this.drawPickups(ctx, camX, camY);
+    this.drawMines(ctx, camX, camY);
     this.drawScenery(ctx, camX, camY, p);
+    World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
     this.drawBullets(ctx, camX, camY);
     this.drawProjectiles(ctx, camX, camY);
     this.fx.drawParticles(ctx, camX, camY);
@@ -49,6 +53,8 @@
     }
 
     this.fx.drawTexts(ctx, camX, camY);
+
+    this.drawAtmosphere(ctx);
 
     // Wave-based dusk tint.
     const dusk = Math.min(0.32, 0.035 * (this.wave - 1));
@@ -106,10 +112,45 @@
     for (let i = 0; i < this.pickups.length; i++) {
       const o = this.pickups[i];
       if (o.life < 4 && Math.floor(o.life * 6) % 2 === 0) continue; // blink before despawn
-      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? S.ammo : S.medkit;
+      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? S.ammo : o.type === 'grenade' ? S.grenadeItem : o.type === 'mine' ? S.mineItem : S.medkit;
       const x = Math.round(o.x - camX - spr.width / 2), y = Math.round(o.y - camY - spr.height / 2);
+      if (o.type === 'grenade' || o.type === 'mine') { ctx.fillStyle = 'rgba(160,230,100,' + (0.12 + 0.08 * Math.sin(o.bob)) + ')'; ctx.beginPath(); ctx.arc(x + spr.width / 2, y + spr.height / 2, 9, 0, 6.283); ctx.fill(); }
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 1, y + spr.height, spr.width - 1, 2);
       ctx.drawImage(spr, x, y - Math.round(Math.abs(Math.sin(o.bob)) * 2));
+    }
+  };
+
+  Game.drawMines = function (ctx, camX, camY) {
+    const S = ZS.S;
+    for (let i = 0; i < this.mines.length; i++) {
+      const m = this.mines[i];
+      const x = Math.round(m.x - camX), y = Math.round(m.y - camY);
+      if (x < -10 || y < -10 || x > this.vw + 10 || y > this.vh + 10) continue;
+      ctx.fillStyle = 'rgba(0,0,0,0.3)'; ctx.fillRect(x - 4, y + 2, 9, 2);
+      ctx.drawImage(S.mineItem, x - 5, y - 4);
+      if (m.armed && Math.floor(m.blink * 2.5) % 2 === 0) { ctx.fillStyle = '#ff4a2a'; ctx.fillRect(x - 1, y - 1, 2, 2); ctx.fillStyle = 'rgba(255,60,30,0.2)'; ctx.fillRect(x - 3, y - 3, 6, 6); }
+    }
+  };
+
+  // Map tint, drifting ash and rising embers (screen space).
+  Game.drawAtmosphere = function (ctx) {
+    const A = World.map && World.map.ambient;
+    if (!A) return;
+    const vw = this.vw, vh = this.vh, t = performance.now() / 1000;
+    if (A.tint) { ctx.fillStyle = A.tint; ctx.fillRect(0, 0, vw, vh); }
+    for (let i = 0; i < (A.ash || 0); i++) {
+      const sp = 6 + (i * 37 % 11), seed = i * 91.7;
+      const x = ((seed * 3.1 + t * sp * 0.9) % (vw + 10) + vw + 10) % (vw + 10) - 5;
+      const y = ((seed * 1.7 + t * (sp * 0.5 + 4)) % (vh + 10) + vh + 10) % (vh + 10) - 5;
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(210,205,195,0.55)' : 'rgba(90,85,80,0.6)';
+      ctx.fillRect(Math.round(x), Math.round(y), i % 4 === 0 ? 2 : 1, 1);
+    }
+    for (let i = 0; i < (A.embers || 0); i++) {
+      const seed = i * 53.3, sp = 10 + (i * 29 % 14);
+      const x = (((seed * 2.3 + Math.sin(t + i) * 8) % vw) + vw) % vw;
+      const y = vh - ((((seed * 1.3 + t * sp) % (vh + 10)) + vh + 10) % (vh + 10)) + 5;
+      ctx.fillStyle = i % 2 ? 'rgba(255,150,40,0.85)' : 'rgba(255,90,20,0.8)';
+      ctx.fillRect(Math.round(x), Math.round(y), 1, 1);
     }
   };
 

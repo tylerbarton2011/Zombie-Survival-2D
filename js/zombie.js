@@ -4,14 +4,15 @@
   const C = ZS.CFG, U = ZS.U;
 
   class Zombie {
-    constructor(type, x, y, wave) {
+    constructor(type, x, y, wave, mods) {
+      mods = mods || { hp: 1, speed: 1, dmg: 1 };
       const d = C.ZOMBIES[type];
       this.type = type; this.x = x; this.y = y; this.radius = d.radius;
       const hpMul = 1 + 0.07 * (wave - 1);
       const spMul = 1 + Math.min(0.35, 0.02 * (wave - 1));
-      this.maxHp = Math.round(d.hp * hpMul); this.hp = this.maxHp;
-      this.speed = d.speed * spMul * U.rand(0.9, 1.1);
-      this.dmg = Math.round(d.dmg * (1 + 0.03 * (wave - 1)));
+      this.maxHp = Math.round(d.hp * hpMul * mods.hp); this.hp = this.maxHp;
+      this.speed = d.speed * spMul * mods.speed * U.rand(0.9, 1.1);
+      this.dmg = Math.round(d.dmg * (1 + 0.03 * (wave - 1)) * mods.dmg);
       this.angle = 0; this.attackCd = U.rand(0, 0.5); this.flashT = 0;
       this.kx = 0; this.ky = 0; this.anim = U.rand(0, 6);
       this.avoidT = 0; this.avoidSign = 1; this.stuckT = 0; this.lx = x; this.ly = y;
