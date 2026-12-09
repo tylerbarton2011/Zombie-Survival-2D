@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -18,6 +18,21 @@
       on('btn-build-start', () => G.newGame(this.selected, this.selectedMap));
       on('btn-build-back', () => this.showMaps());
       on('btn-howto', () => this.show('howto'));
+      on('btn-account', () => this.showAccount());
+      on('btn-acc-back', () => this.show('menu'));
+      on('btn-login', () => this.doAuth('login'));
+      on('btn-register', () => this.doAuth('register'));
+      on('btn-logout', () => { ZS.Online.logout(); this.showAccount(); });
+      on('btn-board', () => this.showBoard(ZS.Game.mapId));
+      on('btn-board-back', () => this.show(this.boardFrom || 'menu'));
+      $('acc-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.doAuth('login'); e.stopPropagation(); });
+      $('acc-name').addEventListener('keydown', (e) => e.stopPropagation());
+      ZS.MAP_ORDER.forEach((id) => {
+        const t = document.createElement('button');
+        t.className = 'tab'; t.dataset.map = id; t.textContent = ZS.MAPS[id].name;
+        t.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.showBoard(id); });
+        $('board-tabs').appendChild(t);
+      });
       on('btn-howto-back', () => this.show('menu'));
       on('btn-sound', () => this.toggleSound());
       on('btn-fullscreen', () => this.toggleFullscreen());
@@ -43,6 +58,38 @@
       this.refreshSoundLabels();
       $('best-score').textContent = this.bestText();
       this.show('menu');
+    },
+
+    // ---------- Accounts & leaderboard ----------
+    showAccount() {
+      const O = ZS.Online;
+      $('acc-form').style.display = O.user ? 'none' : 'block';
+      $('acc-in').style.display = O.user ? 'block' : 'none';
+      $('acc-title').textContent = O.user ? 'YOUR ACCOUNT' : 'LOG IN';
+      if (O.user) $('acc-who').textContent = O.user.name;
+      $('acc-msg').textContent = '';
+      this.show('account');
+    },
+    async doAuth(action) {
+      const msg = $('acc-msg'); msg.textContent = 'Please wait...';
+      const j = await ZS.Online.auth(action, $('acc-name').value, $('acc-pass').value);
+      if (!j.ok) { msg.textContent = j.error || 'Something went wrong'; return; }
+      $('acc-pass').value = '';
+      this.showAccount();
+    },
+    async showBoard(map) {
+      this.boardFrom = this.current === 'gameover' ? 'gameover' : this.current === 'board' ? this.boardFrom : 'menu';
+      document.querySelectorAll('#board-tabs .tab').forEach((t) => t.classList.toggle('on', t.dataset.map === map));
+      const tbl = $('board-table'), msg = $('board-msg');
+      tbl.innerHTML = ''; msg.textContent = 'Loading...';
+      const head = '<tr class="hd"><td>#</td><td>Player</td><td>Score</td><td>Wave</td><td>Kills</td><td>Time</td><td>Build</td></tr>';
+      this.show('board');
+      const j = await ZS.Online.top(map);
+      if (this.current !== 'board') return;
+      if (!j.ok) { msg.textContent = j.error || 'Leaderboard unavailable'; return; }
+      const me = ZS.Online.user && ZS.Online.user.name.toLowerCase();
+      tbl.innerHTML = head + j.rows.map((r, i) => '<tr' + (me && r.name.toLowerCase() === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name.replace(/[<>&]/g, '') + '</td><td>' + r.score + '</td><td>' + r.wave + '</td><td>' + r.kills + '</td><td>' + Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0') + '</td><td>' + (r.build ? r.build[0].toUpperCase() + r.build.slice(1) : '-') + '</td></tr>').join('');
+      msg.textContent = j.rows.length ? (ZS.Online.user ? '' : 'Log in from the main menu to post your own scores.') : 'No scores yet. Be the first!';
     },
 
     // ---------- Map select ----------
@@ -82,23 +129,41 @@
     },
 
     // ---------- Build select ----------
-    silhouette(sw, hw, hr) {
-      return '<svg viewBox="0 0 100 120"><circle cx="50" cy="24" r="' + hr + '"/>' +
-        '<path d="M' + (50 - sw) + ' 46 Q50 40 ' + (50 + sw) + ' 46 L' + (50 + sw + 4) + ' 92 L' + (50 + sw - 8) + ' 92 L' + (50 + hw) + ' 66 L' + (50 + hw - 2) + ' 116 L52 116 L52 84 L48 84 L48 116 L' + (50 - hw + 2) + ' 116 L' + (50 - hw) + ' 66 L' + (50 - sw + 8) + ' 92 L' + (50 - sw - 4) + ' 92 Z"/></svg>';
+    // Per-build presentation: class code, accent colour and 0-100 stat bars.
+    OPS: {
+      light: { code: 'SCOUT', role: 'Hit and run', accent: '#f0a030', stats: { Speed: 92, Health: 45, Damage: 60, Reload: 85 } },
+      medium: { code: 'OPERATIVE', role: 'Jack of all trades', accent: '#4aa0e8', stats: { Speed: 66, Health: 62, Damage: 66, Reload: 66 } },
+      heavy: { code: 'JUGGERNAUT', role: 'Immovable wall', accent: '#d8584a', stats: { Speed: 44, Health: 96, Damage: 78, Reload: 55 } },
+    },
+
+    // The in-game player sprite, rotated to face up and scaled by build size.
+    buildPortrait(id) {
+      const spr = ZS.S.player[id][0], sc = C.BUILDS[id].scale;
+      const c = document.createElement('canvas'); c.width = 24; c.height = 24; c.className = 'op-sprite';
+      const g = c.getContext('2d'); g.imageSmoothingEnabled = false;
+      g.translate(12, 12); g.rotate(-Math.PI / 2); g.scale(sc, sc);
+      g.drawImage(spr, -8, -8);
+      c.style.height = Math.round(132 * (0.9 + (sc - 0.94) * 1.5)) + 'px';
+      return c;
     },
 
     buildCards() {
       const wrap = $('build-cards'); wrap.innerHTML = '';
-      const shape = { light: [20, 14, 9], medium: [26, 18, 10], heavy: [36, 26, 12] };
       C.BUILD_ORDER.forEach((id) => {
-        const b = C.BUILDS[id], sh = shape[id];
+        const b = C.BUILDS[id], op = this.OPS[id];
         const el = document.createElement('div');
-        el.className = 'build-card'; el.dataset.build = id;
-        el.innerHTML = '<div class="bc-title">' + b.name + '</div>' +
-          '<div class="bc-fig">' + this.silhouette(sh[0], sh[1], sh[2]) + '<span class="bc-key">' + b.key + '</span></div>' +
-          '<div class="bc-body"><p class="bc-tag">' + b.tagline + '</p>' +
-          '<h4>Traits</h4><ul>' + b.traits.map((t) => '<li>' + t + '</li>').join('') + '</ul>' +
-          '<h4>Abilities</h4><ul class="abil">' + b.abilities.map((a, i) => '<li><b>' + (i ? 'E' : 'Q') + '</b> ' + C.ABILITIES[a].name + ' <span>- ' + C.ABILITIES[a].desc + '</span></li>').join('') + '</ul></div>';
+        el.className = 'op-card op-' + id; el.dataset.build = id;
+        el.style.setProperty('--ac', op.accent);
+        const bars = Object.keys(op.stats).map((k) => '<div class="bar-row"><span>' + k + '</span><div class="bar-t"><i style="width:' + op.stats[k] + '%"></i></div></div>').join('');
+        const abil = b.abilities.map((a, i) => '<li><b>' + (i ? 'E' : 'Q') + '</b><div><em>' + C.ABILITIES[a].name + '</em><span>' + C.ABILITIES[a].desc + '</span></div></li>').join('');
+        el.innerHTML = '<div class="op-head"><span class="op-code">' + op.code + '</span><span class="op-key">' + b.key + '</span></div>' +
+          '<div class="op-fig"><div class="op-name">' + b.name.replace(' Build', '').toUpperCase() + '</div></div>' +
+          '<div class="op-body"><p class="op-role">' + op.role + ' <small>- ' + b.tagline + '</small></p>' +
+          '<div class="op-bars">' + bars + '</div>' +
+          '<h4>Traits</h4><ul class="op-traits">' + b.traits.map((t) => '<li>' + t + '</li>').join('') + '</ul>' +
+          '<h4>Abilities</h4><ul class="op-abil">' + abil + '</ul></div>' +
+          '<div class="op-tick">SELECTED</div>';
+        el.querySelector('.op-fig').appendChild(this.buildPortrait(id));
         el.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.selectBuild(id); });
         wrap.appendChild(el);
       });
@@ -108,7 +173,7 @@
     selectBuild(id) {
       if (!C.BUILDS[id]) return;
       this.selected = id;
-      document.querySelectorAll('.build-card').forEach((c) => c.classList.toggle('selected', c.dataset.build === id));
+      document.querySelectorAll('.op-card').forEach((c) => c.classList.toggle('selected', c.dataset.build === id));
     },
 
     showBuilds() { this.selectBuild(ZS.Game.build); this.show('builds'); },
@@ -231,7 +296,17 @@
       $('go-acc').textContent = acc + '%';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
       $('go-best').textContent = this.bestText();
+      $('go-online').textContent = '';
       this.show('gameover');
+      const on = $('go-online'), O = ZS.Online;
+      if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
+      else {
+        on.textContent = 'Posting score...';
+        O.submit(G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
+          on.innerHTML = j.ok ? 'Score posted to the leaderboard as ' + O.user.name + '. <a href="#" id="go-lb" style="color:#f1c40f">View</a>' : 'Could not post score: ' + (j.error || 'error');
+          const a = $('go-lb'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); this.showBoard(G.mapId); });
+        });
+      }
     },
 
     // ---------- HUD ----------

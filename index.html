@@ -43,10 +43,42 @@
       <h1><span>ZOMBIE</span> SURVIVAL<small>2D</small></h1>
       <p class="tag">The dead are rising in the forest. How many waves can you survive?</p>
       <button id="btn-play" class="btn primary">Play</button>
+      <button id="btn-board" class="btn">Leaderboard</button>
+      <button id="btn-account" class="btn">Log in / Register</button>
       <button id="btn-howto" class="btn">How to play</button>
       <button id="btn-sound" class="btn">Sound: ON</button>
       <button id="btn-fullscreen" class="btn">Fullscreen</button>
       <p id="best-score" class="best"></p>
+    </div>
+  </div>
+
+  <!-- Account -->
+  <div id="account" class="screen">
+    <div class="panel">
+      <h2 id="acc-title">LOG IN</h2>
+      <div id="acc-form">
+        <input id="acc-name" class="field" type="text" placeholder="Username" maxlength="16" autocomplete="username" spellcheck="false">
+        <input id="acc-pass" class="field" type="password" placeholder="Password" maxlength="64" autocomplete="current-password">
+        <p id="acc-msg" class="msg"></p>
+        <button id="btn-login" class="btn primary">Log in</button>
+        <button id="btn-register" class="btn">Create account</button>
+      </div>
+      <div id="acc-in">
+        <p class="tag">Logged in as <b id="acc-who"></b>. Your best score on each map is posted to the leaderboard automatically.</p>
+        <button id="btn-logout" class="btn danger">Log out</button>
+      </div>
+      <button id="btn-acc-back" class="btn">Back</button>
+    </div>
+  </div>
+
+  <!-- Leaderboard -->
+  <div id="board" class="screen">
+    <div class="panel wide">
+      <h2>LEADERBOARD</h2>
+      <div id="board-tabs" class="tabs"></div>
+      <table id="board-table" class="results"></table>
+      <p id="board-msg" class="hint"></p>
+      <button id="btn-board-back" class="btn">Back</button>
     </div>
   </div>
 
@@ -160,6 +192,7 @@
         <tr><td>Accuracy</td><td id="go-acc">0%</td></tr>
       </table>
       <p id="go-best" class="best"></p>
+      <p id="go-online" class="best"></p>
       <button id="btn-again" class="btn primary">Play again</button>
       <button id="btn-go-menu" class="btn">Main menu</button>
     </div>
@@ -173,6 +206,7 @@
   <script src="js/sprites.js"></script>
   <script src="js/world.js"></script>
   <script src="js/worldgfx.js"></script>
+  <script src="js/online.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
   <script src="js/effects.js"></script>
