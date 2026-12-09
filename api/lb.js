@@ -1,30 +1,10 @@
 // Accounts + leaderboard API. One JSON document in a private Vercel Blob store.
-import { get, put } from '@vercel/blob';
 import crypto from 'node:crypto';
+import { rd, wr, sign, verify, hash, USERS } from './_lib.js';
 
-const FILE = 'zombie-survival/data.json';
 const MAPS = ['forest', 'town', 'waste'];
-const SECRET = process.env.BLOB_READ_WRITE_TOKEN || 'dev-secret';
-
-async function load() {
-  try {
-    const r = await get(FILE, { access: 'private' });
-    if (!r || r.statusCode !== 200) return { users: {}, scores: {} };
-    return JSON.parse(await new Response(r.stream).text());
-  } catch (e) { return { users: {}, scores: {} }; }
-}
-const save = (d) => put(FILE, JSON.stringify(d), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' });
-
-const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
-const sign = (name) => name + '.' + crypto.createHmac('sha256', SECRET).update(name).digest('hex');
-function verify(tok) {
-  if (typeof tok !== 'string') return null;
-  const i = tok.lastIndexOf('.');
-  if (i < 1) return null;
-  const name = tok.slice(0, i);
-  const a = Buffer.from(sign(name)), b = Buffer.from(tok);
-  return a.length === b.length && crypto.timingSafeEqual(a, b) ? name : null;
-}
+const load = async () => (await rd(USERS)) || { users: {}, scores: {} };
+const save = (d) => wr(USERS, d);
 const cleanName = (n) => String(n || '').trim();
 const validName = (n) => /^[A-Za-z0-9_-]{3,16}$/.test(n);
 

@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'mp', 'lobby', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -237,6 +237,8 @@
       $('shop-title').textContent = 'WAVE ' + G.wave + ' CLEARED';
       $('shop-coins').textContent = G.coins;
       $('btn-next-wave').textContent = 'Start wave ' + (G.wave + 1) + '  [Enter]';
+      $('btn-next-wave').style.display = G.mp && G.mp.role === 'client' ? 'none' : '';
+      this.updateShopTimer();
 
       const item = (name, desc, price, level, maxed, can, onBuy, extra) => {
         const d = document.createElement('div');
@@ -295,6 +297,7 @@
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
+      $('btn-again').textContent = G.mp ? 'Back to lobby' : 'Play again';
       $('go-best').textContent = this.bestText();
       $('go-online').textContent = '';
       this.show('gameover');

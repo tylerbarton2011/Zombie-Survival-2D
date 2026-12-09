@@ -48,6 +48,7 @@
     });
 
     UI.init();
+    UI.mpInit();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && Game.state === 'playing') Game.togglePause();
     });

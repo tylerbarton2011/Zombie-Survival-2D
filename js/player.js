@@ -6,6 +6,7 @@
   class Player {
     constructor(x, y, build) {
       this.items = { grenade: 0, mine: 0 };
+      this.id = ''; this.ctl = null; this.coins = 0; // ctl: remote input source (multiplayer host)
       this.build = build || 'medium';
       this.B = C.BUILDS[this.build];
       this.x = x; this.y = y; this.radius = this.B.radius;
@@ -28,6 +29,7 @@
       this.adrenT = 0; this.stimT = 0; this.ironT = 0; this.readyPing = [false, false];
     }
 
+    aim(game) { return this.ctl ? { x: this.ctl.ax, y: this.ctl.ay } : { x: game.mouseWorldX(), y: game.mouseWorldY() }; }
     get weapon() { return C.WEAPONS[this.cur]; }
     magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + 0.2 * this.up.mag)); }
     pickupRange() { return 34 * (1 + 0.3 * this.up.magnet); }
@@ -37,7 +39,7 @@
     }
 
     update(dt, game) {
-      const I = ZS.Input;
+      const I = this.ctl || ZS.Input;
       const ax = I.axis();
       this.moving = ax.x !== 0 || ax.y !== 0;
 
@@ -54,7 +56,8 @@
       this.kx -= this.kx * decay; this.ky -= this.ky * decay;
       ZS.World.collide(this);
 
-      this.angle = Math.atan2(game.mouseWorldY() - this.y, game.mouseWorldX() - this.x);
+      const aim = this.aim(game);
+      this.angle = Math.atan2(aim.y - this.y, aim.x - this.x);
 
       if (this.moving) this.anim += dt * 9;
       this.cool -= dt; this.invuln -= dt; this.dryT -= dt;
@@ -64,7 +67,7 @@
       this.abil.forEach((a, i) => {
         if (a.cd > 0) {
           a.cd -= dt;
-          if (a.cd <= 0) { a.cd = 0; ZS.Audio.play('ready'); }
+          if (a.cd <= 0) { a.cd = 0; if (!this.ctl) ZS.Audio.play('ready'); }
         }
       });
 
@@ -166,8 +169,7 @@
       const a = Math.atan2(this.y - fromY, this.x - fromX);
       const kn = this.B.knockMul * (this.ironT > 0 ? 0 : 1);
       this.kx += Math.cos(a) * 40 * kn; this.ky += Math.sin(a) * 40 * kn;
-      game.addShake(3); game.hurtFlash = 0.5;
-      ZS.Audio.play('hurt');
+      if (this === game.player) { game.addShake(3); game.hurtFlash = 0.5; ZS.Audio.play('hurt'); }
       game.fx.blood(this.x, this.y, a, 6);
       if (this.hp <= 0) { this.hp = 0; this.dead = true; }
     }
@@ -180,7 +182,7 @@
       const A = ZS.Audio;
       switch (a.id) {
         case 'dash': {
-          const ax = ZS.Input.axis();
+          const ax = (this.ctl || ZS.Input).axis();
           let dx = ax.x, dy = ax.y;
           if (!dx && !dy) { dx = Math.cos(this.angle); dy = Math.sin(this.angle); }
           this.dashT = 0.18; this.dashVx = dx * 300; this.dashVy = dy * 300;
@@ -193,7 +195,8 @@
           this.adrenT = def.dur; game.fx.ring(this.x, this.y, 26, '#ffd040'); A.play('adrenaline');
           break;
         case 'grenade': {
-          let tx = game.mouseWorldX(), ty = game.mouseWorldY();
+          const aim = this.aim(game);
+          let tx = aim.x, ty = aim.y;
           const d = Math.hypot(tx - this.x, ty - this.y), max = 150;
           if (d > max) { tx = this.x + ((tx - this.x) / d) * max; ty = this.y + ((ty - this.y) / d) * max; }
           game.throwGrenade(this.x, this.y, tx, ty, def);

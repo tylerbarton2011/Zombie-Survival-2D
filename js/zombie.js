@@ -7,6 +7,7 @@
     constructor(type, x, y, wave, mods) {
       mods = mods || { hp: 1, speed: 1, dmg: 1 };
       const d = C.ZOMBIES[type];
+      this.id = ++Zombie.nextId;
       this.type = type; this.x = x; this.y = y; this.radius = d.radius;
       const hpMul = 1 + 0.07 * (wave - 1);
       const spMul = 1 + Math.min(0.35, 0.02 * (wave - 1));
@@ -23,7 +24,7 @@
     }
 
     update(dt, game, all) {
-      const p = game.player;
+      const p = game.nearestPlayer(this.x, this.y);
       const dx = p.x - this.x, dy = p.y - this.y;
       const d = Math.hypot(dx, dy) || 1;
       let ux = dx / d, uy = dy / d;
@@ -146,5 +147,6 @@
     }
   }
 
+  Zombie.nextId = 0;
   ZS.Zombie = Zombie;
 })();

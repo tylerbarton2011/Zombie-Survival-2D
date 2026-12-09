@@ -79,7 +79,7 @@
         if (z.x < camX - 24 || z.x > camX + vw + 24 || z.y < camY - 24 || z.y > camY + vh + 24) continue;
         list.push({ y: z.y, z });
       }
-      if (this.state !== 'dying' && this.state !== 'gameover') list.push({ y: p.y, player: true });
+      if (this.state !== 'dying' && this.state !== 'gameover') this.players.forEach((q) => { if (!q.dead) list.push({ y: q.y, player: q }); });
     }
     list.sort((a, b) => a.y - b.y);
     for (let i = 0; i < list.length; i++) {
@@ -96,10 +96,23 @@
         this.drawShadow(ctx, e.z.x - camX, e.z.y - camY, e.z.radius);
         e.z.draw(ctx, camX, camY);
       } else {
-        this.drawShadow(ctx, p.x - camX, p.y - camY, p.radius);
-        p.draw(ctx, camX, camY);
+        const q = e.player;
+        this.drawShadow(ctx, q.x - camX, q.y - camY, q.radius);
+        q.draw(ctx, camX, camY);
+        if (q !== p) this.drawName(ctx, q, camX, camY);
       }
     }
+  };
+
+  // Teammate name tag and health bar.
+  Game.drawName = function (ctx, q, camX, camY) {
+    const x = Math.round(q.x - camX), y = Math.round(q.y - camY) - 13;
+    ctx.font = 'bold 6px monospace'; ctx.textAlign = 'center';
+    ctx.fillStyle = '#000'; ctx.fillText(q.name || '', x + 1, y + 1);
+    ctx.fillStyle = q.B.jacket; ctx.fillText(q.name || '', x, y);
+    ctx.fillStyle = '#000'; ctx.fillRect(x - 8, y + 2, 16, 3);
+    ctx.fillStyle = '#d63a3a'; ctx.fillRect(x - 7, y + 3, Math.max(1, Math.round(14 * q.hp / q.maxHp)), 1);
+    ctx.textAlign = 'left';
   };
 
   Game.drawShadow = function (ctx, x, y, r) {

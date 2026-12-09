@@ -43,12 +43,60 @@
       <h1><span>ZOMBIE</span> SURVIVAL<small>2D</small></h1>
       <p class="tag">The dead are rising in the forest. How many waves can you survive?</p>
       <button id="btn-play" class="btn primary">Play</button>
+      <button id="btn-multiplayer" class="btn">Multiplayer</button>
       <button id="btn-board" class="btn">Leaderboard</button>
       <button id="btn-account" class="btn">Log in / Register</button>
       <button id="btn-howto" class="btn">How to play</button>
       <button id="btn-sound" class="btn">Sound: ON</button>
       <button id="btn-fullscreen" class="btn">Fullscreen</button>
       <p id="best-score" class="best"></p>
+    </div>
+  </div>
+
+  <div id="toasts"></div>
+
+  <!-- Multiplayer hub -->
+  <div id="mp" class="screen">
+    <div class="panel wide">
+      <h2>MULTIPLAYER</h2>
+      <div id="mp-login"><p class="tag">Log in to play online, add friends and join lobbies.</p><button id="btn-mp-login" class="btn primary">Log in / Register</button></div>
+      <div id="mp-main" class="mp-cols">
+        <section class="mp-col">
+          <h3>LOBBIES <small>(up to 4 players)</small></h3>
+          <button id="btn-lobby-create" class="btn primary">Create lobby</button>
+          <div class="join-row"><input id="mp-code" class="field" maxlength="4" placeholder="Lobby code" autocomplete="off" spellcheck="false"><button id="btn-lobby-join" class="btn">Join</button></div>
+          <p id="mp-msg" class="msg"></p>
+          <p class="hint">Playing as <b id="mp-who"></b>. One player hosts the game; everyone else connects to them directly.</p>
+        </section>
+        <section class="mp-col">
+          <h3>FRIENDS</h3>
+          <div class="join-row"><input id="mp-friend" class="field" maxlength="16" placeholder="Add friend by username" autocomplete="off" spellcheck="false"><button id="btn-friend-add" class="btn">Add</button></div>
+          <p id="mp-friend-msg" class="msg"></p>
+          <div id="mp-requests"></div>
+          <div id="friend-list"></div>
+        </section>
+      </div>
+      <button id="btn-mp-back" class="btn">Back</button>
+    </div>
+  </div>
+
+  <!-- Lobby -->
+  <div id="lobby" class="screen">
+    <div class="panel wide">
+      <h2>LOBBY <span id="lb-code" class="code"></span></h2>
+      <p id="lb-info" class="hint"></p>
+      <div class="mp-cols">
+        <section class="mp-col">
+          <h3>PLAYERS <small id="lb-count"></small></h3>
+          <div id="lb-members"></div>
+          <h3>YOUR BUILD</h3><div id="lb-builds" class="tabs left"></div>
+          <h3>MAP <small>(host chooses)</small></h3><div id="lb-maps" class="tabs left"></div>
+        </section>
+        <section class="mp-col"><h3>INVITE FRIENDS</h3><div id="lb-invites"></div></section>
+      </div>
+      <p id="lb-msg" class="msg"></p>
+      <button id="btn-lb-start" class="btn primary">Start game</button>
+      <button id="btn-lb-leave" class="btn danger">Leave lobby</button>
     </div>
   </div>
 
@@ -173,6 +221,7 @@
         <section><h3>Upgrades</h3><div id="shop-upgrades"></div></section>
         <section><h3>Supplies</h3><div id="shop-supplies"></div></section>
       </div>
+      <p id="shop-wait" class="hint"></p>
       <button id="btn-next-wave" class="btn primary">Start next wave</button>
     </div>
   </div>
@@ -214,7 +263,9 @@
   <script src="js/zombie.js"></script>
   <script src="js/game.js"></script>
   <script src="js/render.js"></script>
+  <script src="js/mp.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/ui_mp.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>
