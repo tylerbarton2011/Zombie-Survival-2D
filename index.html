@@ -3,12 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Zombie Survival 2D</title>
-  <meta name="description" content="Top-down pixel-art zombie survival shooter. Survive endless waves, earn coins and upgrade your weapons.">
+  <title>DEAD SECTOR</title>
+  <meta name="description" content="DEAD SECTOR: a top-down pixel-art zombie survival shooter. Hold the line through endless waves, upgrade your arsenal and team up online.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%23223'/%3E%3Crect x='4' y='4' width='8' height='8' fill='%237ea65a'/%3E%3Crect x='9' y='6' width='2' height='2' fill='%23f22'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <div id="boot"><div class="boot-in"><div class="boot-logo"><span>DEAD</span> SECTOR</div><div class="boot-bar"><i></i></div><div class="boot-txt">LOADING SECTOR DATA...</div></div></div>
   <canvas id="game"></canvas>
   <div id="vignette"></div>
   <div id="hurt"></div>
@@ -33,15 +34,16 @@
     </div>
     <div id="abilities"></div>
     <div id="items"><div class="item-box" id="it-grenade"><b>G</b> Grenade <span>0</span></div><div class="item-box" id="it-mine"><b>F</b> Mine <span>0</span></div></div>
-    <canvas id="minimap" width="160" height="120"></canvas>
+    <canvas id="minimap" width="200" height="150"></canvas>
     <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
   </div>
 
   <!-- Main menu -->
   <div id="menu" class="screen">
     <div class="panel">
-      <h1><span>ZOMBIE</span> SURVIVAL<small>2D</small></h1>
-      <p class="tag">The dead are rising in the forest. How many waves can you survive?</p>
+      <h1><span>DEAD</span> SECTOR<small>QUARANTINE ZONE 7</small></h1>
+      <div class="hazard"></div>
+      <p class="tag">The sector has fallen and the dead own it. How many waves can you hold?</p>
       <button id="btn-play" class="btn primary">Play</button>
       <button id="btn-multiplayer" class="btn">Multiplayer</button>
       <button id="btn-board" class="btn">Leaderboard</button>
@@ -58,6 +60,7 @@
   <!-- Multiplayer hub -->
   <div id="mp" class="screen">
     <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>MULTIPLAYER</h2>
       <div id="mp-login"><p class="tag">Log in to play online, add friends and join lobbies.</p><button id="btn-mp-login" class="btn primary">Log in / Register</button></div>
       <div id="mp-main" class="mp-cols">
@@ -83,6 +86,7 @@
   <!-- Lobby -->
   <div id="lobby" class="screen">
     <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>LOBBY <span id="lb-code" class="code"></span></h2>
       <p id="lb-info" class="hint"></p>
       <div class="mp-cols">
@@ -103,6 +107,7 @@
   <!-- Account -->
   <div id="account" class="screen">
     <div class="panel">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2 id="acc-title">LOG IN</h2>
       <div id="acc-form">
         <input id="acc-name" class="field" type="text" placeholder="Username" maxlength="16" autocomplete="username" spellcheck="false">
@@ -122,6 +127,7 @@
   <!-- Leaderboard -->
   <div id="board" class="screen">
     <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>LEADERBOARD</h2>
       <div id="board-tabs" class="tabs"></div>
       <table id="board-table" class="results"></table>
@@ -133,6 +139,7 @@
   <!-- Map select -->
   <div id="maps" class="screen">
     <div class="builds-wrap">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>CHOOSE YOUR MAP</h2>
       <div id="map-cards" class="build-cards"></div>
       <div class="builds-actions">
@@ -146,6 +153,7 @@
   <!-- Build select -->
   <div id="builds" class="screen">
     <div class="builds-wrap">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>CHOOSE YOUR BUILD</h2>
       <div id="build-cards" class="build-cards"></div>
       <div class="builds-actions">
@@ -159,6 +167,7 @@
   <!-- How to play -->
   <div id="howto" class="screen">
     <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>HOW TO PLAY</h2>
       <div class="cols">
         <div>

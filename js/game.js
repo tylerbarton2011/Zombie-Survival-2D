@@ -110,7 +110,7 @@
       this.players.forEach((p, i) => {
         p.reserve.pistol = Math.min(C.WEAPONS.pistol.maxReserve, p.reserve.pistol + 24);
         if (p.dead) { // teammates revive at the start of the next wave
-          p.dead = false; p.hp = Math.ceil(p.maxHp * 0.5); p.invuln = 2;
+          p.dead = false; p.hp = Math.ceil(p.maxHp * 0.5); p.invuln = 2; p.regenDelay = 3;
           p.x = World.spawn.x + (i % 2) * 14 - 7; p.y = World.spawn.y + Math.floor(i / 2) * 14;
         }
       });

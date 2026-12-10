@@ -125,12 +125,27 @@
     for (let i = 0; i < this.pickups.length; i++) {
       const o = this.pickups[i];
       if (o.life < 4 && Math.floor(o.life * 6) % 2 === 0) continue; // blink before despawn
-      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? S.ammo : o.type === 'grenade' ? S.grenadeItem : o.type === 'mine' ? S.mineItem : S.medkit;
+      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? (S.ammoBy[o.w] || S.ammo) : o.type === 'grenade' ? S.grenadeItem : o.type === 'mine' ? S.mineItem : S.medkit;
       const x = Math.round(o.x - camX - spr.width / 2), y = Math.round(o.y - camY - spr.height / 2);
       if (o.type === 'grenade' || o.type === 'mine') { ctx.fillStyle = 'rgba(160,230,100,' + (0.12 + 0.08 * Math.sin(o.bob)) + ')'; ctx.beginPath(); ctx.arc(x + spr.width / 2, y + spr.height / 2, 9, 0, 6.283); ctx.fill(); }
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 1, y + spr.height, spr.width - 1, 2);
-      ctx.drawImage(spr, x, y - Math.round(Math.abs(Math.sin(o.bob)) * 2));
+      const lift = Math.round(Math.abs(Math.sin(o.bob)) * 2);
+      ctx.drawImage(spr, x, y - lift);
+      if (o.type === 'ammo') this.drawAmmoLabel(ctx, o, x + spr.width / 2, y - lift - 2);
     }
+  };
+
+  const AMMO_LABEL = { pistol: 'PISTOL', revolver: 'REVOLVER', smg: 'SMG', shotgun: 'SHELLS', rifle: 'RIFLE', sniper: 'SNIPER', rocket: 'ROCKETS' };
+  // Text tag above ammo on the floor: tells you which gun it feeds (greyed out if you don't own that gun).
+  Game.drawAmmoLabel = function (ctx, o, cx, top) {
+    const w = ZS.CFG.WEAPONS[o.w];
+    if (!w) return;
+    const own = this.player.owned[o.w];
+    ctx.font = 'bold 6px monospace'; ctx.textAlign = 'center';
+    const txt = AMMO_LABEL[o.w] || w.name.toUpperCase();
+    ctx.lineWidth = 2; ctx.strokeStyle = '#000'; ctx.strokeText(txt, cx, top);
+    ctx.fillStyle = own ? w.color : '#8a8a8a'; ctx.fillText(txt, cx, top);
+    ctx.textAlign = 'left';
   };
 
   Game.drawMines = function (ctx, camX, camY) {
@@ -216,20 +231,42 @@
     ctx.fillStyle = '#ff3b3b'; ctx.fillRect(x, y, 1, 1);
   };
 
+  // Minimap: zombies are bright, black-outlined and haloed so crowds read as red clusters on any map colour.
+  const ZCOL = { brute: '#ff9a1a', spitter: '#9aff3a', bloater: '#d46aff', crawler: '#ff5a8a' };
   Game.drawMinimap = function () {
     const mm = document.getElementById('minimap');
     if (!mm) return;
     const g = mm.getContext('2d');
     g.imageSmoothingEnabled = false;
     g.drawImage(World.mini, 0, 0);
-    const s = 0.1, p = this.player;
-    g.fillStyle = '#ff4040';
-    this.zombies.forEach((z) => { const r = z.type === 'brute' ? 3 : 2; g.fillRect(Math.round(z.x * s - r / 2), Math.round(z.y * s - r / 2), r, r); });
-    g.fillStyle = '#f1c40f';
-    this.pickups.forEach((o) => { if (o.type !== 'coin') g.fillRect(Math.round(o.x * s), Math.round(o.y * s), 2, 2); });
-    g.strokeStyle = 'rgba(255,255,255,0.5)'; g.lineWidth = 1;
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(0, 0, mm.width, mm.height);
+    const s = 0.125, p = this.player;
+    // pickups
+    this.pickups.forEach((o) => {
+      if (o.type === 'coin') return;
+      g.fillStyle = o.type === 'health' ? '#4cd964' : o.type === 'ammo' ? '#e0c060' : '#9ad06a';
+      g.fillRect(Math.round(o.x * s) - 1, Math.round(o.y * s) - 1, 2, 2);
+    });
+    // zombies: soft halo first so overlapping crowds still show as a dense red patch
+    const zs = this.zombies;
+    g.fillStyle = 'rgba(255,40,40,0.22)';
+    for (let i = 0; i < zs.length; i++) { g.beginPath(); g.arc(Math.round(zs[i].x * s), Math.round(zs[i].y * s), 5, 0, 6.283); g.fill(); }
+    for (let i = 0; i < zs.length; i++) {
+      const z = zs[i], big = z.type === 'brute' || z.type === 'bloater', r = big ? 5 : 3;
+      const x = Math.round(z.x * s - r / 2), y = Math.round(z.y * s - r / 2);
+      g.fillStyle = '#000'; g.fillRect(x - 1, y - 1, r + 2, r + 2);
+      g.fillStyle = ZCOL[z.type] || '#ff2a2a'; g.fillRect(x, y, r, r);
+    }
+    g.strokeStyle = 'rgba(255,255,255,0.55)'; g.lineWidth = 1;
     g.strokeRect(Math.round(this.cam.x * s) + 0.5, Math.round(this.cam.y * s) + 0.5, Math.round(this.vw * s), Math.round(this.vh * s));
-    g.fillStyle = '#fff'; g.fillRect(Math.round(p.x * s) - 1, Math.round(p.y * s) - 1, 3, 3);
-    g.fillStyle = '#2d8cff'; g.fillRect(Math.round(p.x * s), Math.round(p.y * s), 1, 1);
+    // teammates (cyan) then me (white with blue core), drawn last so they are never hidden by zombies
+    this.players.forEach((q) => {
+      if (q === p || q.dead) return;
+      const x = Math.round(q.x * s), y = Math.round(q.y * s);
+      g.fillStyle = '#000'; g.fillRect(x - 3, y - 3, 7, 7); g.fillStyle = '#35e0ff'; g.fillRect(x - 2, y - 2, 5, 5);
+    });
+    const px = Math.round(p.x * s), py = Math.round(p.y * s);
+    g.fillStyle = '#000'; g.fillRect(px - 3, py - 3, 7, 7); g.fillStyle = '#fff'; g.fillRect(px - 2, py - 2, 5, 5);
+    g.fillStyle = '#2d8cff'; g.fillRect(px - 1, py - 1, 3, 3);
   };
 })();

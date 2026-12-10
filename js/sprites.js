@@ -183,6 +183,20 @@
     p('#2e3a22', 0, 0, 10, 8); p('#4b5d3a', 1, 1, 8, 5);
     p('#e0b040', 2, 2, 1, 3); p('#e0b040', 4, 2, 1, 3); p('#e0b040', 6, 2, 1, 3);
   });
+  // One ammo crate per weapon: shape of the rounds + colour band identify the type at a glance.
+  function ammoCrate(kind, band, base) {
+    return mk(14, 11, (g, p) => {
+      p('#000', 0, 1, 14, 10); p(base, 1, 2, 12, 8); p(band, 1, 2, 12, 2); p('rgba(255,255,255,0.12)', 1, 4, 12, 1);
+      const brass = '#e0b040', cu = '#c8803a', red = '#d63a3a', steel = '#b8c0c8', dark = '#1c1c1c';
+      if (kind === 'pistol') { [3, 6, 9].forEach((x) => { p(brass, x, 5, 2, 4); p(cu, x, 5, 2, 1); }); }
+      else if (kind === 'revolver') { [3, 7].forEach((x) => { p(steel, x, 5, 3, 4); p(cu, x, 5, 3, 2); }); }
+      else if (kind === 'smg') { [2, 4, 6, 8, 10].forEach((x) => { p(brass, x, 5, 1, 4); p(cu, x, 5, 1, 1); }); }
+      else if (kind === 'shotgun') { [3, 8].forEach((x) => { p(red, x, 5, 3, 3); p(brass, x, 8, 3, 1); p('#7a1a1a', x, 5, 3, 1); }); }
+      else if (kind === 'rifle') { [3, 7].forEach((x) => { p(cu, x, 5, 2, 4); p(dark, x, 5, 2, 1); }); p(brass, 11, 5, 1, 4); }
+      else if (kind === 'sniper') { p(steel, 3, 5, 2, 5); p(dark, 3, 5, 2, 1); p(steel, 7, 5, 2, 5); p(dark, 7, 5, 2, 1); p('#6fb4e8', 11, 5, 1, 4); }
+      else { p('#aaa', 3, 6, 8, 3); p(red, 11, 6, 2, 3); p('#555', 2, 5, 2, 1); p('#555', 2, 9, 2, 1); p('#ffb347', 1, 7, 1, 1); }
+    });
+  }
   const medkit = mk(10, 10, (g, p) => {
     p('#888', 0, 0, 10, 10); p('#eee', 1, 1, 8, 8);
     p('#c0392b', 4, 2, 2, 6); p('#c0392b', 2, 4, 6, 2);
@@ -217,6 +231,9 @@
     });
     S.weapons = weapons;
     S.trees = makeTrees();
+    S.ammoBy = {};
+    const crates = { pistol: ['#e8c850', '#3a3a22'], revolver: ['#e8e8f0', '#38302a'], smg: ['#f0a040', '#2a3a40'], shotgun: ['#e05050', '#3a2626'], rifle: ['#6cc070', '#26362a'], sniper: ['#6fb4e8', '#262c3a'], rocket: ['#ff7a30', '#3a2c20'] };
+    Object.keys(crates).forEach((k) => { S.ammoBy[k] = ammoCrate(k, crates[k][0], crates[k][1]); });
     S.coin = coin; S.ammo = ammoBox; S.medkit = medkit; S.grenadeItem = grenadeItem; S.mineItem = mineItem; S.mineArmed = mineArmed;
     S.mk = mk; S.disc = disc;
   }

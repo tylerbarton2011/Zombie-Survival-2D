@@ -6,6 +6,7 @@
   class Player {
     constructor(x, y, build) {
       this.items = { grenade: 0, mine: 0 };
+      this.regenDelay = 0; this.regen = false;
       this.id = ''; this.ctl = null; this.coins = 0; // ctl: remote input source (multiplayer host)
       this.build = build || 'medium';
       this.B = C.BUILDS[this.build];
@@ -42,6 +43,11 @@
       const I = this.ctl || ZS.Input;
       const ax = I.axis();
       this.moving = ax.x !== 0 || ax.y !== 0;
+
+      // health regeneration after a few seconds without taking damage
+      if (this.regenDelay > 0) { this.regenDelay -= dt; this.regen = false; }
+      else if (this.hp < this.maxHp) { this.hp = Math.min(this.maxHp, this.hp + this.maxHp * C.REGEN.rate * dt); this.regen = true; }
+      else this.regen = false;
 
       if (this.dashT > 0) {
         this.dashT -= dt;
@@ -165,7 +171,7 @@
       if (this.invuln > 0 || this.dead) return;
       dmg *= this.B.damageTaken * (this.ironT > 0 ? 0.4 : 1);
       this.hp -= dmg;
-      this.invuln = 0.25; this.flashT = 0.12;
+      this.invuln = 0.25; this.flashT = 0.12; this.regenDelay = C.REGEN.delay; this.regen = false;
       const a = Math.atan2(this.y - fromY, this.x - fromX);
       const kn = this.B.knockMul * (this.ironT > 0 ? 0 : 1);
       this.kx += Math.cos(a) * 40 * kn; this.ky += Math.sin(a) * 40 * kn;
@@ -228,7 +234,23 @@
       return 0;
     }
 
+    // Rising green crosses while health is regenerating.
+    drawRegen(ctx, camX, camY) {
+      const t = performance.now() / 1000;
+      for (let i = 0; i < 3; i++) {
+        const ph = (t * 0.9 + i / 3) % 1;
+        const x = Math.round(this.x - camX + (i - 1) * 5), y = Math.round(this.y - camY - 6 - ph * 12);
+        ctx.fillStyle = 'rgba(80,255,130,' + (1 - ph) * 0.95 + ')';
+        ctx.fillRect(x, y - 1, 1, 3); ctx.fillRect(x - 1, y, 3, 1);
+      }
+    }
+
     draw(ctx, camX, camY) {
+      this.drawBody(ctx, camX, camY);
+      if (this.regen && !this.dead) this.drawRegen(ctx, camX, camY);
+    }
+
+    drawBody(ctx, camX, camY) {
       const S = ZS.S;
       const frame = this.moving ? 1 + (Math.floor(this.anim) % 2) : 0;
       const spr = this.flashT > 0 ? S.playerFlash[this.build][frame] : S.player[this.build][frame];

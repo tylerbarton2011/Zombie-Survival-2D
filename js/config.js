@@ -115,6 +115,8 @@
     ],
 
     HEAL_PRICE: 40,
+    // Health regeneration: starts REGEN.delay seconds after the last hit, restoring rate x max HP per second.
+    REGEN: { delay: 6, rate: 0.012 },
 
     // Throwable / placeable floor items.
     ITEMS: {

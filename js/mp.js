@@ -434,7 +434,7 @@
       peers.forEach((peer) => { base.me = this.meBlock(peer.player); this.sendU(peer, base); });
     },
     buildSnap(g, mp) {
-      const flags = (p) => (p.dead ? 1 : 0) | (p.moving ? 2 : 0) | (p.flashT > 0 ? 4 : 0) | (p.muzzleT > 0 ? 8 : 0) | (p.ironT > 0 ? 16 : 0) | (p.dashT > 0 ? 32 : 0);
+      const flags = (p) => (p.dead ? 1 : 0) | (p.moving ? 2 : 0) | (p.flashT > 0 ? 4 : 0) | (p.muzzleT > 0 ? 8 : 0) | (p.ironT > 0 ? 16 : 0) | (p.dashT > 0 ? 32 : 0) | (p.regen ? 64 : 0);
       return {
         t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length, sh: Math.max(0, Math.ceil(g.shopT)),
         stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType }, nb: !!g.newBest,
@@ -473,7 +473,7 @@
         const f = r[7];
         if (p !== g.player) { p.tx = r[1]; p.ty = r[2]; p.angle = r[3]; p.hp = r[4]; p.maxHp = r[5]; p.cur = r[6]; p.dead = !!(f & 1); }
         else { p.sx = r[1]; p.sy = r[2]; }
-        p.moving = !!(f & 2); p.flashT = f & 4 ? 0.06 : 0; p.muzzleT = f & 8 ? 0.05 : 0; p.ironT = f & 16 ? 1 : 0;
+        p.regen = !!(f & 64); p.moving = !!(f & 2); p.flashT = f & 4 ? 0.06 : 0; p.muzzleT = f & 8 ? 0.05 : 0; p.ironT = f & 16 ? 1 : 0;
         if (p !== g.player) p.anim = r[8];
       });
       // my private state

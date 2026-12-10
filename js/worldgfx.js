@@ -246,7 +246,7 @@
 
   // ------------------------------------------------------------------ minimap & preview
   Q.renderMini = function () {
-    const s = 0.1, M = this.map.mini;
+    const s = 0.125, M = this.map.mini;
     const [c, g] = canvas(Math.ceil(this.w * s), Math.ceil(this.h * s));
     g.fillStyle = M.grass; g.fillRect(0, 0, c.width, c.height);
     g.fillStyle = M.tree; this.trees.forEach((t) => g.fillRect(t.x * s, t.y * s, 1, 1));

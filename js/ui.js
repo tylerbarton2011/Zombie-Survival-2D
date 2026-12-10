@@ -328,7 +328,8 @@
         c.hp = hpPct + ':' + p.maxHp;
       }
       document.body.classList.toggle('low-hp', hpPct <= 25 && !p.dead);
-      set('hp-text', Math.ceil(p.hp) + ' / ' + p.maxHp);
+      $('hp-fill').classList.toggle('regen', !!p.regen && !p.dead);
+      set('hp-text', Math.ceil(p.hp) + ' / ' + p.maxHp + (p.regen && !p.dead ? '  +' : ''));
       set('stat-wave', 'WAVE ' + G.wave);
       set('stat-score', 'SCORE ' + G.score);
       set('stat-coins', '$ ' + G.coins);

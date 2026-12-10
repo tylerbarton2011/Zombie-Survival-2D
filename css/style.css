@@ -32,7 +32,7 @@ body.low-hp #vignette { animation: pulse 1s infinite; background: radial-gradien
 #ammo-big { font-size: 34px; color: #fff; }
 #ammo-big.warn { color: var(--red); animation: pulse 0.5s infinite; }
 #ammo-hint { font-size: 11px; color: var(--dim); }
-#minimap { position: absolute; right: 14px; bottom: 14px; width: 160px; height: 120px; border: 3px solid #000; outline: 2px solid #3b5a45; image-rendering: pixelated; opacity: 0.88; background: #1d3a1d; }
+#minimap { position: absolute; right: 14px; bottom: 14px; width: 200px; height: 150px; border: 3px solid #000; outline: 2px solid #3b5a45; image-rendering: pixelated; opacity: 0.95; background: #1d3a1d; }
 
 #banner { position: absolute; left: 0; right: 0; top: 18%; text-align: center; opacity: 0; }
 #banner-title { font-size: 56px; color: var(--red); letter-spacing: 8px; text-shadow: 4px 4px 0 #000, 0 0 30px rgba(214,40,40,0.6); }
@@ -96,7 +96,7 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
   .cols { grid-template-columns: 1fr; }
   h1 { font-size: 32px; }
   #hud-left { width: 190px; }
-  #minimap { width: 120px; height: 90px; }
+  #minimap { width: 150px; height: 112px; }
   #banner-title { font-size: 34px; }
 }
 
@@ -236,3 +236,26 @@ body.map-town .panel { outline-color: #8a7a3a; }
 .tab:disabled { opacity: 0.5; cursor: default; }
 #shop-wait { margin: 6px 0; }
 @media (max-width: 800px) { .mp-cols { flex-direction: column; } }
+
+/* ---------- DEAD SECTOR branding ---------- */
+h1 { font-size: 54px; letter-spacing: 6px; }
+h1 span { text-shadow: 4px 4px 0 #000, 0 0 18px rgba(214,58,58,0.6); animation: flick 5s infinite; }
+h1 small { font-size: 13px; letter-spacing: 7px; }
+@keyframes flick { 0%,92%,100% { opacity: 1; } 93% { opacity: .55; } 95% { opacity: 1; } 97% { opacity: .7; } }
+.hazard { height: 8px; margin: 10px auto 12px; width: 70%; background: repeating-linear-gradient(-45deg, #e0a030 0 10px, #15130f 10px 20px); border: 2px solid #000; opacity: .85; }
+.brand { font: 900 12px var(--font); letter-spacing: 6px; color: #8fa89a; margin-bottom: 4px; text-align: center; }
+.brand span { color: var(--red); }
+#boot { position: fixed; inset: 0; z-index: 100; background: #0b0f0c; display: flex; align-items: center; justify-content: center; transition: opacity .6s; }
+#boot.done { opacity: 0; pointer-events: none; }
+.boot-in { text-align: center; }
+.boot-logo { font: 900 48px var(--font); letter-spacing: 6px; color: #e8f5e0; text-shadow: 4px 4px 0 #000; }
+.boot-logo span { color: var(--red); }
+.boot-bar { width: 260px; height: 10px; border: 3px solid #000; outline: 2px solid #3b5a45; margin: 16px auto 8px; background: #111; }
+.boot-bar i { display: block; height: 100%; width: 40%; background: var(--red); animation: bootbar 1s infinite linear; }
+@keyframes bootbar { from { margin-left: -40%; } to { margin-left: 100%; } }
+.boot-txt { font-size: 11px; letter-spacing: 4px; color: var(--dim); }
+@media (max-width: 800px) { h1 { font-size: 38px; } }
+
+/* ---------- Regeneration feedback ---------- */
+#hp-fill.regen { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 12px); background-size: 24px 24px; animation: regenMove .8s linear infinite; box-shadow: 0 0 10px rgba(80,255,130,0.8); }
+@keyframes regenMove { from { background-position: 0 0; } to { background-position: 24px 0; } }

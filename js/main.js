@@ -9,6 +9,8 @@
     ZS.World.buildAll();
     Game.init(canvas);
     Game.setMap(Game.mapId);
+    const boot = document.getElementById('boot');
+    if (boot) { boot.classList.add('done'); setTimeout(() => boot.remove(), 700); }
 
     Input.init(canvas, {
       onFirstGesture() { Audio.init(); },

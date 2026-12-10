@@ -1,6 +1,6 @@
-# Zombie Survival 2D
+# DEAD SECTOR
 
-A top-down, pixel-art zombie survival shooter that runs in any desktop browser. Plain HTML, CSS and JavaScript, no build step and no dependencies.
+DEAD SECTOR is a top-down, pixel-art zombie survival shooter that runs in any desktop browser. Plain HTML, CSS and JavaScript, no build step and no dependencies.
 
 ## Play locally
 
@@ -82,3 +82,9 @@ js/main.js        bootstrap and game loop
 ## Deploy
 
 Static site. `vercel.json` already sets the right options (no framework, no build, serve from the repo root).
+
+## Final-stage additions
+- **Renamed DEAD SECTOR**: menu, boot/loading splash, screen headers, page title.
+- **Ammo identification**: every weapon has its own crate icon, plus a floating label (PISTOL, REVOLVER, SMG, SHELLS, RIFLE, SNIPER, ROCKETS). Labels are greyed out for guns you don't own.
+- **Health regeneration**: starts 6 s after your last hit and restores 1.2% of max HP per second. The HP bar animates, a `+` shows next to the number and green crosses rise from the player. Works in single-player and multiplayer (host-authoritative, synced to clients).
+- **Minimap**: 25% larger, zombies drawn as bright outlined squares with a halo (brutes/bloaters bigger and different colours), teammates cyan, you in white/blue.
