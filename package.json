@@ -2,5 +2,8 @@
   "name": "dead-sector",
   "private": true,
   "type": "module",
-  "dependencies": { "@vercel/blob": "^2.0.0" }
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1",
+    "@vercel/blob": "^2.0.0"
+  }
 }
