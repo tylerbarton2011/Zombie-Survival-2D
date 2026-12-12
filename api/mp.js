@@ -1,6 +1,6 @@
 // Multiplayer service: presence, friends, invites, lobbies and WebRTC signalling.
 // Real-time game traffic goes peer-to-peer (WebRTC); this API only brokers who is where.
-import { rd, wr, rm, verify, USERS, userPath, StorageError } from './_lib.js';
+import { rd, rdLegacy, wr, rm, verify, USERS, userPath, StorageError } from './_lib.js';
 
 const ONLINE_MS = 120000;
 const MAX_PLAYERS = 4;
@@ -21,7 +21,7 @@ async function display(k) {
   const c = nameCache.get(k);
   if (c && now() - c.t < 600000) return c.v;
   let u = await rd(userPath(k));
-  if (!u) { const old = await rd(USERS); u = old && old.users && old.users[k]; } // account not migrated yet
+  if (!u) { const old = await rdLegacy(USERS); u = old && old.users && old.users[k]; } // account not migrated yet
   const v = u ? u.display : null;
   if (v) nameCache.set(k, { t: now(), v });
   return v;

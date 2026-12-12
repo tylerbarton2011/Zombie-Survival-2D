@@ -2,13 +2,31 @@
 import { get, put, del } from '@vercel/blob';
 import crypto from 'node:crypto';
 
-const SECRET = process.env.BLOB_READ_WRITE_TOKEN || 'dev-secret';
+// Storage backend: a Redis database when its env vars exist (Upstash via the Vercel Marketplace, free tier),
+// otherwise Vercel Blob. Documents are JSON strings either way.
+const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
+const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
+const REDIS = !!(REDIS_URL && REDIS_TOKEN);
+const SECRET = process.env.BLOB_READ_WRITE_TOKEN || REDIS_TOKEN || 'dev-secret';
 
 // Storage errors must never look like "no data": a failed read used to be treated as an empty document, which made
 // logins fail with "wrong password" and let a registration overwrite every existing account.
 export class StorageError extends Error {}
+async function redis(cmd) {
+  let r;
+  try { r = await fetch(REDIS_URL, { method: 'POST', headers: { Authorization: 'Bearer ' + REDIS_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify(cmd) }); }
+  catch (e) { throw new StorageError('redis unreachable'); }
+  let j; try { j = await r.json(); } catch (e) { throw new StorageError('redis bad response'); }
+  if (!r.ok || j.error) throw new StorageError(String(j.error || r.status));
+  return j.result;
+}
 const isMissing = (e) => !!e && (e.name === 'BlobNotFoundError' || /not.?found|does not exist/i.test(String(e.message)));
 export async function rd(path) {
+  if (REDIS) {
+    const v = await redis(['GET', path]);
+    if (v === null || v === undefined) return null;
+    try { return JSON.parse(v); } catch (e) { throw new StorageError('unreadable document'); }
+  }
   let r;
   try { r = await get(path, { access: 'private', useCache: false }); }
   catch (e) { if (isMissing(e)) return null; throw new StorageError(String(e && e.message || e)); }
@@ -16,16 +34,24 @@ export async function rd(path) {
   if (r.statusCode !== 200) throw new StorageError('read status ' + r.statusCode);
   try { return JSON.parse(await new Response(r.stream).text()); } catch (e) { throw new StorageError('unreadable document'); }
 }
+// Accounts from before the move live in the old Blob document. When using Redis that store may be unreachable, which must not block anyone.
+export async function rdLegacy(path) {
+  if (!REDIS) return rd(path);
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return null;
+  try { const r = await get(path, { access: 'private', useCache: false }); if (!r || r.statusCode !== 200) return null; return JSON.parse(await new Response(r.stream).text()); } catch (e) { return null; }
+}
 export async function wr(path, obj) {
+  if (REDIS) { await redis(['SET', path, JSON.stringify(obj)]); return {}; }
   try { return await put(path, JSON.stringify(obj), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' }); }
   catch (e) { throw new StorageError(String(e && e.message || e)); }
 }
 // Atomic create: returns false when the document already exists (used so two people cannot register one name).
 export async function create(path, obj) {
+  if (REDIS) return (await redis(['SET', path, JSON.stringify(obj), 'NX'])) === 'OK';
   try { await put(path, JSON.stringify(obj), { access: 'private', allowOverwrite: false, addRandomSuffix: false, contentType: 'application/json' }); return true; }
   catch (e) { if (/already exists|exists/i.test(String(e && e.message))) return false; throw new StorageError(String(e && e.message || e)); }
 }
-export async function rm(path) { try { await del(path); } catch (e) { /* already gone */ } }
+export async function rm(path) { try { if (REDIS) await redis(['DEL', path]); else await del(path); } catch (e) { /* already gone */ } }
 
 export const sign = (name) => name + '.' + crypto.createHmac('sha256', SECRET).update(name).digest('hex');
 export function verify(tok) {

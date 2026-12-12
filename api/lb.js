@@ -1,7 +1,7 @@
 // Accounts + leaderboard API. One document per account and one per leaderboard map in a private Vercel Blob store.
 // (The old single shared document is only read, to migrate existing accounts and scores on demand.)
 import crypto from 'node:crypto';
-import { rd, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError } from './_lib.js';
+import { rd, rdLegacy, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError } from './_lib.js';
 
 const MAPS = ['forest', 'town', 'waste'];
 const cleanName = (n) => String(n || '').trim();
@@ -13,7 +13,7 @@ const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.
 async function findUser(key) {
   const u = await rd(userPath(key));
   if (u) return u;
-  const old = await rd(USERS);
+  const old = await rdLegacy(USERS);
   const o = old && old.users && old.users[key];
   if (!o) return null;
   const moved = Object.assign({}, o, { profile: {} });
@@ -23,7 +23,7 @@ async function findUser(key) {
 async function loadScores(map) {
   const d = await rd(scorePath(map));
   if (d) return d;
-  const old = await rd(USERS);
+  const old = await rdLegacy(USERS);
   return (old && old.scores && old.scores[map]) || {};
 }
 async function top(map) {
