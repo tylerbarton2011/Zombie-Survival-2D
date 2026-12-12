@@ -96,8 +96,13 @@ The main menu has **Singleplayer** and **Multiplayer**. Each opens a mode screen
 - **Survival** – the original DEAD SECTOR (3 maps, builds, shop, leaderboard; online co-op for up to 4).
 - **Base Defence** (new) – hold the fortified camp *Fort Sentinel*. During the build phase buy and place walls, gates, electric fences, turrets, soldier towers, floodlights, barbed wire, spikes and mines; upgrade, repair and sell them. Zombies attack the walls and gates, and the match ends if the command building is destroyed. In multiplayer up to 4 players share one base.
 
-Base Defence keys: `B` build menu, `1-9` pick structure, `U` upgrade, `X` repair, `V` sell, `R` rotate gate, `N` armoury, `Enter` start the next wave.
+Base Defence keys: `B` build menu, `J` survivors, `H` help, `1-9` pick structure, `U` upgrade, `X` repair, `V` sell, `R` rotate gate, `N` armoury, `Enter` start the next wave.
 
 ## Storage note
 
 Accounts, leaderboard and lobbies live in Vercel Blob. Multiplayer polling is deliberately slow when you are not on the multiplayer screen, to stay within the free-plan limits. If the Blob quota is exhausted Vercel suspends the store, and login/registration fail until it resets or the plan is upgraded.
+
+## Base Defence: tutorial and survivors
+
+- **Tutorial:** shown the first time you enter Base Defence (saved to your account, or to the device for guests). Skip any time; press `H` or the HELP button to replay it. Solo pauses the world while it is open; multiplayer never pauses.
+- **Survivors** (`J`): recruit up to 6 (60 / 110 / 170 / 240 / 320 / 410 coins) and assign **Gold** (a few coins at generators and crates, diminishing per extra worker, capped per wave) or **Repair** (patches structures between waves, only those above 30% health and never past 85%). Each survivor costs 4 coins of rations from every wave-clear bonus and they shelter at the command building during waves. In multiplayer they are shared, the host simulates them, and job changes are checked so two players cannot assign one survivor at once.

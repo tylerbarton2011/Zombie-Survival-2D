@@ -6,7 +6,7 @@
 
   Base.tool = 'place'; Base.sel = 'wall'; Base.rot = 0; Base.ghost = null; Base.hover = null;
   const mouse = { x: 0, y: 0 };
-  const TOOLS = [['place', 'BUILD', 'B'], ['upgrade', 'UPGRADE', 'U'], ['repair', 'REPAIR', 'X'], ['sell', 'SELL', 'V']];
+  const TOOLS = [['place', 'BUILD', 'B'], ['upgrade', 'UPGRADE', 'U'], ['repair', 'REPAIR', 'X'], ['sell', 'SELL', 'V'], ['surv', 'SURVIVORS', 'J']];
 
   function build() {
     const hud = $('hud');
@@ -15,7 +15,7 @@
       '<div id="bd-phase"></div><button id="bd-start" class="btn mini">Start wave [Enter]</button>';
     hud.appendChild(top);
     const bar = document.createElement('div'); bar.id = 'bd-bar';
-    bar.innerHTML = '<div id="bd-modes"></div><div id="bd-items"></div><div id="bd-info"></div>';
+    bar.innerHTML = '<div id="bd-modes"></div><div id="bd-items"></div><div id="sv-panel"></div><div id="bd-info"></div>';
     hud.appendChild(bar);
     const tip = document.createElement('div'); tip.id = 'bd-tip'; document.body.appendChild(tip);
     const dn = document.createElement('div'); dn.id = 'bd-down'; hud.appendChild(dn);
@@ -30,6 +30,8 @@
     modes.appendChild(ra);
     const ar = document.createElement('button'); ar.className = 'bd-mode act'; ar.id = 'bd-armoury'; ar.innerHTML = 'ARMOURY <em>N</em>'; ar.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); UI.openArmoury(); });
     modes.appendChild(ar);
+    const hp = document.createElement('button'); hp.className = 'bd-mode act'; hp.id = 'bd-help'; hp.innerHTML = 'HELP <em>H</em>'; hp.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); ZS.Tutorial.start(true); });
+    modes.appendChild(hp);
     const cl = document.createElement('button'); cl.className = 'bd-mode act'; cl.id = 'bd-close'; cl.innerHTML = 'CLOSE <em>B</em>'; cl.addEventListener('click', () => { Game.buildOn = false; });
     modes.appendChild(cl);
 
@@ -56,6 +58,7 @@
 
   Base.setTool = function (t) { this.tool = t; Game.buildOn = true; };
   Base.click = function (g) {
+    if (this.tool === 'surv') return;
     if (this.tool === 'place') {
       const gh = this.ghost;
       if (!gh) return;
@@ -72,9 +75,12 @@
     if (UI.current === 'shop') { if (code === 'Escape' || code === 'KeyN' || code === 'Enter') { UI.closeArmoury(); return true; } return true; }
     if (code === 'KeyB') { if (!g.player.dead) { g.buildOn = !g.buildOn; if (g.buildOn) this.tool = 'place'; } return true; }
     if (code === 'KeyN') { UI.openArmoury(); return true; }
+    if (code === 'KeyJ' && !g.player.dead) { g.buildOn = true; this.tool = 'surv'; return true; }
     if (code === 'Enter') { if (g.waveState === 'build') this.request(g, { op: 'start' }); return true; }
     if (!g.buildOn) return false;
     if (code === 'Escape') { g.buildOn = false; return true; }
+    if (code === 'KeyJ') { this.tool = 'surv'; return true; }
+    if (code === 'KeyH') { ZS.Tutorial.start(true); return true; }
     if (code === 'KeyU') { this.tool = 'upgrade'; return true; }
     if (code === 'KeyX') { this.tool = 'repair'; return true; }
     if (code === 'KeyV') { this.tool = 'sell'; return true; }
@@ -86,6 +92,44 @@
   const fmt = (s) => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
   const cache = {};
   const setText = (id, v) => { if (cache[id] !== v) { cache[id] = v; $(id).textContent = v; } };
+
+  // ---- survivor management panel
+  const SK = ['#f0c8a0', '#d9a577', '#b27a50', '#8a5a38', '#5e3b24'], HR = ['#2a1d12', '#5a3a1c', '#a8742a', '#d8c070', '#8a2a1a', '#c8c8c8', '#101010'], SH = ['#5c6b3a', '#7a6a44', '#4a5a6a', '#6a4a3a', '#6a6a6a', '#3f5f48'];
+  function portrait(L) {
+    const c = document.createElement('canvas'); c.width = 16; c.height = 18; const x = c.getContext('2d');
+    x.fillStyle = SH[L.shirt % SH.length]; x.fillRect(2, 10, 12, 8); x.fillStyle = SK[L.skin % SK.length]; x.fillRect(4, 2, 8, 8);
+    x.fillStyle = '#111'; x.fillRect(6, 5, 1, 2); x.fillRect(10, 5, 1, 2);
+    if (L.hat === 0) { x.fillStyle = '#4a5a3a'; x.fillRect(3, 0, 10, 4); } else if (L.hat === 1) { x.fillStyle = '#7a2a22'; x.fillRect(4, 1, 8, 3); } else { x.fillStyle = HR[L.hair % HR.length]; x.fillRect(4, 1, 8, 3); if (L.hat === 3) x.fillRect(3, 2, 1, 6); }
+    return c;
+  }
+  let svKey = '';
+  Base.renderSurvivors = function () {
+    const S = ZS.Survivors, G = Game, el = $('sv-panel');
+    const rows = S.list.map((s) => s.id + s.job + s.by + S.status(s));
+    const k = rows.join('|') + ':' + G.coins + ':' + S.goldMade + ':' + G.waveState + ':' + G.wave;
+    if (k === svKey) return; svKey = k;
+    const cost = S.nextCost(), full = S.list.length >= S.CFG.MAX;
+    const rate = S.goldRate() * 60, cap = S.goldCap(G);
+    let h = '<div class="sv-head"><b>SURVIVORS ' + S.list.length + '/' + S.CFG.MAX + '</b>' +
+      '<span>Rations: -' + S.upkeep() + ' coins per wave</span>' +
+      '<span>Gold crew: ~' + rate.toFixed(1) + '/min (' + S.goldMade + '/' + cap + ' this wave)</span>' +
+      '<span>Repair crew: ' + S.jobCount('repair') + ' (up to 85% health only)</span>' +
+      '<button id="sv-recruit" class="bd-mode act' + (full || G.coins < cost ? ' poor' : '') + '">' + (full ? 'CAMP FULL' : 'RECRUIT <em>$' + cost + '</em>') + '</button></div>';
+    h += '<div class="sv-list">';
+    if (!S.list.length) h += '<div class="sv-empty">Nobody lives here yet. Recruit a survivor to get started.</div>';
+    S.list.forEach((s) => {
+      h += '<div class="sv-row" data-id="' + s.id + '"><span class="sv-av" data-look="' + s.id + '"></span><div class="sv-info"><b>' + esc(s.name) + '</b><i>' + esc(S.status(s)) + (s.by ? ' · set by ' + esc(s.by) : '') + '</i></div><div class="sv-jobs">';
+      ['idle', 'gold', 'repair'].forEach((j) => { h += '<button class="bd-mode sv-job' + (s.job === j ? ' on' : '') + '" data-job="' + j + '">' + S.JOBS[j] + '</button>'; });
+      h += '</div></div>';
+    });
+    el.innerHTML = h + '</div>';
+    el.querySelectorAll('.sv-av').forEach((n) => { const s = S.byId(Number(n.dataset.look)); if (s) n.appendChild(portrait(s.look)); });
+    const rb = $('sv-recruit'); if (rb) rb.addEventListener('click', () => { ZS.Audio.init(); Base.request(Game, { op: 'svRecruit' }); });
+    el.querySelectorAll('.sv-row').forEach((row) => {
+      const id = Number(row.dataset.id);
+      row.querySelectorAll('.sv-job').forEach((b) => b.addEventListener('click', () => { const s = S.byId(id); if (s && s.job !== b.dataset.job) Base.request(Game, { op: 'svJob', id, job: b.dataset.job, exp: s.job }); }));
+    });
+  };
 
   UI.openArmoury = function () { if (Game.mode !== 'base') return; Game.buildOn = false; Game.player && ZS.Input.reset(); this.renderShop(); this.show('shop'); };
   UI.closeArmoury = function () { if (this.current === 'shop') { this.show(null); ZS.Input.reset(); } };
@@ -111,6 +155,9 @@
     $('bd-bar').classList.toggle('open', !!G.buildOn);
     $('bd-bar').style.display = p && !G.player.dead ? '' : 'none';
     document.querySelectorAll('.bd-mode[data-tool]').forEach((b) => b.classList.toggle('on', G.buildOn && b.dataset.tool === Base.tool));
+    $('bd-items').style.display = Base.tool === 'surv' ? 'none' : '';
+    $('sv-panel').style.display = Base.tool === 'surv' ? 'block' : 'none';
+    if (Base.tool === 'surv' && G.buildOn) Base.renderSurvivors();
     const key = G.coins + ':' + Base.sel + ':' + Base.tool + ':' + Base.rev + ':' + (G.buildOn ? 1 : 0);
     if (cache.items !== key) {
       cache.items = key;
@@ -127,7 +174,7 @@
       $('bd-repall').innerHTML = 'REPAIR ALL ' + (cost ? '<em>$' + cost + '</em>' : '<em>-</em>');
       $('bd-repall').classList.toggle('poor', !cost || G.coins < Math.min(cost, 1));
       const sel = T[Base.sel];
-      $('bd-info').innerHTML = Base.tool === 'place'
+      $('bd-info').innerHTML = Base.tool === 'surv' ? '<b>SURVIVORS</b> - recruit settlers and give them jobs. They live in the camp and shelter during waves.' : Base.tool === 'place'
         ? '<b>' + sel.name + '</b> - $' + sel.price + '. ' + sel.desc + ' <i>Click to place. Right click or Esc to close.</i>'
         : '<b>' + { upgrade: 'UPGRADE', repair: 'REPAIR', sell: 'SELL' }[Base.tool] + ' MODE</b> - click a structure. ' + { upgrade: 'Costs coins, increases health and power.', repair: 'Costs coins per missing health.', sell: 'Refunds half of what was spent.' }[Base.tool];
     }

@@ -27,6 +27,8 @@
       if (!j.ok && /log in again/i.test(j.error || '')) { O.logout(); this.stop(); this.st.lobby = null; this.emit(); }
       return j;
     },
+    // Forget everything tied to the previous account (called on log out / log in as someone else).
+    reset() { this.stop(); this.st = { friends: [], incoming: [], invites: [], lobby: null, error: '' }; this.seen = {}; this.lastHb = 0; this.lastFull = 0; this.forceFull = true; this.emit(); },
     start() { if (this.running || !ZS.Online.user) return; this.running = true; this.forceFull = true; this.loop(); },
     stop() { this.running = false; clearTimeout(this.timer); },
     kick() { if (!this.running) return; clearTimeout(this.timer); this.loop(); },
@@ -396,7 +398,7 @@
         } else if (m.t === 'bd' && p && g.mode === 'base') {
           let r;
           if (m.op === 'start') r = { ok: false, err: 'Only the host starts waves' };
-          else r = ZS.Base.perform(g, p, { op: String(m.op), type: m.type, gx: m.gx, gy: m.gy, rot: m.rot, id: m.id });
+          else r = ZS.Base.perform(g, p, { op: String(m.op), type: m.type, gx: m.gx, gy: m.gy, rot: m.rot, id: m.id, job: m.job, exp: m.exp });
           this.sendR(peer, { t: 'bdr', ok: !!r.ok, err: r.err || '' });
         } else if (m.t === 'leavematch') {
           this.hostDropPlayer(k);
@@ -407,7 +409,7 @@
       if (m.t === 'start') this.onStart(m);
       else if (m.t === 'snap') this.applySnap(m);
       else if (m.t === 'fx') this.replay(m.a);
-      else if (m.t === 'bs') { if (g.mp && g.mode === 'base') ZS.Base.unpack(m.list); }
+      else if (m.t === 'bs') { if (g.mp && g.mode === 'base') { ZS.Base.unpack(m.list); ZS.Survivors.unpackFull(m.sv); } }
       else if (m.t === 'bdr') { if (m.ok) ZS.Audio.play('buy'); else { ZS.Audio.play('deny'); if (m.err) ZS.UI.toast(m.err, null, 1800); } }
       else if (m.t === 'lobby') { if (g.mp) { this.endMatchLocal(); ZS.UI.showLobby(); } }
     },
@@ -433,7 +435,7 @@
       const t = Date.now();
       Object.keys(this.peers).forEach((k) => { const p = this.peers[k]; if (p.player && t - p.lastMsg > 10000) this.drop(k); });
       if (g.mode === 'base') {
-        if (mp.bsRev !== ZS.Base.rev || t - (mp.bsT || 0) > 1500) { mp.bsRev = ZS.Base.rev; mp.bsT = t; this.broadcastR({ t: 'bs', list: ZS.Base.pack() }); }
+        if (mp.bsRev !== ZS.Base.rev || t - (mp.bsT || 0) > 1500) { mp.bsRev = ZS.Base.rev; mp.bsT = t; this.broadcastR({ t: 'bs', list: ZS.Base.pack(), sv: ZS.Survivors.packFull() }); }
       }
       mp.acc += dt;
       if (mp.acc < SNAP_DT) return;
@@ -442,7 +444,7 @@
       if (mp.events.length) { const ev = mp.events; mp.events = []; this.broadcastR({ t: 'fx', a: ev }); }
       if (!peers.length) return;
       const base = this.buildSnap(g, mp);
-      if (g.mode === 'base') base.bh = ZS.Base.packDirty();
+      if (g.mode === 'base') { base.bh = ZS.Base.packDirty(); base.sv = ZS.Survivors.packPos(); }
       peers.forEach((peer) => { base.me = this.meBlock(peer.player); this.sendU(peer, base); });
     },
     buildSnap(g, mp) {
@@ -504,6 +506,7 @@
         }
       }
       if (g.mode === 'base' && s.bh) ZS.Base.applyHp(s.bh);
+      if (g.mode === 'base' && s.sv) ZS.Survivors.applyPos(s.sv);
       // zombies
       const seen = {};
       s.z.forEach((r) => {

@@ -64,11 +64,18 @@
     addShake(n) { this.shake = Math.min(6, this.shake + n); },
 
     // ---------- Flow ----------
+    // Survival map picker. Always Survival: the mode is chosen explicitly by the caller (see playAgain).
     openMapSelect() {
       if (this.mp) { ZS.MP.backToLobby(); return; }
-      if (this.mode === 'base') { ZS.UI.startBaseFlow(); return; }
+      this.mode = 'survival'; ZS.UI.baseFlow = false;
       if (this.mapId === 'base') this.setMap(this.surMap);
       this.state = 'menu'; ZS.UI.showMaps();
+    },
+    // Game-over "play again": stays in whichever mode was just played.
+    playAgain() {
+      if (this.mp) { ZS.MP.backToLobby(); return; }
+      if (this.mode === 'base') { ZS.UI.startBaseFlow(); return; }
+      this.openMapSelect();
     },
     openBuildSelect() { this.state = 'menu'; ZS.UI.showBuilds(); },
     setMap(id) {
@@ -100,6 +107,7 @@
       if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
       ZS.UI.show(null);
       ZS.UI.setupAbilities();
+      if (this.mode === 'base' && ZS.Tutorial) ZS.Tutorial.maybeStart();
     },
 
     startWave(n) {
@@ -193,7 +201,7 @@
       else if (this.state === 'paused') this.resume();
     },
     resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
-    toMenu() { if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+    toMenu() { if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; ZS.UI.baseFlow = false; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
 
     openShop() {
       this.shopT = 60;
@@ -267,6 +275,7 @@
       if (this.mp && this.mp.role === 'client') { this.updateClient(dt); return; }
       if (this.state === 'menu') { this.menuT += dt; return; }
       if (this.mp && ZS.UI.current === 'pause') ZS.Input.reset(); // the match keeps running behind the menu
+      if (this.mode === 'base' && ZS.Tutorial && ZS.Tutorial.active && !this.mp) { ZS.Input.reset(); this.updateCamera(dt); return; } // tutorial: solo pauses the world
       if (this.mode === 'base' && ZS.UI.current === 'shop') { ZS.Input.reset(); if (!this.mp) return; } // armoury overlay: solo pauses the world
       if (this.state === 'paused' || this.state === 'shop' || this.state === 'gameover') { if (this.mp) this.updateHost(dt); return; }
 

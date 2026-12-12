@@ -245,6 +245,8 @@
         case 'repairAll': return this.repairAll(g, p);
         case 'sell': return this.sell(g, p, req.id | 0);
         case 'start': return this.startNow(g, p);
+        case 'svRecruit': return ZS.Survivors.recruit(g, p);
+        case 'svJob': return ZS.Survivors.setJob(g, p, req.id | 0, String(req.job), req.exp ? String(req.exp) : '');
         default: return { ok: false, err: 'Unknown action' };
       }
     },
@@ -269,6 +271,7 @@
     },
     startWave(g, n) {
       g.wave = n;
+      ZS.Survivors.onWaveStart();
       const np = Math.max(1, g.players.length);
       const total = Math.round((7 + n * 3.2 + n * n * 0.3) * (1 + 0.6 * (np - 1)) * g.mods.count);
       const q = [];
@@ -329,10 +332,10 @@
         }
         if (!g.spawnQueue.length && !g.zombies.length) {
           g.waveState = 'clear'; g.clearT = 2;
-          const bonus = Math.round((35 + g.wave * 12) * g.mods.coins);
+          const gross = Math.round((35 + g.wave * 12) * g.mods.coins), ration = ZS.Survivors.upkeep(), bonus = Math.max(0, gross - ration);
           players.forEach((q) => { q.coins += bonus; }); g.stats.coinsEarned += bonus;
           g.score += Math.round(g.wave * 60 * g.mods.score);
-          ZS.UI.banner('WAVE ' + g.wave + ' CLEARED', '+' + bonus + ' coins. Repair and rebuild!');
+          ZS.UI.banner('WAVE ' + g.wave + ' CLEARED', '+' + bonus + ' coins' + (ration ? ' (' + ration + ' spent on survivor rations)' : '') + '. Repair and rebuild!');
           ZS.Audio.play('clear');
         }
       } else if (g.waveState === 'clear') {
@@ -341,6 +344,7 @@
       }
 
       this.updateStructs(g, dt);
+      ZS.Survivors.update(g, dt);
       if (this.core && this.core.dead) g.gameOver();
     },
 

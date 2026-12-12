@@ -281,6 +281,7 @@
         ctx.fillStyle = f > 0.5 ? '#3fae4f' : f > 0.25 ? '#e0a030' : '#d63a3a'; ctx.fillRect(bx, by, Math.max(1, Math.round(bw * f)), 2);
       }
     }
+    ZS.Survivors.draw(ctx, camX, camY, g, t);
   };
 
   // Night darkness with light holes around floodlights, players, towers and the command building.
@@ -335,6 +336,8 @@
       const rad = this.sel === 'turret' ? T.range[0] : this.sel === 'tower' ? T.range[0] : this.sel === 'flood' ? T.radius[0] : this.sel === 'mine' ? T.radius[0] : 0;
       if (rad) { ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.setLineDash([2, 3]); ctx.beginPath(); ctx.arc(cx, cy, rad, 0, 6.283); ctx.stroke(); ctx.setLineDash([]); }
       this.hover = null;
+    } else if (this.tool === 'surv') {
+      this.hover = null; this.ghost = null;
     } else {
       const s = this.at(wx, wy);
       this.hover = s;

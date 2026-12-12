@@ -1,60 +1,96 @@
-// Accounts + leaderboard API. One JSON document in a private Vercel Blob store.
+// Accounts + leaderboard API. One document per account and one per leaderboard map in a private Vercel Blob store.
+// (The old single shared document is only read, to migrate existing accounts and scores on demand.)
 import crypto from 'node:crypto';
-import { rd, wr, sign, verify, hash, USERS } from './_lib.js';
+import { rd, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError } from './_lib.js';
 
 const MAPS = ['forest', 'town', 'waste'];
-const load = async () => (await rd(USERS)) || { users: {}, scores: {} };
-const save = (d) => wr(USERS, d);
 const cleanName = (n) => String(n || '').trim();
 const validName = (n) => /^[A-Za-z0-9_-]{3,16}$/.test(n);
+const PROFILE_KEYS = { tutBase: 'boolean' }; // progression flags a client may save to its own account
+const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
-function top(d, map) {
-  const m = d.scores[map] || {};
-  return Object.keys(m).map((u) => ({ name: d.users[u] ? d.users[u].display : u, score: m[u].score, wave: m[u].wave, kills: m[u].kills || 0, time: m[u].time || 0, build: m[u].build || '' }))
-    .sort((a, b) => b.score - a.score).slice(0, 25);
+// Existing accounts from before the per-account documents are found in the legacy document and moved on first use.
+async function findUser(key) {
+  const u = await rd(userPath(key));
+  if (u) return u;
+  const old = await rd(USERS);
+  const o = old && old.users && old.users[key];
+  if (!o) return null;
+  const moved = Object.assign({}, o, { profile: {} });
+  await create(userPath(key), moved); // another request may have moved it first; either way it exists now
+  return (await rd(userPath(key))) || moved;
 }
+async function loadScores(map) {
+  const d = await rd(scorePath(map));
+  if (d) return d;
+  const old = await rd(USERS);
+  return (old && old.scores && old.scores[map]) || {};
+}
+async function top(map) {
+  const m = await loadScores(map), keys = Object.keys(m).sort((a, b) => m[b].score - m[a].score).slice(0, 25);
+  const names = await Promise.all(keys.map(async (k) => { const u = await rd(userPath(k)).catch(() => null); return u ? u.display : (m[k].d || k); }));
+  return keys.map((u, i) => ({ name: names[i], score: m[u].score, wave: m[u].wave, kills: m[u].kills || 0, time: m[u].time || 0, build: m[u].build || '' }));
+}
+const json = (res, code, o) => res.status(code).json(o);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.method === 'GET') {
       const map = MAPS.includes(req.query.map) ? req.query.map : 'forest';
-      return res.status(200).json({ ok: true, rows: top(await load(), map) });
+      return json(res, 200, { ok: true, rows: await top(map) });
     }
-    if (req.method !== 'POST') return res.status(405).json({ ok: false, error: 'Method not allowed' });
+    if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Method not allowed' });
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
-    const d = await load();
 
     if (b.action === 'register' || b.action === 'login') {
       const name = cleanName(b.name), key = name.toLowerCase(), pw = String(b.password || '');
-      if (!validName(name)) return res.status(400).json({ ok: false, error: 'Username: 3-16 letters, numbers, _ or -' });
-      if (pw.length < 4 || pw.length > 64) return res.status(400).json({ ok: false, error: 'Password must be 4-64 characters' });
+      if (!validName(name)) return json(res, 400, { ok: false, error: 'Username: 3-16 letters, numbers, _ or -' });
+      if (pw.length < 4 || pw.length > 64) return json(res, 400, { ok: false, error: 'Password must be 4-64 characters' });
       if (b.action === 'register') {
-        if (d.users[key]) return res.status(409).json({ ok: false, error: 'That username is taken' });
+        if (await findUser(key)) return json(res, 409, { ok: false, error: 'That username is taken' });
         const salt = crypto.randomBytes(16).toString('hex');
-        d.users[key] = { display: name, salt, hash: hash(pw, salt), created: Date.now() };
-        await save(d);
-      } else {
-        const u = d.users[key];
-        if (!u || hash(pw, u.salt) !== u.hash) return res.status(401).json({ ok: false, error: 'Wrong username or password' });
+        const rec = { display: name, salt, hash: hash(pw, salt), created: Date.now(), profile: {} };
+        if (!(await create(userPath(key), rec))) return json(res, 409, { ok: false, error: 'That username is taken' });
+        return json(res, 200, { ok: true, name, token: sign(key), profile: {} });
       }
-      return res.status(200).json({ ok: true, name: d.users[key].display, token: sign(key) });
+      const u = await findUser(key);
+      if (!u || !same(hash(pw, u.salt), u.hash)) return json(res, 401, { ok: false, error: 'Wrong username or password' });
+      return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {} });
+    }
+
+    const key = verify(b.token);
+    const u = key && (await findUser(key));
+    if (!u) return json(res, 401, { ok: false, error: 'Please log in again' });
+
+    if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {} });
+
+    if (b.action === 'profile') {
+      const patch = {};
+      for (const k of Object.keys(PROFILE_KEYS)) if (b.patch && typeof b.patch[k] === PROFILE_KEYS[k]) patch[k] = b.patch[k];
+      const next = Object.assign({}, u, { profile: Object.assign({}, u.profile || {}, patch) });
+      await wr(userPath(key), next);
+      return json(res, 200, { ok: true, profile: next.profile });
     }
 
     if (b.action === 'submit') {
-      const key = verify(b.token);
-      if (!key || !d.users[key]) return res.status(401).json({ ok: false, error: 'Please log in again' });
       const map = b.map, score = Math.floor(Number(b.score)), wave = Math.floor(Number(b.wave));
-      if (!MAPS.includes(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return res.status(400).json({ ok: false, error: 'Bad score' });
-      d.scores[map] = d.scores[map] || {};
-      const cur = d.scores[map][key];
-      if (!cur || score > cur.score) { const kills = Math.max(0, Math.min(1e5, Math.floor(Number(b.kills)) || 0)), time = Math.max(0, Math.min(1e5, Math.floor(Number(b.time)) || 0));
-        const build = ['light', 'medium', 'heavy'].includes(b.build) ? b.build : '';
-        d.scores[map][key] = { score, wave, kills, time, build, t: Date.now() }; await save(d); }
-      return res.status(200).json({ ok: true, rows: top(d, map) });
+      if (!MAPS.includes(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return json(res, 400, { ok: false, error: 'Bad score' });
+      const kills = Math.max(0, Math.min(1e5, Math.floor(Number(b.kills)) || 0)), time = Math.max(0, Math.min(1e5, Math.floor(Number(b.time)) || 0));
+      const build = ['light', 'medium', 'heavy'].includes(b.build) ? b.build : '';
+      for (let i = 0; i < 3; i++) { // read-modify-write with a check so concurrent submits don't drop each other
+        const m = await loadScores(map), cur = m[key];
+        if (cur && score <= cur.score) break;
+        m[key] = { score, wave, kills, time, build, d: u.display, t: Date.now() };
+        await wr(scorePath(map), m);
+        const back = await rd(scorePath(map));
+        if (back && back[key] && back[key].score >= score) break;
+      }
+      return json(res, 200, { ok: true, rows: await top(map) });
     }
-    return res.status(400).json({ ok: false, error: 'Unknown action' });
+    return json(res, 400, { ok: false, error: 'Unknown action' });
   } catch (e) {
-    return res.status(500).json({ ok: false, error: 'Server error' });
+    if (e instanceof StorageError) return json(res, 503, { ok: false, error: 'Account storage is unavailable right now. Please try again later.' });
+    return json(res, 500, { ok: false, error: 'Server error' });
   }
 }

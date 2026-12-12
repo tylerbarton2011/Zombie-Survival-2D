@@ -18,6 +18,7 @@
         const p = Game.player;
         if (code === 'KeyM' && !(Game.state === 'menu' && UI.current === 'builds')) { UI.toggleSound(); return; }
         if (Game.state === 'playing') {
+          if (Game.mode === 'base' && ZS.Tutorial.onKey(code)) return;
           if (Game.mode === 'base' && ZS.Base.onKey(code)) return;
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();
           else if (code === 'KeyR') p.startReload();
@@ -31,7 +32,7 @@
         } else if (Game.state === 'shop') {
           if (code === 'Enter') Game.closeShopAndStart();
         } else if (Game.state === 'gameover') {
-          if (code === 'Enter') Game.openMapSelect();
+          if (code === 'Enter') Game.playAgain();
         } else if (Game.state === 'menu') {
           if (UI.current === 'builds') {
             if (code === 'KeyL') UI.selectBuild('light');
@@ -52,6 +53,7 @@
     });
 
     UI.init();
+    ZS.Online.restore();
     UI.mpInit();
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && Game.state === 'playing') Game.togglePause();

@@ -25,7 +25,7 @@
       on('btn-acc-back', () => this.show('menu'));
       on('btn-login', () => this.doAuth('login'));
       on('btn-register', () => this.doAuth('register'));
-      on('btn-logout', () => { ZS.Online.logout(); this.showAccount(); });
+      on('btn-logout', async () => { const L = ZS.Net.st.lobby; if (L && !(ZS.Game.mp)) await ZS.Net.api('lobby_leave', { code: L.code }); ZS.Online.logout(); ZS.Net.reset(); this.showAccount(); });
       on('btn-board', () => this.showBoard(ZS.Game.mapId));
       on('btn-board-back', () => this.show(this.boardFrom || 'menu'));
       $('acc-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.doAuth('login'); e.stopPropagation(); });
@@ -44,7 +44,7 @@
       on('btn-pause-sound', () => this.toggleSound());
       on('btn-pause-menu', () => G.toMenu());
       on('btn-next-wave', () => G.closeShopAndStart());
-      on('btn-again', () => G.openMapSelect());
+      on('btn-again', () => G.playAgain());
       on('btn-go-menu', () => G.toMenu());
 
       // Weapon slots in the HUD.
@@ -99,6 +99,7 @@
       const j = await ZS.Online.auth(action, $('acc-name').value, $('acc-pass').value);
       if (!j.ok) { msg.textContent = j.error || 'Something went wrong'; return; }
       $('acc-pass').value = '';
+      ZS.Net.reset(); ZS.Net.start();
       this.showAccount();
     },
     async showBoard(map) {
