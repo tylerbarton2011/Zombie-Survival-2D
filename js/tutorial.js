@@ -38,7 +38,7 @@
     skip() { this.finish(true); },
     onKey(code) {
       if (!this.active) return false;
-      if (code === 'Enter' || code === 'ArrowRight' || code === 'Space') { this.next(); return true; }
+      if (code === 'Enter' || code === 'ArrowRight') { this.next(); return true; }
       if (code === 'ArrowLeft') { this.back(); return true; }
       if (code === 'Escape') { this.skip(); return true; }
       return false; // movement and other keys still work (multiplayer keeps running)

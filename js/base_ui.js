@@ -53,7 +53,6 @@
       if (e.button === 2) { Game.buildOn = false; return; }
       if (e.button === 0) Base.click(Game);
     });
-    ZS.Base.spritesReady = false;
   }
 
   Base.setTool = function (t) { this.tool = t; Game.buildOn = true; };

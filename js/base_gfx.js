@@ -322,7 +322,6 @@
     if (this.tool === 'place') {
       const T = this.TYPES[this.sel], rot = this.sel === 'gate' ? this.rot : 0;
       const f = this.footprint(this.sel, 0, 0, rot);
-      const gx = Math.floor(wx / CELL - (f.gw - 1) / 2 + 0.0001), gy = Math.floor(wy / CELL - (f.gh - 1) / 2 + 0.0001);
       this.ghost = { gx: Math.round(wx / CELL - f.gw / 2), gy: Math.round(wy / CELL - f.gh / 2), rot };
       const gh = this.ghost; const err = this.canPlace(g, this.sel, gh.gx, gh.gy, rot);
       gh.err = err;

@@ -7,6 +7,8 @@ import crypto from 'node:crypto';
 const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL || '';
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const REDIS = !!(REDIS_URL && REDIS_TOKEN);
+// Presence, invites, signalling and lobbies are short-lived: let the database expire them so nothing piles up.
+const EPHEMERAL = /^zs\/(pres|inv|sig|lobby)\//;
 const SECRET = process.env.BLOB_READ_WRITE_TOKEN || REDIS_TOKEN || 'dev-secret';
 
 // Storage errors must never look like "no data": a failed read used to be treated as an empty document, which made
@@ -41,7 +43,7 @@ export async function rdLegacy(path) {
   try { const r = await get(path, { access: 'private', useCache: false }); if (!r || r.statusCode !== 200) return null; return JSON.parse(await new Response(r.stream).text()); } catch (e) { return null; }
 }
 export async function wr(path, obj) {
-  if (REDIS) { await redis(['SET', path, JSON.stringify(obj)]); return {}; }
+  if (REDIS) { await redis(EPHEMERAL.test(path) ? ['SET', path, JSON.stringify(obj), 'EX', '172800'] : ['SET', path, JSON.stringify(obj)]); return {}; }
   try { return await put(path, JSON.stringify(obj), { access: 'private', allowOverwrite: true, addRandomSuffix: false, contentType: 'application/json' }); }
   catch (e) { throw new StorageError(String(e && e.message || e)); }
 }
