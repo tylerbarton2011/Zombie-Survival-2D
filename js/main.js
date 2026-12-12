@@ -18,6 +18,7 @@
         const p = Game.player;
         if (code === 'KeyM' && !(Game.state === 'menu' && UI.current === 'builds')) { UI.toggleSound(); return; }
         if (Game.state === 'playing') {
+          if (Game.mode === 'base' && ZS.Base.onKey(code)) return;
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();
           else if (code === 'KeyR') p.startReload();
           else if (code === 'KeyG') Game.useGrenade();
@@ -36,13 +37,14 @@
             if (code === 'KeyL') UI.selectBuild('light');
             else if (code === 'KeyM') UI.selectBuild('medium');
             else if (code === 'KeyH') UI.selectBuild('heavy');
-            else if (code === 'Enter') { Audio.init(); Game.newGame(UI.selected, UI.selectedMap); }
-            else if (code === 'Escape') UI.showMaps();
+            else if (code === 'Enter') { Audio.init(); UI.startFromBuilds(); }
+            else if (code === 'Escape') UI.buildBack();
           } else if (UI.current === 'maps') {
             if (/^Digit[1-3]$/.test(code)) UI.selectMap(ZS.MAP_ORDER[Number(code.slice(5)) - 1]);
             else if (code === 'Enter') { Audio.init(); Game.setMap(UI.selectedMap); Game.openBuildSelect(); }
-            else if (code === 'Escape') UI.show('menu');
-          } else if (UI.current === 'menu' && code === 'Enter') { Audio.init(); Game.openMapSelect(); }
+            else if (code === 'Escape') UI.showModes('sp');
+          } else if (UI.current === 'modes' && code === 'Escape') UI.show('menu');
+          else if (UI.current === 'menu' && code === 'Enter') { Audio.init(); UI.showModes('sp'); }
         }
       },
       onWheel(dir) { if (Game.state === 'playing') Game.player.cycleWeapon(dir); },

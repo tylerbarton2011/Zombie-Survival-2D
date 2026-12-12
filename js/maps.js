@@ -103,6 +103,31 @@
       mods: { hp: 1.6, speed: 1.1, dmg: 1.25, count: 1.6, interval: 0.7, alive: 10, coins: 1.6, score: 2 },
       notes: ['+60% zombie health, faster zombies', '+60% zombies per wave, spawn quicker', '+60% coins, x2 score'],
     },
+
+    // ---------------------------------------------------------------- Base Defence (not in the survival map list)
+    base: {
+      id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,
+      tagline: 'A fortified survivor camp. Hold it.',
+      seed: 90210, bodyClass: 'map-base',
+      roads: [
+        { x: 784, y: 0, w: 32, h: 384, dir: 'v' }, { x: 784, y: 816, w: 32, h: 384, dir: 'v' },
+        { x: 0, y: 592, w: 512, h: 32, dir: 'h' }, { x: 1088, y: 592, w: 512, h: 32, dir: 'h' },
+      ],
+      houses: { fixed: [], ruin: 0 },
+      trees: { count: 300, clumps: 8, border: true, variants: [0, 1, 2, 3, 4], burnChance: 0.02 },
+      props: { barrels: 6, rubble: 14, bones: 10, blood: 8, craters: 2 },
+      ground: {
+        tiles: ['#34502f', '#38552f', '#304a2c', '#3b5832'], blades: ['#27401f', '#486b3c'], bladeDensity: 34,
+        flowers: false, rocks: true, shadow: 0.3, patches: { col: '#3a3426', alt: '#4a4230', count: 90, size: 20 },
+        road: '#4a4538', roadDark: '#3b3729', roadLight: '#5a5444', curb: '#5a5444', dash: '#5a5444', cracks: 20, potholes: 6,
+        floor: '#a8794a', plank: '#8e6339', wall: '#6b533f', wallHi: '#8b6f55', wallLo: '#4a3a2c', soot: 0,
+      },
+      roofCols: ['#4f5f6b'],
+      ambient: { tint: 'rgba(8,16,48,0.16)', ash: 0, embers: 0 },
+      mini: { grass: '#243a22', tree: '#182b17', road: '#6a6450', house: '#c28a5a' },
+      mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1.25, score: 1 },
+      notes: ['Defend the command building'],
+    },
   };
 
   ZS.MAPS = MAPS;

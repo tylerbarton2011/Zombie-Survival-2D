@@ -2,9 +2,9 @@
 // Real-time game traffic goes peer-to-peer (WebRTC); this API only brokers who is where.
 import { rd, wr, rm, verify, USERS } from './_lib.js';
 
-const ONLINE_MS = 45000;
+const ONLINE_MS = 120000;
 const MAX_PLAYERS = 4;
-const MAPS = ['forest', 'town', 'waste'];
+const MAPS = ['forest', 'town', 'waste', 'base'];
 const BUILDS = ['light', 'medium', 'heavy'];
 const P = {
   pres: (u) => `zs/pres/${u}.json`, fr: (u) => `zs/fr/${u}.json`, inv: (u) => `zs/inv/${u}.json`,
@@ -16,9 +16,14 @@ const ok = (res, o) => res.status(200).json(Object.assign({ ok: true }, o || {})
 const goodCode = (c) => typeof c === 'string' && /^[A-Z0-9]{4}$/.test(c);
 const key = (n) => String(n || '').trim().toLowerCase();
 
+const nameCache = new Map(); // warm-instance cache: saves a storage read on every poll
 async function display(k) {
+  const c = nameCache.get(k);
+  if (c && now() - c.t < 600000) return c.v;
   const d = await rd(USERS);
-  return d && d.users[k] ? d.users[k].display : null;
+  const v = d && d.users[k] ? d.users[k].display : null;
+  if (v) nameCache.set(k, { t: now(), v });
+  return v;
 }
 async function friendsDoc(k) {
   const d = (await rd(P.fr(k))) || {};
@@ -74,7 +79,7 @@ export default async function handler(req, res) {
             for (const m of l.members) {
               if (m.k === me) continue;
               const p = await rd(P.pres(m.k));
-              if (!p || now() - p.t > 60000) stale.push(m.k);
+              if (!p || now() - p.t > 150000) stale.push(m.k);
             }
             if (stale.length) {
               const nl = await edit(P.lob(l.code), () => l, (c) => { c.members = c.members.filter((m) => !stale.includes(m.k)); c.rev++; return c; });

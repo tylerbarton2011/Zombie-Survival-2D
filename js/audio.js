@@ -73,6 +73,7 @@
         case 'pickup': this.tone(500, 0.12, 'triangle', 0.2, 900); break;
         case 'hurt': this.tone(210, 0.25, 'sawtooth', 0.3, 70); this.noise(0.15, 0.3, 900); break;
         case 'wave': this.tone(110, 0.9, 'sawtooth', 0.25, 90); this.tone(165, 0.9, 'sawtooth', 0.18, 130); break;
+        case 'clang': this.noise(0.05, 0.22, 2600); this.tone(260, 0.07, 'square', 0.1, 140); break;
         case 'click': this.tone(620, 0.04, 'square', 0.08); break;
         case 'buy': this.tone(700, 0.06, 'square', 0.12); this.tone(1050, 0.06, 'square', 0.12, 0, 0.06); this.tone(1400, 0.1, 'square', 0.12, 0, 0.12); break;
         case 'deny': this.tone(160, 0.12, 'square', 0.15, 110); break;

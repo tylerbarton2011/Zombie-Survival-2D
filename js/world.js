@@ -25,18 +25,26 @@
     // Resolve circle entity (x,y,radius) against all static obstacles.
     collide(e) {
       const r = e.radius;
-      const x0 = Math.floor((e.x - r) / CELL), x1 = Math.floor((e.x + r) / CELL);
-      const y0 = Math.floor((e.y - r) / CELL), y1 = Math.floor((e.y + r) / CELL);
-      for (let cy = Math.max(0, y0); cy <= Math.min(this.rows - 1, y1); cy++) {
-        for (let cx = Math.max(0, x0); cx <= Math.min(this.cols - 1, x1); cx++) {
-          const list = this.grid[cx + cy * this.cols];
-          for (let i = 0; i < list.length; i++) {
-            const ob = list[i];
-            if (ob.r !== undefined) U.resolveCircleCircle(e, ob);
-            else U.resolveCircleRect(e, ob);
+      // Several relaxation passes: pushing out of one obstacle can push into the next (tree beside a wall),
+      // which used to leave entities wedged.
+      for (let pass = 0; pass < 4; pass++) {
+        let hit = false;
+        const x0 = Math.floor((e.x - r) / CELL), x1 = Math.floor((e.x + r) / CELL);
+        const y0 = Math.floor((e.y - r) / CELL), y1 = Math.floor((e.y + r) / CELL);
+        for (let cy = Math.max(0, y0); cy <= Math.min(this.rows - 1, y1); cy++) {
+          for (let cx = Math.max(0, x0); cx <= Math.min(this.cols - 1, x1); cx++) {
+            const list = this.grid[cx + cy * this.cols];
+            for (let i = 0; i < list.length; i++) {
+              const ob = list[i];
+              if (ob.r !== undefined ? U.resolveCircleCircle(e, ob) : U.resolveCircleRect(e, ob)) hit = true;
+            }
           }
         }
+        e.x = U.clamp(e.x, r + 2, this.w - r - 2);
+        e.y = U.clamp(e.y, r + 2, this.h - r - 2);
+        if (!hit) break;
       }
+      if (this.map && this.map.base && ZS.Base.active) ZS.Base.collideEntity(e);
       e.x = U.clamp(e.x, r + 2, this.w - r - 2);
       e.y = U.clamp(e.y, r + 2, this.h - r - 2);
     },
@@ -256,7 +264,9 @@
     const defs = H.fixed ? H.fixed : scatterHouses(L, H.scatter, rng);
     L.houses = defs.map((d) => makeHouse(d, rng, H.ruin || 0, map.roofCols));
     placeTrees(L, rng);
+    if (map.base) ZS.Base.trimTrees(L);
     placeProps(L, rng);
+    if (map.base) ZS.Base.addStatic(L);
     buildGrid(L);
     L.renderGround(rng);   // worldgfx.js
     L.renderMini();
@@ -271,7 +281,7 @@
     roads: [], houses: [], trees: [], props: [], fires: [], grid: [], cols: 0, rows: 0, ground: null, mini: null, preview: null,
 
     // Build every map once so switching and previews are instant.
-    buildAll() { ZS.MAP_ORDER.forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
+    buildAll() { ZS.MAP_ORDER.concat(['base']).forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
 
     use(id) {
       const L = this.levels[id];

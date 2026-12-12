@@ -5,18 +5,21 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'mp', 'lobby', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
       const G = ZS.Game, A = ZS.Audio;
       const on = (id, fn) => $(id).addEventListener('click', () => { A.init(); A.play('click'); fn(); });
 
-      on('btn-play', () => G.openMapSelect());
+      on('btn-play', () => this.showModes('sp'));
+      on('btn-modes-back', () => this.show('menu'));
+      const pick = (id, mode) => { const el = $(id); const go = () => { A.init(); A.play('click'); this.pickMode(mode); }; el.addEventListener('click', go); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } }); };
+      pick('mode-survival', 'survival'); pick('mode-base', 'base');
       on('btn-map-next', () => { G.setMap(this.selectedMap); G.openBuildSelect(); });
       on('btn-map-back', () => this.show('menu'));
-      on('btn-build-start', () => G.newGame(this.selected, this.selectedMap));
-      on('btn-build-back', () => this.showMaps());
+      on('btn-build-start', () => this.startFromBuilds());
+      on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
       on('btn-account', () => this.showAccount());
       on('btn-acc-back', () => this.show('menu'));
@@ -59,6 +62,27 @@
       $('best-score').textContent = this.bestText();
       this.show('menu');
     },
+
+    // ---------- Game mode select (Singleplayer / Multiplayer -> Survival / Base Defence) ----------
+    modeCtx: 'sp', baseFlow: false,
+    showModes(ctx) {
+      this.modeCtx = ctx; this.baseFlow = false;
+      $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER';
+      $('mode-survival-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, UP TO 4 PLAYERS' : 'SOLO RUN';
+      $('mode-base-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, SHARED BASE, UP TO 4 PLAYERS' : 'SOLO. YOUR BASE, YOUR RULES';
+      this.show('modes');
+    },
+    pickMode(mode) {
+      if (this.modeCtx === 'mp') { this.mpMode = mode; this.showMPHub(); return; }
+      if (mode === 'survival') { this.baseFlow = false; ZS.Game.openMapSelect(); }
+      else this.startBaseFlow();
+    },
+    startBaseFlow() { this.baseFlow = true; ZS.Game.state = 'menu'; this.showBuilds(); },
+    startFromBuilds() {
+      const G = ZS.Game;
+      if (this.baseFlow) G.newGame(this.selected, 'base'); else G.newGame(this.selected, this.selectedMap);
+    },
+    buildBack() { if (this.baseFlow) this.showModes('sp'); else this.showMaps(); },
 
     // ---------- Accounts & leaderboard ----------
     showAccount() {
@@ -176,7 +200,11 @@
       document.querySelectorAll('.op-card').forEach((c) => c.classList.toggle('selected', c.dataset.build === id));
     },
 
-    showBuilds() { this.selectBuild(ZS.Game.build); this.show('builds'); },
+    showBuilds() {
+      this.selectBuild(ZS.Game.build);
+      $('builds-title').textContent = this.baseFlow ? 'CHOOSE YOUR BUILD - BASE DEFENCE' : 'CHOOSE YOUR BUILD';
+      this.show('builds');
+    },
 
     // HUD ability boxes for the chosen build
     setupAbilities() {
@@ -200,6 +228,7 @@
     show(name) {
       this.current = name;
       this.screens.forEach((s) => $(s).classList.toggle('show', s === name));
+      if (['menu', 'modes', 'maps', 'builds'].includes(name) && ZS.Game.mapId === 'base' && ZS.Game.state === 'menu' && !ZS.Game.mp) ZS.Game.setMap(ZS.Game.surMap);
       if (name === 'menu') $('best-score').textContent = this.bestText();
       document.body.classList.toggle('in-game', !!ZS.Game.player && ZS.Game.state !== 'menu');
     },
@@ -234,10 +263,11 @@
 
     renderShop() {
       const G = ZS.Game, p = G.player;
-      $('shop-title').textContent = 'WAVE ' + G.wave + ' CLEARED';
+      const bd = G.mode === 'base';
+      $('shop-title').textContent = bd ? 'ARMOURY' : 'WAVE ' + G.wave + ' CLEARED';
       $('shop-coins').textContent = G.coins;
-      $('btn-next-wave').textContent = 'Start wave ' + (G.wave + 1) + '  [Enter]';
-      $('btn-next-wave').style.display = G.mp && G.mp.role === 'client' ? 'none' : '';
+      $('btn-next-wave').textContent = bd ? 'Back to base  [Enter]' : 'Start wave ' + (G.wave + 1) + '  [Enter]';
+      $('btn-next-wave').style.display = !bd && G.mp && G.mp.role === 'client' ? 'none' : '';
       this.updateShopTimer();
 
       const item = (name, desc, price, level, maxed, can, onBuy, extra) => {
@@ -296,13 +326,16 @@
       $('go-coins').textContent = s.coinsEarned;
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
+      const bdm = G.mode === 'base';
+      $('go-title').textContent = bdm ? 'BASE OVERRUN' : 'YOU DIED';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
       $('btn-again').textContent = G.mp ? 'Back to lobby' : 'Play again';
-      $('go-best').textContent = this.bestText();
+      $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
       $('go-online').textContent = '';
       this.show('gameover');
       const on = $('go-online'), O = ZS.Online;
-      if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
+      if (bdm) on.textContent = 'Base Defence runs are not posted to the leaderboard.';
+      else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
       else {
         on.textContent = 'Posting score...';
         O.submit(G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
@@ -330,6 +363,7 @@
       document.body.classList.toggle('low-hp', hpPct <= 25 && !p.dead);
       $('hp-fill').classList.toggle('regen', !!p.regen && !p.dead);
       set('hp-text', Math.ceil(p.hp) + ' / ' + p.maxHp + (p.regen && !p.dead ? '  +' : ''));
+      this.updateBaseHUD();
       set('stat-wave', 'WAVE ' + G.wave);
       set('stat-score', 'SCORE ' + G.score);
       set('stat-coins', '$ ' + G.coins);

@@ -11,7 +11,7 @@
     build: U.store.get('zs2d_build', 'medium'),
     coins: 0, score: 0, wave: 0, stats: null,
     waveState: 'prep', prepT: 0, clearT: 0, spawnQueue: [], spawnTimer: 0, spawnInterval: 1, maxAlive: 15, deathT: 0,
-    mapId: U.store.get('zs2d_map', 'forest'), mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+    mode: 'survival', buildOn: false, mapId: U.store.get('zs2d_map', 'forest'), surMap: 'forest', mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
     mines: [], floorTimer: 0, pkId: 0, mp: null, shopT: 0,
     bests: (function () {
       let b = U.store.get('zs2d_best2', null);
@@ -21,6 +21,8 @@
     bestFor(id) { return this.bests[id || this.mapId] || { score: 0, wave: 0 }; },
 
     init(canvas) {
+      if (!ZS.MAP_ORDER.includes(this.mapId)) this.mapId = 'forest';
+      this.surMap = this.mapId;
       this.canvas = canvas;
       this.ctx = canvas.getContext('2d');
       this.resize();
@@ -62,11 +64,17 @@
     addShake(n) { this.shake = Math.min(6, this.shake + n); },
 
     // ---------- Flow ----------
-    openMapSelect() { if (this.mp) { ZS.MP.backToLobby(); return; } this.state = 'menu'; ZS.UI.showMaps(); },
+    openMapSelect() {
+      if (this.mp) { ZS.MP.backToLobby(); return; }
+      if (this.mode === 'base') { ZS.UI.startBaseFlow(); return; }
+      if (this.mapId === 'base') this.setMap(this.surMap);
+      this.state = 'menu'; ZS.UI.showMaps();
+    },
     openBuildSelect() { this.state = 'menu'; ZS.UI.showBuilds(); },
     setMap(id) {
       if (!ZS.MAPS[id]) id = 'forest';
-      this.mapId = id; U.store.set('zs2d_map', id);
+      this.mapId = id;
+      if (id !== 'base') { this.surMap = id; U.store.set('zs2d_map', id); }
       World.use(id);
       this.mods = Object.assign({ hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 }, World.map.mods);
       document.body.classList.remove('map-forest', 'map-town', 'map-waste');
@@ -77,16 +85,19 @@
       this.setMap(mapId || this.mapId);
       if (build && C.BUILDS[build]) { this.build = build; U.store.set('zs2d_build', build); }
       if (!C.BUILDS[this.build]) this.build = 'medium';
+      this.mode = this.mapId === 'base' ? 'base' : 'survival'; this.buildOn = false;
       this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
       this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.fx.clear();
-      this.coins = 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
+      this.coins = this.mode === 'base' ? 350 : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
+      if (this.mode === 'base') this.players.forEach((q) => { q.coins = 350; });
       this.resetStats();
+      if (this.mode === 'base') { if (this.mp && this.mp.role === 'client') { ZS.Base.clear(); ZS.Base.active = true; } else ZS.Base.begin(this); } else ZS.Base.clear();
       ZS.Input.reset();
       this.cam.fx = this.player.x - this.vw / 2; this.cam.fy = this.player.y - this.vh / 2;
       this.state = 'playing';
-      if (!(this.mp && this.mp.role === 'client')) this.startWave(1);
+      if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
       ZS.UI.show(null);
       ZS.UI.setupAbilities();
     },
@@ -182,7 +193,7 @@
       else if (this.state === 'paused') this.resume();
     },
     resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
-    toMenu() { if (this.mp) { ZS.MP.leaveMatch(); return; } this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+    toMenu() { if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
 
     openShop() {
       this.shopT = 60;
@@ -191,6 +202,7 @@
       ZS.Audio.play('clear');
     },
     closeShopAndStart() {
+      if (this.mode === 'base') { ZS.UI.closeArmoury(); return; }
       if (this.state !== 'shop' || (this.mp && this.mp.role === 'client')) return;
       this.state = 'playing'; ZS.Input.reset();
       ZS.UI.show(null);
@@ -204,8 +216,8 @@
       this.fx.splat(this.player.x, this.player.y, 9, null);
       this.fx.pool(this.player.x, this.player.y, 10);
       const old = this.bestFor();
-      const newBest = this.score > old.score;
-      if (newBest || this.wave > old.wave) {
+      const newBest = this.mode !== 'base' && this.score > old.score;
+      if (this.mode !== 'base' && (newBest || this.wave > old.wave)) {
         this.bests[this.mapId] = { score: Math.max(this.score, old.score), wave: Math.max(this.wave, old.wave) };
         U.store.set('zs2d_best2', this.bests);
       }
@@ -255,6 +267,7 @@
       if (this.mp && this.mp.role === 'client') { this.updateClient(dt); return; }
       if (this.state === 'menu') { this.menuT += dt; return; }
       if (this.mp && ZS.UI.current === 'pause') ZS.Input.reset(); // the match keeps running behind the menu
+      if (this.mode === 'base' && ZS.UI.current === 'shop') { ZS.Input.reset(); if (!this.mp) return; } // armoury overlay: solo pauses the world
       if (this.state === 'paused' || this.state === 'shop' || this.state === 'gameover') { if (this.mp) this.updateHost(dt); return; }
 
       const p = this.player;
@@ -269,7 +282,7 @@
       this.stats.time += dt;
       for (let i = 0; i < this.players.length; i++) { if (!this.players[i].dead) this.players[i].update(dt, this); }
       World.updateRoofs(p.x, p.y, dt);
-      this.updateWave(dt);
+      if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
       this.updateBullets(dt);
       this.updateProjectiles(dt);
@@ -278,7 +291,7 @@
       this.fx.update(dt);
       this.updateCamera(dt);
       if (this.mp) this.updateHost(dt);
-      if (this.players.every((q) => q.dead)) this.gameOver();
+      if (this.mode !== 'base' && this.players.every((q) => q.dead)) this.gameOver();
     },
 
     updateWave(dt) {
@@ -307,6 +320,7 @@
     },
 
     spawnZombie(type) {
+      if (this.mode === 'base') { const pt = ZS.Base.spawnPoint(this); if (!pt) return false; this.zombies.push(new ZS.Zombie(type, pt.x, pt.y, this.wave, this.mods)); return true; }
       const alive = this.alivePlayers();
       const p = alive.length ? alive[Math.floor(Math.random() * alive.length)] : this.player;
       const minD = Math.hypot(this.vw, this.vh) / 2 + 24;
@@ -344,6 +358,7 @@
         ZS.Audio.play('zdie');
       }
       if (z.type === 'bloater') {
+        if (this.mode === 'base') ZS.Base.blastStructs(this, z.x, z.y, 34, 90);
         // Pops in a burst of gore that hurts everything nearby.
         this.fx.ring(z.x, z.y, 36, '#a8d060');
         this.blast(z.x, z.y, 34, 45, { hurtsPlayer: true, playerDmg: 26, gib: true });
@@ -481,6 +496,7 @@
         if (Math.random() < 0.5) this.fx.add({ x: s.x, y: s.y, vx: 0, vy: 0, life: 0.25, max: 0.25, color: '#7ac82e', size: 1.5, drag: 1 });
         let end = false;
         if (World.blocked(s.x, s.y) || s.life <= 0) end = true;
+        else if (this.mode === 'base' && ZS.Base.spitHit(this, s.x, s.y, s.dmg)) end = true;
         else {
           for (let k = 0; k < this.players.length; k++) {
             const p = this.players[k];

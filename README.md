@@ -88,3 +88,16 @@ Static site. `vercel.json` already sets the right options (no framework, no buil
 - **Ammo identification**: every weapon has its own crate icon, plus a floating label (PISTOL, REVOLVER, SMG, SHELLS, RIFLE, SNIPER, ROCKETS). Labels are greyed out for guns you don't own.
 - **Health regeneration**: starts 6 s after your last hit and restores 1.2% of max HP per second. The HP bar animates, a `+` shows next to the number and green crosses rise from the player. Works in single-player and multiplayer (host-authoritative, synced to clients).
 - **Minimap**: 25% larger, zombies drawn as bright outlined squares with a halo (brutes/bloaters bigger and different colours), teammates cyan, you in white/blue.
+
+## Menu and game modes
+
+The main menu has **Singleplayer** and **Multiplayer**. Each opens a mode screen:
+
+- **Survival** – the original DEAD SECTOR (3 maps, builds, shop, leaderboard; online co-op for up to 4).
+- **Base Defence** (new) – hold the fortified camp *Fort Sentinel*. During the build phase buy and place walls, gates, electric fences, turrets, soldier towers, floodlights, barbed wire, spikes and mines; upgrade, repair and sell them. Zombies attack the walls and gates, and the match ends if the command building is destroyed. In multiplayer up to 4 players share one base.
+
+Base Defence keys: `B` build menu, `1-9` pick structure, `U` upgrade, `X` repair, `V` sell, `R` rotate gate, `N` armoury, `Enter` start the next wave.
+
+## Storage note
+
+Accounts, leaderboard and lobbies live in Vercel Blob. Multiplayer polling is deliberately slow when you are not on the multiplayer screen, to stay within the free-plan limits. If the Blob quota is exhausted Vercel suspends the store, and login/registration fail until it resets or the plan is upgraded.

@@ -259,3 +259,59 @@ h1 small { font-size: 13px; letter-spacing: 7px; }
 /* ---------- Regeneration feedback ---------- */
 #hp-fill.regen { background-image: repeating-linear-gradient(-45deg, rgba(255,255,255,0.28) 0 6px, transparent 6px 12px); background-size: 24px 24px; animation: regenMove .8s linear infinite; box-shadow: 0 0 10px rgba(80,255,130,0.8); }
 @keyframes regenMove { from { background-position: 0 0; } to { background-position: 24px 0; } }
+
+/* ---------- Game mode select ---------- */
+.btn.primary.alt { background: #1f4a7a; border-color: #5a9ad6; }
+.btn.primary.alt:hover { background: #285e9a; }
+.mode-cards { display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin: 6px 0 12px; }
+.mode-card { width: 330px; background: var(--panel); border: 4px solid #000; outline: 3px solid var(--edge); box-shadow: 0 10px 0 rgba(0,0,0,0.5); cursor: pointer; text-align: left; transition: transform .12s; }
+.mode-card:hover, .mode-card:focus-visible { transform: translateY(-4px); outline-color: var(--gold); }
+.mode-art { position: relative; height: 120px; overflow: hidden; border-bottom: 4px solid #000; display: flex; align-items: flex-end; justify-content: flex-end; padding: 8px 12px; }
+.mode-art b { position: relative; font-size: 26px; letter-spacing: 6px; text-shadow: 3px 3px 0 #000; }
+.mode-art i { position: absolute; display: block; }
+.m-survival .mode-art { background: linear-gradient(#2a1414, #3a2018 60%, #1c2a1c); outline: 0; }
+.m-survival .mode-art b { color: var(--red); }
+.m-survival .mode-art i:nth-child(1) { left: 22px; bottom: 18px; width: 14px; height: 14px; background: #58783f; box-shadow: 0 -6px 0 -2px #7a9a5a, 26px 6px 0 #58783f, 62px -4px 0 #6a8a4a; }
+.m-survival .mode-art i:nth-child(2) { left: 130px; top: 16px; width: 5px; height: 5px; background: #d63a3a; box-shadow: 18px 8px 0 #d63a3a, -30px 22px 0 #8a1212; }
+.m-survival .mode-art i:nth-child(3) { left: 0; right: 0; bottom: 0; height: 18px; background: #1d2a1d; }
+.m-base .mode-art { background: linear-gradient(#0e1626, #1a2a3a 65%, #2a3a24); }
+.m-base .mode-art b { color: var(--gold); }
+.m-base .mode-art i:nth-child(1) { left: 20px; bottom: 22px; width: 108px; height: 10px; background: repeating-linear-gradient(90deg, #6a727c 0 6px, #4a5058 6px 8px); box-shadow: 0 -10px 0 -3px #5a626c; }
+.m-base .mode-art i:nth-child(2) { left: 138px; bottom: 22px; width: 20px; height: 38px; background: #3a4a3a; box-shadow: 0 -6px 0 3px #5a6a5a, 0 -14px 0 -4px #ffe9a0; }
+.m-base .mode-art i:nth-child(3) { left: 0; right: 0; bottom: 0; height: 22px; background: repeating-linear-gradient(-45deg, #e0a030 0 8px, #15130f 8px 16px); opacity: .55; }
+.mode-body { padding: 14px 16px 16px; }
+.mode-name { font-size: 22px; font-weight: bold; letter-spacing: 3px; text-shadow: 2px 2px 0 #000; }
+.mode-name em { font-size: 11px; font-style: normal; color: #111; background: var(--gold); padding: 2px 5px; vertical-align: middle; letter-spacing: 1px; }
+.mode-tag { color: var(--gold); font-size: 13px; margin: 4px 0 10px; }
+.mode-card ul { font-size: 13px; line-height: 1.5; color: var(--dim); }
+.mode-sub { margin: 10px 0 0; font-size: 12px; color: #7fb98a; letter-spacing: 1px; }
+
+.mode-pill { display: inline-block; vertical-align: middle; font-size: 11px; letter-spacing: 2px; padding: 3px 8px; border: 2px solid #000; text-shadow: none; }
+.mode-pill.surv { background: #7a2020; color: #fff; } .mode-pill.base { background: var(--gold); color: #111; }
+
+/* ---------- Base Defence HUD ---------- */
+#bd-top, #bd-bar, #bd-down { display: none; }
+body.mode-base #bd-top { display: flex; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); gap: 12px; align-items: center; background: rgba(10,16,12,.85); border: 2px solid var(--edge); padding: 5px 12px; pointer-events: auto; }
+.bd-core { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 1px; color: var(--dim); }
+.bd-bar { position: relative; width: 170px; height: 16px; background: #000; border: 2px solid #444; }
+.bd-bar i { display: block; height: 100%; width: 100%; background: var(--green); transition: width .2s; }
+.bd-bar b { position: absolute; inset: 0; text-align: center; font-size: 11px; line-height: 16px; color: #fff; text-shadow: 1px 1px #000; }
+#bd-phase { font-weight: bold; letter-spacing: 2px; font-size: 13px; }
+#bd-phase.prep { color: var(--gold); }
+#bd-phase.fight { color: var(--red); }
+body.mode-base #bd-bar.open { display: block; position: absolute; left: 50%; bottom: 76px; transform: translateX(-50%); background: rgba(10,16,12,.92); border: 2px solid var(--edge); padding: 6px; pointer-events: auto; max-width: 96vw; }
+#bd-modes, #bd-items { display: flex; gap: 5px; justify-content: center; margin-bottom: 5px; flex-wrap: wrap; }
+.bd-mode { font: bold 11px var(--font); letter-spacing: 1px; color: #cfe3c8; background: #243a2c; border: 2px solid #4d7a5a; padding: 4px 8px; cursor: pointer; }
+.bd-mode em, .bd-item em { font-style: normal; color: var(--gold); margin-left: 3px; }
+.bd-mode.on { background: #3d6b4b; border-color: var(--gold); color: #fff; }
+.bd-mode.poor { opacity: .5; }
+.bd-item { position: relative; width: 66px; padding: 3px 2px; font: 10px var(--font); color: #cfe3c8; background: #1c2a21; border: 2px solid #3e5f48; cursor: pointer; display: flex; flex-direction: column; align-items: center; }
+.bd-item canvas { width: 34px; height: 34px; image-rendering: pixelated; }
+.bd-item .bp { color: var(--gold); }
+.bd-item em { position: absolute; top: 1px; right: 3px; font-size: 9px; }
+.bd-item.on { border-color: var(--gold); background: #2f4a37; }
+.bd-item.poor .bp { color: var(--red); }
+#bd-info { text-align: center; font-size: 12px; color: var(--dim); min-height: 14px; }
+#bd-tip { position: fixed; z-index: 30; pointer-events: none; display: none; background: rgba(10,16,12,.95); border: 2px solid var(--edge); padding: 5px 8px; font-size: 12px; max-width: 200px; }
+#bd-tip .bad { color: var(--red); } #bd-tip .good { color: var(--green); }
+body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 50%; transform: translateX(-50%); color: var(--red); font-size: 12px; letter-spacing: 1px; }

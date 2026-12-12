@@ -48,8 +48,8 @@
       <h1><span>DEAD</span> SECTOR<small>QUARANTINE ZONE 7</small></h1>
       <div class="hazard"></div>
       <p class="tag">The sector has fallen and the dead own it. How many waves can you hold?</p>
-      <button id="btn-play" class="btn primary">Play</button>
-      <button id="btn-multiplayer" class="btn">Multiplayer</button>
+      <button id="btn-play" class="btn primary">Singleplayer</button>
+      <button id="btn-multiplayer" class="btn primary alt">Multiplayer</button>
       <button id="btn-board" class="btn">Leaderboard</button>
       <button id="btn-account" class="btn">Log in / Register</button>
       <button id="btn-howto" class="btn">How to play</button>
@@ -61,11 +61,40 @@
 
   <div id="toasts"></div>
 
+  <!-- Game mode select (shared by Singleplayer and Multiplayer) -->
+  <div id="modes" class="screen">
+    <div class="builds-wrap">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
+      <h2 id="modes-title">SINGLEPLAYER</h2>
+      <div class="mode-cards">
+        <div class="mode-card m-survival" id="mode-survival" tabindex="0" role="button">
+          <div class="mode-art"><i></i><i></i><i></i><b>SURVIVE</b></div>
+          <div class="mode-body">
+            <div class="mode-name">SURVIVAL</div>
+            <p class="mode-tag">The original DEAD SECTOR.</p>
+            <ul><li>Roam a ruined map and fight endless waves</li><li>Loot houses, buy guns and upgrades between waves</li><li>Three maps, three builds, leaderboard scores</li></ul>
+            <p id="mode-survival-sub" class="mode-sub"></p>
+          </div>
+        </div>
+        <div class="mode-card m-base" id="mode-base" tabindex="0" role="button">
+          <div class="mode-art"><i></i><i></i><i></i><b>DEFEND</b></div>
+          <div class="mode-body">
+            <div class="mode-name">BASE DEFENCE <em>NEW</em></div>
+            <p class="mode-tag">Hold the fortified camp.</p>
+            <ul><li>Build walls, gates, turrets, towers, traps and floodlights</li><li>Repair and upgrade between waves, soldiers man the towers</li><li>Zombies smash the walls. Protect the command building</li></ul>
+            <p id="mode-base-sub" class="mode-sub"></p>
+          </div>
+        </div>
+      </div>
+      <div class="builds-actions"><button id="btn-modes-back" class="btn">Back</button></div>
+    </div>
+  </div>
+
   <!-- Multiplayer hub -->
   <div id="mp" class="screen">
     <div class="panel wide">
       <div class="brand"><span>DEAD</span> SECTOR</div>
-      <h2>MULTIPLAYER</h2>
+      <h2>MULTIPLAYER <span id="mp-mode-label" class="mode-pill surv"></span></h2>
       <div id="mp-login"><p class="tag">Log in to play online, add friends and join lobbies.</p><button id="btn-mp-login" class="btn primary">Log in / Register</button></div>
       <div id="mp-main" class="mp-cols">
         <section class="mp-col">
@@ -91,14 +120,14 @@
   <div id="lobby" class="screen">
     <div class="panel wide">
       <div class="brand"><span>DEAD</span> SECTOR</div>
-      <h2>LOBBY <span id="lb-code" class="code"></span></h2>
+      <h2>LOBBY <span id="lb-code" class="code"></span> <span id="lb-mode-label" class="mode-pill surv"></span></h2>
       <p id="lb-info" class="hint"></p>
       <div class="mp-cols">
         <section class="mp-col">
           <h3>PLAYERS <small id="lb-count"></small></h3>
           <div id="lb-members"></div>
           <h3>YOUR BUILD</h3><div id="lb-builds" class="tabs left"></div>
-          <h3>MAP <small>(host chooses)</small></h3><div id="lb-maps" class="tabs left"></div>
+          <div id="lb-maps-wrap"><h3>MAP <small>(host chooses)</small></h3><div id="lb-maps" class="tabs left"></div></div>
         </section>
         <section class="mp-col"><h3>INVITE FRIENDS</h3><div id="lb-invites"></div></section>
       </div>
@@ -158,7 +187,7 @@
   <div id="builds" class="screen">
     <div class="builds-wrap">
       <div class="brand"><span>DEAD</span> SECTOR</div>
-      <h2>CHOOSE YOUR BUILD</h2>
+      <h2 id="builds-title">CHOOSE YOUR BUILD</h2>
       <div id="build-cards" class="build-cards"></div>
       <div class="builds-actions">
         <button id="btn-build-start" class="btn primary">Start game  [Enter]</button>
@@ -242,7 +271,7 @@
   <!-- Game over -->
   <div id="gameover" class="screen">
     <div class="panel">
-      <h2 class="dead">YOU DIED</h2>
+      <h2 id="go-title" class="dead">YOU DIED</h2>
       <p id="go-new" class="newbest">NEW HIGH SCORE!</p>
       <table class="results">
         <tr><td>Map</td><td id="go-map"></td></tr>
@@ -267,7 +296,9 @@
   <script src="js/maps.js"></script>
   <script src="js/sprites.js"></script>
   <script src="js/world.js"></script>
+  <script src="js/base.js"></script>
   <script src="js/worldgfx.js"></script>
+  <script src="js/base_gfx.js"></script>
   <script src="js/online.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>
@@ -279,6 +310,7 @@
   <script src="js/mp.js"></script>
   <script src="js/ui.js"></script>
   <script src="js/ui_mp.js"></script>
+  <script src="js/base_ui.js"></script>
   <script src="js/main.js"></script>
 </body>
 </html>

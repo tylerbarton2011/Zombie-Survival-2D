@@ -142,6 +142,7 @@
     }
 
     this.drawProps(g, rng);
+    if (this.map.base && this.drawCamp) this.drawCamp(g, rng);
 
     // House floors, furniture, walls
     this.houses.forEach((hs) => {

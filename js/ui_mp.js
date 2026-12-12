@@ -35,11 +35,11 @@
 
     mpInit() {
       on('btn-multiplayer', () => this.showMP());
-      on('btn-mp-back', () => this.show('menu'));
+      on('btn-mp-back', () => this.showModes('mp'));
       on('btn-mp-login', () => this.showAccount());
       on('btn-lobby-create', async () => {
         $('mp-msg').textContent = 'Creating lobby...';
-        const j = await Net.createLobby(ZS.Game.mapId, this.selected);
+        const j = await Net.createLobby(this.mpMode === 'base' ? 'base' : ZS.Game.surMap, this.selected);
         $('mp-msg').textContent = j.ok ? '' : (j.error || 'Failed');
         if (j.ok) this.showLobby();
       });
@@ -55,7 +55,7 @@
       $('mp-code').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') join(); });
       $('mp-friend').addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Enter') this.addFriend(); });
       on('btn-friend-add', () => this.addFriend());
-      on('btn-lb-leave', async () => { await Net.leaveLobby(); this.showMP(); });
+      on('btn-lb-leave', async () => { await Net.leaveLobby(); this.showMPHub(); });
       on('btn-lb-start', async () => {
         $('lb-msg').textContent = 'Starting...';
         const j = await MP.hostStart();
@@ -81,10 +81,19 @@
       if (ZS.Online.user) Net.start();
     },
 
+    // Multiplayer button: pick a mode first, unless you are already in a lobby.
     showMP() {
       if (ZS.Online.user) Net.start();
       if (Net.st.lobby) { this.showLobby(); return; }
+      this.showModes('mp');
+    },
+    showMPHub() {
+      if (ZS.Online.user) Net.start();
+      if (Net.st.lobby) { this.showLobby(); return; }
       Net.forceFull = true; Net.kick();
+      const base = this.mpMode === 'base';
+      $('mp-mode-label').textContent = base ? 'BASE DEFENCE' : 'SURVIVAL';
+      $('mp-mode-label').className = 'mode-pill ' + (base ? 'base' : 'surv');
       this.show('mp');
       this.renderMP();
     },
@@ -93,7 +102,7 @@
       this.renderMP();
     },
     afterLobbyLeft() {
-      if (this.current === 'lobby' || this.current === 'gameover' || (ZS.Game.state === 'menu' && this.current !== 'menu')) this.showMP();
+      if (this.current === 'lobby' || this.current === 'gameover' || (ZS.Game.state === 'menu' && this.current !== 'menu' && this.current !== 'modes')) this.showMPHub();
     },
     async addFriend() {
       const name = $('mp-friend').value.trim();
@@ -143,6 +152,10 @@
       if (this.current === 'lobby' && S.lobby) {
         const L = S.lobby, host = MP.isHost();
         $('lb-code').textContent = L.code;
+        const isBase = L.map === 'base';
+        $('lb-mode-label').textContent = isBase ? 'BASE DEFENCE' : 'SURVIVAL';
+        $('lb-mode-label').className = 'mode-pill ' + (isBase ? 'base' : 'surv');
+        $('lb-maps-wrap').style.display = isBase ? 'none' : '';
         $('lb-count').textContent = L.members.length + '/4';
         const ml = $('lb-members'); ml.innerHTML = '';
         L.members.forEach((m) => {

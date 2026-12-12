@@ -33,6 +33,7 @@
     const p = this.player;
     this.fx.drawBloodLayer(ctx, camX, camY, vw, vh);
     this.fx.drawDecals(ctx, camX, camY, vw, vh);
+    if (this.mode === 'base') ZS.Base.draw(ctx, camX, camY, vw, vh, this, performance.now() / 1000);
     this.drawPickups(ctx, camX, camY);
     this.drawMines(ctx, camX, camY);
     this.drawScenery(ctx, camX, camY, p);
@@ -54,13 +55,14 @@
 
     this.fx.drawTexts(ctx, camX, camY);
 
+    if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); }
     this.drawAtmosphere(ctx);
 
     // Wave-based dusk tint.
-    const dusk = Math.min(0.32, 0.035 * (this.wave - 1));
+    const dusk = this.mode === 'base' ? 0 : Math.min(0.32, 0.035 * (this.wave - 1));
     if (dusk > 0) { ctx.fillStyle = 'rgba(8,10,50,' + dusk + ')'; ctx.fillRect(0, 0, vw, vh); }
 
-    if (this.state === 'playing') this.drawCrosshair(ctx);
+    if (this.state === 'playing' && !this.buildOn) this.drawCrosshair(ctx);
     this.drawMinimap();
   };
 
@@ -247,6 +249,7 @@
       g.fillStyle = o.type === 'health' ? '#4cd964' : o.type === 'ammo' ? '#e0c060' : '#9ad06a';
       g.fillRect(Math.round(o.x * s) - 1, Math.round(o.y * s) - 1, 2, 2);
     });
+    if (this.mode === 'base') ZS.Base.drawMini(g, s);
     // zombies: soft halo first so overlapping crowds still show as a dense red patch
     const zs = this.zombies;
     g.fillStyle = 'rgba(255,40,40,0.22)';

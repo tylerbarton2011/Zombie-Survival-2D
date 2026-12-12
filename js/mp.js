@@ -31,8 +31,8 @@
     stop() { this.running = false; clearTimeout(this.timer); },
     kick() { if (!this.running) return; clearTimeout(this.timer); this.loop(); },
     delay() {
-      if (this.st.lobby) return ZS.MP.connecting() ? 800 : (Game.mp ? 5000 : 1500);
-      return ZS.UI.current === 'mp' ? 2500 : 6000;
+      if (this.st.lobby) return ZS.MP.connecting() ? 800 : (Game.mp ? 8000 : 2000);
+      return ZS.UI.current === 'mp' ? 3000 : 60000;
     },
     async loop() {
       if (!this.running) return;
@@ -43,7 +43,7 @@
     async tick() {
       if (!ZS.Online.user) { this.stop(); return; }
       const L = this.st.lobby, now = Date.now();
-      const hb = now - this.lastHb > 15000, full = this.forceFull || now - this.lastFull > (L ? 6000 : (ZS.UI.current === 'mp' ? 5000 : 12000));
+      const hb = now - this.lastHb > ((L || ZS.UI.current === 'mp') ? 25000 : 80000), full = this.forceFull || now - this.lastFull > (L ? 8000 : (ZS.UI.current === 'mp' ? 8000 : 60000));
       const sigFrom = L ? ZS.MP.sigPeers() : [];
       const j = await this.api('poll', { lobby: L ? L.code : null, hb, full, sigFrom, seen: this.seen });
       if (!j.ok) { this.st.error = j.error || 'Offline'; this.emit(); return; }
@@ -346,6 +346,7 @@
     endMatchLocal() {
       const g = Game;
       if (g.mp && g.mp.role === 'host') this.unhookEffects(g);
+      ZS.Base.clear(); g.buildOn = false;
       g.mp = null; g.players = g.player ? [g.player] : [];
       g.zombies = []; g.bullets = []; g.pickups = []; g.mines = []; g.grenades = []; g.spits = [];
       g.state = 'menu'; ZS.Input.reset(); document.body.classList.remove('in-game');
@@ -390,8 +391,13 @@
           else if (m.e === 'cw') p.cycleWeapon(m.v < 0 ? -1 : 1);
           else if (m.e === 'g') g.useGrenadeFor(p, p.ctl.ax, p.ctl.ay);
           else if (m.e === 'f') g.plantMineFor(p);
-        } else if (m.t === 'buy' && p && g.state === 'shop') {
+        } else if (m.t === 'buy' && p && (g.state === 'shop' || g.mode === 'base')) {
           if (['upgrade', 'weapon', 'ammo', 'heal'].includes(m.kind)) g.buyFor(p, m.kind, String(m.id || ''));
+        } else if (m.t === 'bd' && p && g.mode === 'base') {
+          let r;
+          if (m.op === 'start') r = { ok: false, err: 'Only the host starts waves' };
+          else r = ZS.Base.perform(g, p, { op: String(m.op), type: m.type, gx: m.gx, gy: m.gy, rot: m.rot, id: m.id });
+          this.sendR(peer, { t: 'bdr', ok: !!r.ok, err: r.err || '' });
         } else if (m.t === 'leavematch') {
           this.hostDropPlayer(k);
         }
@@ -401,6 +407,8 @@
       if (m.t === 'start') this.onStart(m);
       else if (m.t === 'snap') this.applySnap(m);
       else if (m.t === 'fx') this.replay(m.a);
+      else if (m.t === 'bs') { if (g.mp && g.mode === 'base') ZS.Base.unpack(m.list); }
+      else if (m.t === 'bdr') { if (m.ok) ZS.Audio.play('buy'); else { ZS.Audio.play('deny'); if (m.err) ZS.UI.toast(m.err, null, 1800); } }
       else if (m.t === 'lobby') { if (g.mp) { this.endMatchLocal(); ZS.UI.showLobby(); } }
     },
     replay(list) {
@@ -424,6 +432,9 @@
       // Drop players whose connection went silent (closed tab, lost network).
       const t = Date.now();
       Object.keys(this.peers).forEach((k) => { const p = this.peers[k]; if (p.player && t - p.lastMsg > 10000) this.drop(k); });
+      if (g.mode === 'base') {
+        if (mp.bsRev !== ZS.Base.rev || t - (mp.bsT || 0) > 1500) { mp.bsRev = ZS.Base.rev; mp.bsT = t; this.broadcastR({ t: 'bs', list: ZS.Base.pack() }); }
+      }
       mp.acc += dt;
       if (mp.acc < SNAP_DT) return;
       mp.acc = 0; mp.tick++;
@@ -431,6 +442,7 @@
       if (mp.events.length) { const ev = mp.events; mp.events = []; this.broadcastR({ t: 'fx', a: ev }); }
       if (!peers.length) return;
       const base = this.buildSnap(g, mp);
+      if (g.mode === 'base') base.bh = ZS.Base.packDirty();
       peers.forEach((peer) => { base.me = this.meBlock(peer.player); this.sendU(peer, base); });
     },
     buildSnap(g, mp) {
@@ -451,7 +463,7 @@
       return {
         coins: p.coins, up: p.up, owned: p.owned, mag: p.mag, reserve: p.reserve, items: p.items, cur: p.cur,
         cd: p.abil.map((a) => r1(a.cd)), rt: r2(Math.max(0, p.reloadT)), rd: r2(p.reloadDur), at: r1(Math.max(0, p.adrenT)), stt: r1(Math.max(0, p.stimT)), it: r1(Math.max(0, p.ironT)),
-        hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y),
+        hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y), rs: r1(p.respawnT || 0),
       };
     },
 
@@ -482,15 +494,16 @@
         if (me.hp < mp.lastHp - 0.5 && !p.dead) { g.hurtFlash = 0.5; g.addShake(3); ZS.Audio.play('hurt'); }
         mp.lastHp = me.hp;
         p.coins = me.coins; p.up = me.up; p.owned = me.owned; p.mag = me.mag; p.reserve = me.reserve; p.items = me.items; p.cur = me.cur;
-        p.hp = me.hp; p.maxHp = me.mx; p.dead = me.dead;
+        p.hp = me.hp; p.maxHp = me.mx; p.dead = me.dead; p.respawnT = me.rs || 0;
         p.abil.forEach((a, i) => { a.cd = me.cd[i]; });
         p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
         if (p.sx === undefined || Math.hypot(me.x - p.x, me.y - p.y) > 60) { p.x = me.x; p.y = me.y; }
-        if (g.state === 'shop') {
+        if (g.state === 'shop' || (g.mode === 'base' && ZS.UI.current === 'shop')) {
           const sig = me.coins + '|' + JSON.stringify(me.up) + JSON.stringify(me.owned) + me.hp + JSON.stringify(me.reserve);
           if (sig !== mp.shopSig) { mp.shopSig = sig; ZS.UI.renderShop(); }
         }
       }
+      if (g.mode === 'base' && s.bh) ZS.Base.applyHp(s.bh);
       // zombies
       const seen = {};
       s.z.forEach((r) => {
@@ -526,7 +539,7 @@
       }
       if (s.st === 'shop') ZS.UI.updateShopTimer();
       if (g.wave !== prevWave && s.st === 'playing') {
-        ZS.UI.banner('WAVE ' + g.wave, g.wave % 5 === 0 ? 'Boss wave - brutes incoming!' : 'Survive together');
+        ZS.UI.banner('WAVE ' + g.wave, g.mode === 'base' ? 'Hold the base together' : (g.wave % 5 === 0 ? 'Boss wave - brutes incoming!' : 'Survive together'));
       }
     },
     updateClient(dt) {
@@ -545,7 +558,7 @@
       g.spits.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; });
 
       // local prediction for my own player
-      const menuOpen = ZS.UI.current === 'pause';
+      const menuOpen = ZS.UI.current === 'pause' || (g.mode === 'base' && ZS.UI.current === 'shop');
       if (menuOpen) I.reset();
       const ax = I.axis();
       if (!p.dead && g.state === 'playing') {
@@ -572,9 +585,9 @@
       mp.sendT += dt;
       if (mp.sendT >= INPUT_DT) {
         mp.sendT = 0;
-        if (I.mouse.pressT > 0) { mp.click++; I.mouse.pressT = 0; }
+        if (I.mouse.pressT > 0) { if (!g.buildOn) mp.click++; I.mouse.pressT = 0; }
         const aim = p.aim(g);
-        this.sendU(this.hostPeer(), { t: 'in', x: ax.x, y: ax.y, ax: r1(aim.x), ay: r1(aim.y), d: I.mouse.down && !menuOpen && g.state === 'playing' ? 1 : 0, c: mp.click });
+        this.sendU(this.hostPeer(), { t: 'in', x: ax.x, y: ax.y, ax: r1(aim.x), ay: r1(aim.y), d: I.mouse.down && !menuOpen && !g.buildOn && g.state === 'playing' ? 1 : 0, c: mp.click });
       }
     },
   });

@@ -84,7 +84,9 @@
 
       I.mouse.pressT -= dt;
       const w = this.weapon;
-      const wantsFire = w.auto ? I.mouse.down : I.mouse.pressT > 0;
+      const blockFire = game.buildOn && !this.ctl;
+      if (blockFire) I.mouse.pressT = 0;
+      const wantsFire = !blockFire && (w.auto ? I.mouse.down : I.mouse.pressT > 0);
       if (wantsFire && this.cool <= 0) {
         if (this.shoot(game) && !w.auto) I.mouse.pressT = 0;
       }
