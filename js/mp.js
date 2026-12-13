@@ -120,7 +120,7 @@
   const origCall = ZS.Online.call;
   ZS.Online.call = function (method, body, query, endpoint) {
     if (!endpoint) return origCall.call(this, method, body, query);
-    return fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    return fetch(ZS.API_BASE + endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
       .then((r) => r.json()).catch(() => ({ ok: false, error: 'Cannot reach the server. Check your connection.' }));
   };
 

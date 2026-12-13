@@ -366,3 +366,5 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 .ach { background: #151d18; border: 2px solid #2a3a30; padding: 6px 8px; opacity: .6; }
 .ach b { display: block; font-size: 13px; letter-spacing: 1px; } .ach span { font-size: 11px; color: var(--dim); }
 .ach.got { opacity: 1; border-color: var(--gold); } .ach.got b { color: var(--gold); }
+
+.btn[hidden]{display:none !important}

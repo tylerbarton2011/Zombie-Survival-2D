@@ -1,0 +1,33 @@
+{
+  "name": "dead-sector-desktop",
+  "productName": "DEAD SECTOR",
+  "version": "1.0.0",
+  "description": "DEAD SECTOR - top-down zombie survival (desktop build)",
+  "author": "DEAD SECTOR",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "prepare-app": "node scripts/copy-web.js",
+    "start": "npm run prepare-app && electron .",
+    "dist": "npm run prepare-app && electron-builder --win --x64"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.deadsector.game",
+    "productName": "DEAD SECTOR",
+    "directories": { "output": "dist", "buildResources": "build" },
+    "files": ["main.js", "app/**/*"],
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ]
+    },
+    "nsis": { "oneClick": false, "allowToChangeInstallationDirectory": true, "createDesktopShortcut": true },
+    "artifactName": "DEAD-SECTOR-${version}-${target}.${ext}"
+  }
+}

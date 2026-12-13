@@ -7,7 +7,7 @@
     profile: U.store.get('zs2d_profile', {}), // progression flags saved to the account (e.g. Base Defence tutorial done)
     async call(method, body, query) {
       try {
-        const r = await fetch('/api/lb' + (query || ''), method === 'GET' ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        const r = await fetch(ZS.API_BASE + '/api/lb' + (query || ''), method === 'GET' ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
         return await r.json();
       } catch (e) { return { ok: false, error: 'Cannot reach the server. Check your connection.' }; }
     },

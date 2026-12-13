@@ -1,6 +1,6 @@
 // Multiplayer service: presence, friends, invites, lobbies and WebRTC signalling.
 // Real-time game traffic goes peer-to-peer (WebRTC); this API only brokers who is where.
-import { rd, rdLegacy, wr, rm, verify, USERS, userPath, StorageError } from './_lib.js';
+import { rd, rdLegacy, wr, rm, verify, USERS, userPath, StorageError, cors } from './_lib.js';
 
 const ONLINE_MS = 120000;
 const MAX_PLAYERS = 4;
@@ -47,6 +47,7 @@ const lobbyView = (l) => l && { code: l.code, host: l.host, map: l.map, status: 
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (cors(req, res)) return;
   if (req.method !== 'POST') return fail(res, 405, 'Method not allowed');
   try {
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});

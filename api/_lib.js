@@ -64,6 +64,15 @@ export function verify(tok) {
   const a = Buffer.from(sign(name)), b = Buffer.from(tok);
   return a.length === b.length && crypto.timingSafeEqual(a, b) ? name : null;
 }
+// Lets the packaged desktop app (a different origin) call the API. Tokens travel in the body, never in cookies, so '*' is safe.
+export function cors(req, res) {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  res.setHeader('Access-Control-Max-Age', '86400');
+  if (req.method === 'OPTIONS') { res.status(204).end(); return true; }
+  return false;
+}
 export const hash = (pw, salt) => crypto.scryptSync(pw, salt, 32).toString('hex');
 export const USERS = 'zombie-survival/data.json'; // legacy single document (read-only; migrated lazily)
 export const userPath = (k) => `zs/u/${k}.json`;

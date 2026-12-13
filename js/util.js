@@ -1,6 +1,9 @@
 /* Shared helpers */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
+  // The website talks to its own /api. The packaged desktop app (file:// or Electron) talks to the live server instead.
+  ZS.API_BASE = (location.protocol === 'file:' || /Electron\//.test(navigator.userAgent)) ? 'https://zombie-survival-2d.vercel.app' : '';
+  ZS.IS_APP = ZS.API_BASE !== '';
 
   const U = {
     rand: (a, b) => a + Math.random() * (b - a),

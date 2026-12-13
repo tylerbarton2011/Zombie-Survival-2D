@@ -1,7 +1,7 @@
 // Accounts + leaderboard API. One document per account and one per leaderboard map in a private Vercel Blob store.
 // (The old single shared document is only read, to migrate existing accounts and scores on demand.)
 import crypto from 'node:crypto';
-import { rd, rdLegacy, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError } from './_lib.js';
+import { rd, rdLegacy, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError, cors } from './_lib.js';
 
 const MAPS = ['forest', 'town', 'waste'];
 const isBoard = (m) => {
@@ -43,6 +43,7 @@ const json = (res, code, o) => res.status(code).json(o);
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
+  if (cors(req, res)) return;
   try {
     if (req.method === 'GET') {
       const map = isBoard(req.query.map) ? req.query.map : 'forest';

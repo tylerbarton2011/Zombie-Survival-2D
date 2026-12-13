@@ -76,7 +76,7 @@
       Net.onChange(() => this.renderMP());
       window.addEventListener('beforeunload', () => {
         const L = Net.st.lobby, O = ZS.Online;
-        if (L && O.user && navigator.sendBeacon) navigator.sendBeacon('/api/mp', new Blob([JSON.stringify({ action: 'lobby_leave', token: O.user.token, code: L.code })], { type: 'application/json' }));
+        if (L && O.user && navigator.sendBeacon) navigator.sendBeacon(ZS.API_BASE + '/api/mp', new Blob([JSON.stringify({ action: 'lobby_leave', token: O.user.token, code: L.code })], { type: 'application/json' }));
       });
       if (ZS.Online.user) Net.start();
     },
