@@ -19,7 +19,7 @@
     "appId": "com.deadsector.game",
     "productName": "DEAD SECTOR",
     "directories": { "output": "dist", "buildResources": "build" },
-    "files": ["main.js", "app/**/*"],
+    "files": ["main.js", "preload.js", "app/**/*"],
     "win": {
       "icon": "build/icon.png",
       "target": [

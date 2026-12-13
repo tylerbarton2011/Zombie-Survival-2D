@@ -1,7 +1,13 @@
 /* Installable app support: registers the service worker and shows an "Install app" button when the browser allows it. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  if (ZS.IS_APP) return; // inside the packaged desktop app there is nothing to install
+  if (ZS.IS_APP) { // packaged desktop app: show "Quit game" (closing the last window quits the app); nothing to install
+    document.addEventListener('DOMContentLoaded', () => {
+      const q = document.getElementById('btn-quit'); if (!q) return;
+      q.hidden = false; q.addEventListener('click', () => { if (window.deadSectorApp) window.deadSectorApp.quit(); else window.close(); });
+    });
+    return;
+  }
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
   }

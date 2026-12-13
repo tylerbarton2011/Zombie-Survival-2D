@@ -1,5 +1,5 @@
 // DEAD SECTOR desktop shell: a plain window around the bundled game. Online features talk to the live server.
-const { app, BrowserWindow, shell, Menu } = require('electron');
+const { app, BrowserWindow, shell, Menu, ipcMain } = require('electron');
 const path = require('path');
 
 if (!app.requestSingleInstanceLock()) { app.quit(); }
@@ -10,7 +10,7 @@ function create() {
     width: 1280, height: 720, minWidth: 800, minHeight: 500,
     backgroundColor: '#14181c', title: 'DEAD SECTOR', autoHideMenuBar: true,
     icon: path.join(__dirname, 'build', 'icon.png'),
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
+    webPreferences: { preload: path.join(__dirname, 'preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false },
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, 'app', 'index.html'));
@@ -25,6 +25,7 @@ function create() {
   });
   win.on('closed', () => { win = null; });
 }
+ipcMain.on('app-quit', () => app.quit());
 app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } });
 app.whenReady().then(create);
 app.on('window-all-closed', () => app.quit());
