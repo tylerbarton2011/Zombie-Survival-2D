@@ -116,12 +116,10 @@ Accounts, leaderboard and lobbies live in Vercel Blob. Multiplayer polling is de
 - **Daily Challenge:** Singleplayer > Daily Challenge. Everyone gets the same map and two twists each day (UTC), with a daily leaderboard.
 
 
-## Install as an app
+## Windows desktop app
 
-**In the browser (PWA).** Open the live site in Chrome or Edge and use the "Install app" button on the main menu (or the install icon in the address bar). It then opens in its own window, with its own icon, and the menu loads offline (online features still need a connection).
+The `desktop/` folder wraps the same game in a desktop window and ships the game files inside the installer. Accounts, leaderboards and multiplayer talk to the live server (`ZS.API_BASE`), so they work the same as on the website. The desktop menu has a **Quit game** button.
 
-**Windows desktop build (Electron).** The `desktop/` folder wraps the same game in a desktop window and ships the game files inside the installer. Accounts, leaderboards and multiplayer talk to the live server (`ZS.API_BASE`), so they work the same as on the website.
-
-- Easiest: on GitHub open **Actions -> Build desktop app (Windows) -> Run workflow**. When it finishes, download the `DEAD-SECTOR-windows` artifact: an installer (`...-nsis.exe`) and a portable `.exe`.
+- Easiest: on GitHub open **Actions -> Build desktop app (Windows) -> Run workflow**. When it finishes, download the `DEAD-SECTOR-windows` artifact: an installer and a portable `.exe`.
 - Locally (needs Node 20+ on Windows): `cd desktop && npm install && npm run dist`; the files appear in `desktop/dist`. `npm start` runs it without packaging.
 - F11 toggles fullscreen. The installers are unsigned, so Windows SmartScreen may warn on first run ("More info" -> "Run anyway").
