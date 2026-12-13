@@ -368,3 +368,7 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 .ach.got { opacity: 1; border-color: var(--gold); } .ach.got b { color: var(--gold); }
 
 .btn[hidden]{display:none !important}
+
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.menu-grid .btn{margin-top:0;font-size:13px;padding-left:6px;padding-right:6px}
+.menu-grid .btn{letter-spacing:1px}
