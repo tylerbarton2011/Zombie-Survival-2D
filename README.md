@@ -106,3 +106,11 @@ Accounts, leaderboard and lobbies live in Vercel Blob. Multiplayer polling is de
 
 - **Tutorial:** shown the first time you enter Base Defence (saved to your account, or to the device for guests). Skip any time; press `H` or the HELP button to replay it. Solo pauses the world while it is open; multiplayer never pauses.
 - **Survivors** (`J`): recruit up to 6, or send one away (60 / 110 / 170 / 240 / 320 / 410 coins) and assign **Gold** (a few coins at generators and crates, diminishing per extra worker, capped per wave) or **Repair** (patches structures between waves, only those above 30% health and never past 85%). Each survivor costs 4 coins of rations from every wave-clear bonus and they shelter at the command building during waves. In multiplayer they are shared, the host simulates them, and job changes are checked so two players cannot assign one survivor at once.
+
+## Difficulties, events, co-op and achievements
+
+- **Base Defence difficulty:** Easy / Normal / Hard / Nightmare (picked before the build screen; the host picks in multiplayer lobbies). **Hard and Nightmare** also roll night waves (darker, tougher zombies), fog waves (zombies are hidden until close or lit) and rain / storm weather (stronger electric fences, lightning can black out floodlights).
+- **Revives:** hold `X` next to a downed teammate for 3 seconds.
+- **Pings and quick-chat (multiplayer):** `C` pings the map at your cursor, `T` opens the quick-chat list (keys 1-7).
+- **Achievements:** main menu > Achievements. Saved to your account (guests: this device; carried over when you log in).
+- **Daily Challenge:** Singleplayer > Daily Challenge. Everyone gets the same map and two twists each day (UTC), with a daily leaderboard.

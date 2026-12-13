@@ -4,9 +4,17 @@ import crypto from 'node:crypto';
 import { rd, rdLegacy, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError } from './_lib.js';
 
 const MAPS = ['forest', 'town', 'waste'];
+const isBoard = (m) => {
+  if (MAPS.includes(m)) return true;
+  const r = /^daily-(\d{4})-(\d{2})-(\d{2})$/.exec(String(m));
+  if (!r) return false;
+  const day = Date.UTC(+r[1], +r[2] - 1, +r[3]), today = Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth(), new Date().getUTCDate());
+  return Math.abs(day - today) <= 86400000; // today (or yesterday/tomorrow for clock skew and runs that cross midnight)
+};
 const cleanName = (n) => String(n || '').trim();
 const validName = (n) => /^[A-Za-z0-9_-]{3,16}$/.test(n);
 const PROFILE_KEYS = { tutBase: 'boolean' }; // progression flags a client may save to its own account
+const ACH_IDS = ['first_blood', 'slayer', 'survivor5', 'survivor10', 'wasteland8', 'bd5', 'bd_hard8', 'bd_nightmare5', 'settlement', 'reviver', 'teamwork', 'caller', 'stormy', 'foggy', 'nightowl', 'daily3', 'untouched'];
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 // Existing accounts from before the per-account documents are found in the legacy document and moved on first use.
@@ -37,7 +45,7 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   try {
     if (req.method === 'GET') {
-      const map = MAPS.includes(req.query.map) ? req.query.map : 'forest';
+      const map = isBoard(req.query.map) ? req.query.map : 'forest';
       return json(res, 200, { ok: true, rows: await top(map) });
     }
     if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Method not allowed' });
@@ -68,14 +76,17 @@ export default async function handler(req, res) {
     if (b.action === 'profile') {
       const patch = {};
       for (const k of Object.keys(PROFILE_KEYS)) if (b.patch && typeof b.patch[k] === PROFILE_KEYS[k]) patch[k] = b.patch[k];
-      const next = Object.assign({}, u, { profile: Object.assign({}, u.profile || {}, patch) });
+      const prof = Object.assign({}, u.profile || {}, patch);
+      if (b.patch && b.patch.ach && typeof b.patch.ach === 'object') { prof.ach = Object.assign({}, prof.ach || {}); ACH_IDS.forEach((id) => { if (b.patch.ach[id] === true && !prof.ach[id]) prof.ach[id] = Date.now(); }); }
+      if (b.patch && typeof b.patch.kills === 'number' && b.patch.kills >= 0) { const old = prof.kills || 0; prof.kills = Math.max(old, Math.min(Math.floor(b.patch.kills), old + 3000)); }
+      const next = Object.assign({}, u, { profile: prof });
       await wr(userPath(key), next);
       return json(res, 200, { ok: true, profile: next.profile });
     }
 
     if (b.action === 'submit') {
       const map = b.map, score = Math.floor(Number(b.score)), wave = Math.floor(Number(b.wave));
-      if (!MAPS.includes(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return json(res, 400, { ok: false, error: 'Bad score' });
+      if (!isBoard(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return json(res, 400, { ok: false, error: 'Bad score' });
       const kills = Math.max(0, Math.min(1e5, Math.floor(Number(b.kills)) || 0)), time = Math.max(0, Math.min(1e5, Math.floor(Number(b.time)) || 0));
       const build = ['light', 'medium', 'heavy'].includes(b.build) ? b.build : '';
       for (let i = 0; i < 3; i++) { // read-modify-write with a check so concurrent submits don't drop each other

@@ -68,6 +68,7 @@
       last = now;
       try {
         Game.update(dt);
+        ZS.Ach.tick(Game, dt);
         Game.render();
         UI.updateHUD();
         document.body.classList.toggle('aiming', Game.state === 'playing');

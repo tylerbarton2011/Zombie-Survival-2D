@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -13,6 +13,9 @@
       const on = (id, fn) => $(id).addEventListener('click', () => { A.init(); A.play('click'); fn(); });
 
       on('btn-play', () => this.showModes('sp'));
+      on('mode-daily', () => this.startDaily());
+      on('btn-ach', () => { ZS.Ach.render(); this.show('ach'); });
+      on('btn-ach-back', () => this.show('menu'));
       on('btn-modes-back', () => this.show('menu'));
       const pick = (id, mode) => { const el = $(id); const go = () => { A.init(); A.play('click'); this.pickMode(mode); }; el.addEventListener('click', go); el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } }); };
       pick('mode-survival', 'survival'); pick('mode-base', 'base');
@@ -36,6 +39,7 @@
         t.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.showBoard(id); });
         $('board-tabs').appendChild(t);
       });
+      { const t = document.createElement('button'); t.className = 'tab'; t.dataset.map = 'daily'; t.textContent = 'Daily'; t.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.showBoard('daily'); }); $('board-tabs').appendChild(t); }
       on('btn-howto-back', () => this.show('menu'));
       on('btn-sound', () => this.toggleSound());
       on('btn-fullscreen', () => this.toggleFullscreen());
@@ -66,7 +70,9 @@
     // ---------- Game mode select (Singleplayer / Multiplayer -> Survival / Base Defence) ----------
     modeCtx: 'sp', baseFlow: false,
     showModes(ctx) {
-      this.modeCtx = ctx; this.baseFlow = false;
+      this.modeCtx = ctx; this.baseFlow = false; ZS.Game.daily = null;
+      $('mode-daily').style.display = ctx === 'sp' ? '' : 'none';
+      { const d = ZS.Daily.today(); $('mode-daily-sub').textContent = ctx === 'sp' ? 'Today: ' + ZS.MAPS[d.map].name + ' - ' + d.muts.map((k) => ZS.Daily.MUTS[k].n).join(' + ') : ''; }
       $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER';
       $('mode-survival-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, UP TO 4 PLAYERS' : 'SOLO RUN';
       $('mode-base-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, SHARED BASE, UP TO 4 PLAYERS' : 'SOLO. YOUR BASE, YOUR RULES';
@@ -77,12 +83,16 @@
       if (mode === 'survival') { this.baseFlow = false; ZS.Game.openMapSelect(); }
       else this.startBaseFlow();
     },
+    startDaily() {
+      const G = ZS.Game, d = ZS.Daily.today();
+      this.baseFlow = false; G.daily = d; G.mode = 'survival'; this.selectedMap = d.map; G.setMap(d.map); G.state = 'menu'; this.showBuilds();
+    },
     startBaseFlow() { this.baseFlow = true; ZS.Game.state = 'menu'; this.showBuilds(); },
     startFromBuilds() {
       const G = ZS.Game;
       if (this.baseFlow) G.newGame(this.selected, 'base'); else G.newGame(this.selected, this.selectedMap);
     },
-    buildBack() { if (this.baseFlow) this.showModes('sp'); else this.showMaps(); },
+    buildBack() { if (this.baseFlow || ZS.Game.daily) { ZS.Game.daily = null; this.showModes('sp'); } else this.showMaps(); },
 
     // ---------- Accounts & leaderboard ----------
     showAccount() {
@@ -109,7 +119,7 @@
       tbl.innerHTML = ''; msg.textContent = 'Loading...';
       const head = '<tr class="hd"><td>#</td><td>Player</td><td>Score</td><td>Wave</td><td>Kills</td><td>Time</td><td>Build</td></tr>';
       this.show('board');
-      const j = await ZS.Online.top(map);
+      const j = await ZS.Online.top(map === 'daily' ? ZS.Daily.board() : map);
       if (this.current !== 'board') return;
       if (!j.ok) { msg.textContent = j.error || 'Leaderboard unavailable'; return; }
       const me = ZS.Online.user && ZS.Online.user.name.toLowerCase();
@@ -203,7 +213,11 @@
 
     showBuilds() {
       this.selectBuild(ZS.Game.build);
-      $('builds-title').textContent = this.baseFlow ? 'CHOOSE YOUR BUILD - BASE DEFENCE' : 'CHOOSE YOUR BUILD';
+      const dl = ZS.Game.daily;
+      $('builds-title').textContent = this.baseFlow ? 'CHOOSE YOUR BUILD - BASE DEFENCE' : dl ? 'DAILY CHALLENGE ' + dl.date : 'CHOOSE YOUR BUILD';
+      let di = $('daily-info'); if (!di) { di = document.createElement('p'); di.id = 'daily-info'; di.className = 'hint'; $('builds-title').after(di); }
+      di.style.display = dl && !this.baseFlow ? 'block' : 'none';
+      if (dl) di.textContent = ZS.MAPS[dl.map].name + '  -  ' + ZS.Daily.describe(dl);
       ZS.Events.mount($('builds').querySelector('.builds-wrap'), $('build-cards'));
       document.querySelector('#builds .diff-mount').style.display = this.baseFlow ? 'block' : 'none';
       this.show('builds');
@@ -318,6 +332,7 @@
 
     // ---------- Game over ----------
     showGameOver() {
+      ZS.Ach.matchEnd(ZS.Game);
       const G = ZS.Game, s = G.stats;
       const mins = Math.floor(s.time / 60), secs = Math.floor(s.time % 60);
       const acc = s.shots ? Math.round((s.hits / s.shots) * 100) : 0;
@@ -330,7 +345,7 @@
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
       const bdm = G.mode === 'base';
-      $('go-title').textContent = bdm ? 'BASE OVERRUN' : 'YOU DIED';
+      $('go-title').textContent = bdm ? 'BASE OVERRUN' : G.daily ? 'DAILY CHALLENGE OVER' : 'YOU DIED';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
       $('btn-again').textContent = G.mp ? 'Back to lobby' : 'Play again';
       $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
@@ -341,9 +356,9 @@
       else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
       else {
         on.textContent = 'Posting score...';
-        O.submit(G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
+        O.submit(G.daily ? ZS.Daily.board() : G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
           on.innerHTML = j.ok ? 'Score posted to the leaderboard as ' + O.user.name + '. <a href="#" id="go-lb" style="color:#f1c40f">View</a>' : 'Could not post score: ' + (j.error || 'error');
-          const a = $('go-lb'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); this.showBoard(G.mapId); });
+          const a = $('go-lb'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); this.showBoard(G.daily ? 'daily' : G.mapId); });
         });
       }
     },

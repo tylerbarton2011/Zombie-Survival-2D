@@ -12,17 +12,31 @@
       } catch (e) { return { ok: false, error: 'Cannot reach the server. Check your connection.' }; }
     },
     setProfile(p) { this.profile = Object.assign({}, p || {}); U.store.set('zs2d_profile', this.profile); },
+    guest() { return U.store.get('zs2d_guest_flags', {}); },
+    data() { return this.user ? this.profile : this.guest(); },
+    // Progression (tutorial flag, achievements, lifetime kills): per account when logged in, per device for guests.
+    async save(patch) {
+      const d = Object.assign({}, this.data());
+      if (patch.ach) d.ach = Object.assign({}, d.ach || {}, patch.ach);
+      if (typeof patch.kills === 'number') d.kills = Math.max(d.kills || 0, patch.kills);
+      Object.keys(patch).forEach((k) => { if (typeof patch[k] === 'boolean') d[k] = patch[k]; });
+      if (!this.user) { U.store.set('zs2d_guest_flags', d); return { ok: true }; }
+      this.setProfile(d);
+      const j = await this.call('POST', { action: 'profile', token: this.user.token, patch });
+      if (j.ok) this.setProfile(Object.assign({}, j.profile, { ach: Object.assign({}, d.ach || {}, j.profile.ach || {}) }));
+      return j;
+    },
     async auth(action, name, password) {
       const j = await this.call('POST', { action, name, password });
       if (j.ok) {
         this.user = { name: j.name, token: j.token }; U.store.set('zs2d_user', this.user);
-        // Progress made as a guest on this device is kept when the account has none of its own yet.
-        const guest = U.store.get('zs2d_guest_flags', {});
-        const merged = Object.assign({}, j.profile || {});
-        const push = {};
-        Object.keys(guest).forEach((k) => { if (guest[k] && !merged[k]) { merged[k] = guest[k]; push[k] = guest[k]; } });
-        this.setProfile(merged);
-        if (Object.keys(push).length) this.call('POST', { action: 'profile', token: j.token, patch: push });
+        this.setProfile(j.profile || {});
+        // Progress made as a guest on this device is carried over to the account.
+        const g = this.guest(), patch = {};
+        Object.keys(g).forEach((k) => { if (g[k] === true && !this.profile[k]) patch[k] = true; });
+        if (g.ach && Object.keys(g.ach).some((id) => !(this.profile.ach || {})[id])) patch.ach = g.ach;
+        if (typeof g.kills === 'number' && g.kills > (this.profile.kills || 0)) patch.kills = g.kills;
+        if (Object.keys(patch).length) await this.save(patch);
       }
       return j;
     },
@@ -34,15 +48,8 @@
       else if (/log in again/i.test(j.error || '')) this.logout();
     },
     logout() { this.user = null; U.store.set('zs2d_user', null); this.setProfile({}); },
-    // Progression flags: per account when logged in, per device for guests.
-    flag(k) { return this.user ? !!this.profile[k] : !!U.store.get('zs2d_guest_flags', {})[k]; },
-    async setFlag(k) {
-      if (!this.user) { const g = U.store.get('zs2d_guest_flags', {}); g[k] = true; U.store.set('zs2d_guest_flags', g); return { ok: true }; }
-      this.profile[k] = true; this.setProfile(this.profile);
-      const j = await this.call('POST', { action: 'profile', token: this.user.token, patch: { [k]: true } });
-      if (j.ok) this.setProfile(j.profile);
-      return j;
-    },
+    flag(k) { return !!this.data()[k]; },
+    setFlag(k) { return this.save({ [k]: true }); },
     top(map) { return this.call('GET', null, '?map=' + encodeURIComponent(map)); },
     async submit(map, score, wave, extra) {
       if (!this.user) return { ok: false, error: 'guest' };

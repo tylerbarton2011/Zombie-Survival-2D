@@ -67,7 +67,7 @@
     // Survival map picker. Always Survival: the mode is chosen explicitly by the caller (see playAgain).
     openMapSelect() {
       if (this.mp) { ZS.MP.backToLobby(); return; }
-      this.mode = 'survival'; ZS.UI.baseFlow = false;
+      this.mode = 'survival'; ZS.UI.baseFlow = false; this.daily = null;
       if (this.mapId === 'base') this.setMap(this.surMap);
       this.state = 'menu'; ZS.UI.showMaps();
     },
@@ -93,9 +93,12 @@
       if (build && C.BUILDS[build]) { this.build = build; U.store.set('zs2d_build', build); }
       if (!C.BUILDS[this.build]) this.build = 'medium';
       this.mode = this.mapId === 'base' ? 'base' : 'survival'; this.buildOn = false;
+      if (mp || this.mode === 'base') this.daily = null;
+      if (this.daily) ZS.Daily.apply(this);
       this.diff = this.mode === 'base' ? ((mp && mp.diff) || ZS.Events.diff) : 'normal';
       if (this.mode === 'base') ZS.Events.applyDiff(this);
       this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
+      if (this.daily) ZS.Daily.afterPlayer(this);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
       this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.fx.clear();
@@ -105,6 +108,7 @@
       if (this.mode === 'base') { if (this.mp && this.mp.role === 'client') { ZS.Base.clear(); ZS.Base.active = true; } else ZS.Base.begin(this); } else ZS.Base.clear();
       ZS.Input.reset();
       this.cam.fx = this.player.x - this.vw / 2; this.cam.fy = this.player.y - this.vh / 2;
+      ZS.Ach.newMatch();
       this.state = 'playing';
       if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
       ZS.UI.show(null);
@@ -204,7 +208,7 @@
       else if (this.state === 'paused') this.resume();
     },
     resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
-    toMenu() { if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; ZS.UI.baseFlow = false; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+    toMenu() { ZS.Ach.matchEnd(this); if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; ZS.UI.baseFlow = false; this.daily = null; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
 
     openShop() {
       this.shopT = 60;
@@ -227,8 +231,8 @@
       this.fx.splat(this.player.x, this.player.y, 9, null);
       this.fx.pool(this.player.x, this.player.y, 10);
       const old = this.bestFor();
-      const newBest = this.mode !== 'base' && this.score > old.score;
-      if (this.mode !== 'base' && (newBest || this.wave > old.wave)) {
+      const newBest = this.mode !== 'base' && !this.daily && this.score > old.score;
+      if (this.mode !== 'base' && !this.daily && (newBest || this.wave > old.wave)) {
         this.bests[this.mapId] = { score: Math.max(this.score, old.score), wave: Math.max(this.wave, old.wave) };
         U.store.set('zs2d_best2', this.bests);
       }

@@ -51,6 +51,7 @@
       <button id="btn-play" class="btn primary">Singleplayer</button>
       <button id="btn-multiplayer" class="btn primary alt">Multiplayer</button>
       <button id="btn-board" class="btn">Leaderboard</button>
+      <button id="btn-ach" class="btn">Achievements</button>
       <button id="btn-account" class="btn">Log in / Register</button>
       <button id="btn-howto" class="btn">How to play</button>
       <button id="btn-sound" class="btn">Sound: ON</button>
@@ -86,7 +87,8 @@
           </div>
         </div>
       </div>
-      <div class="builds-actions"><button id="btn-modes-back" class="btn">Back</button></div>
+      <div class="builds-actions"><button id="mode-daily" class="btn primary alt">Daily Challenge</button><button id="btn-modes-back" class="btn">Back</button></div>
+      <p id="mode-daily-sub" class="hint"></p>
     </div>
   </div>
 
@@ -170,6 +172,16 @@
   </div>
 
   <!-- Map select -->
+  <div id="ach" class="screen">
+    <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
+      <h2>ACHIEVEMENTS</h2>
+      <p id="ach-sum" class="hint"></p>
+      <div id="ach-list" class="ach-grid"></div>
+      <button id="btn-ach-back" class="btn">Back</button>
+    </div>
+  </div>
+
   <div id="maps" class="screen">
     <div class="builds-wrap">
       <div class="brand"><span>DEAD</span> SECTOR</div>
@@ -302,6 +314,8 @@
   <script src="js/survivors.js"></script>
   <script src="js/events.js"></script>
   <script src="js/coop.js"></script>
+  <script src="js/ach.js"></script>
+  <script src="js/daily.js"></script>
   <script src="js/online.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/input.js"></script>

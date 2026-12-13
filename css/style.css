@@ -360,3 +360,9 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 #qc button { display: block; width: 100%; text-align: left; margin-bottom: 3px; padding: 5px 8px; background: #1c2a21; color: #e0f0d8; border: 2px solid #3e5f48; font: 12px var(--font); cursor: pointer; }
 #qc button em { font-style: normal; color: var(--gold); margin-right: 6px; }
 #qc small { display: block; color: var(--dim); font-size: 10px; margin-top: 4px; }
+
+/* achievements */
+.ach-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 6px; text-align: left; max-height: 55vh; overflow: auto; margin: 8px 0 12px; }
+.ach { background: #151d18; border: 2px solid #2a3a30; padding: 6px 8px; opacity: .6; }
+.ach b { display: block; font-size: 13px; letter-spacing: 1px; } .ach span { font-size: 11px; color: var(--dim); }
+.ach.got { opacity: 1; border-color: var(--gold); } .ach.got b { color: var(--gold); }
