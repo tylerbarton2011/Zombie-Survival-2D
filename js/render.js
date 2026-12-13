@@ -53,7 +53,9 @@
       ctx.fillStyle = '#f1c40f'; ctx.fillRect(x, y, Math.round(18 * f), 3);
     }
 
+    if (this.mp) ZS.Coop.drawDowned(ctx, camX, camY, this);
     this.fx.drawTexts(ctx, camX, camY);
+    if (this.mp) ZS.Coop.drawPings(ctx, camX, camY, this);
 
     if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
     this.drawAtmosphere(ctx);

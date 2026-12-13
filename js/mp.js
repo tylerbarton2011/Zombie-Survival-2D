@@ -245,6 +245,7 @@
     },
 
     // ---------------------------------------------------------------- sending
+    sendTo(k, obj) { this.sendR(this.peers[k], obj); },
     sendR(peer, obj) { if (peer && peer.r && peer.r.readyState === 'open') { try { peer.r.send(JSON.stringify(obj)); } catch (e) { /* closing */ } } },
     sendU(peer, obj) {
       if (peer && peer.u && peer.u.readyState === 'open' && peer.u.bufferedAmount < 256000) { try { peer.u.send(JSON.stringify(obj)); } catch (e) { /* closing */ } }
@@ -348,7 +349,7 @@
     endMatchLocal() {
       const g = Game;
       if (g.mp && g.mp.role === 'host') this.unhookEffects(g);
-      ZS.Base.clear(); g.buildOn = false;
+      ZS.Base.clear(); g.buildOn = false; ZS.Coop.clear();
       g.mp = null; g.players = g.player ? [g.player] : [];
       g.zombies = []; g.bullets = []; g.pickups = []; g.mines = []; g.grenades = []; g.spits = [];
       g.state = 'menu'; ZS.Input.reset(); document.body.classList.remove('in-game');
@@ -384,7 +385,7 @@
           const c = p.ctl;
           c.x = num(m.x, 1); c.y = num(m.y, 1);
           c.ax = num(m.ax, World.w); c.ay = num(m.ay, World.h);
-          c.mouse.down = !!m.d;
+          c.mouse.down = !!m.d; c.rv = !!m.rv;
           if (m.c !== c.lc) { c.lc = m.c; c.mouse.pressT = 0.15; }
         } else if (m.t === 'ev' && p && !p.dead) {
           if (m.e === 'r') p.startReload();
@@ -400,6 +401,8 @@
           if (m.op === 'start') r = { ok: false, err: 'Only the host starts waves' };
           else r = ZS.Base.perform(g, p, { op: String(m.op), type: m.type, gx: m.gx, gy: m.gy, rot: m.rot, id: m.id, job: m.job, exp: m.exp });
           this.sendR(peer, { t: 'bdr', ok: !!r.ok, err: r.err || '' });
+        } else if (m.t === 'png' && p) {
+          ZS.Coop.hostRecv(p, m);
         } else if (m.t === 'leavematch') {
           this.hostDropPlayer(k);
         }
@@ -410,6 +413,8 @@
       else if (m.t === 'start') this.onStart(m);
       else if (m.t === 'snap') this.applySnap(m);
       else if (m.t === 'fx') this.replay(m.a);
+      else if (m.t === 'pngb') ZS.Coop.show(m);
+      else if (m.t === 'ach') { if (ZS.Ach) ZS.Ach.event(m.e); }
       else if (m.t === 'bs') { if (g.mp && g.mode === 'base') { ZS.Base.unpack(m.list); ZS.Survivors.unpackFull(m.sv); } }
       else if (m.t === 'bdr') { if (m.ok) ZS.Audio.play('buy'); else { ZS.Audio.play('deny'); if (m.err) ZS.UI.toast(m.err, null, 1800); } }
       else if (m.t === 'lobby') { if (g.mp) { this.endMatchLocal(); ZS.UI.showLobby(); } }
@@ -453,7 +458,7 @@
       return {
         t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length, sh: Math.max(0, Math.ceil(g.shopT)),
         stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType }, nb: !!g.newBest,
-        pl: g.players.map((p) => [p.id, r1(p.x), r1(p.y), r2(p.angle), Math.ceil(p.hp), p.maxHp, p.cur, flags(p), r1(p.anim)]),
+        pl: g.players.map((p) => [p.id, r1(p.x), r1(p.y), r2(p.angle), Math.ceil(p.hp), p.maxHp, p.cur, flags(p), r1(p.anim), r2(p.revT || 0)]),
         z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0)]),
         b: g.bullets.map((b) => [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.color]),
         pk: g.pickups.map((o) => [o.id, o.type, r1(o.x), r1(o.y), o.w, o.v]),
@@ -490,6 +495,7 @@
         else { p.sx = r[1]; p.sy = r[2]; }
         p.regen = !!(f & 64); p.moving = !!(f & 2); p.flashT = f & 4 ? 0.06 : 0; p.muzzleT = f & 8 ? 0.05 : 0; p.ironT = f & 16 ? 1 : 0;
         if (p !== g.player) p.anim = r[8];
+        p.revT = r[9] || 0;
       });
       // my private state
       const me = s.me, p = g.player;
@@ -592,7 +598,7 @@
         mp.sendT = 0;
         if (I.mouse.pressT > 0) { if (!g.buildOn) mp.click++; I.mouse.pressT = 0; }
         const aim = p.aim(g);
-        this.sendU(this.hostPeer(), { t: 'in', x: ax.x, y: ax.y, ax: r1(aim.x), ay: r1(aim.y), d: I.mouse.down && !menuOpen && !g.buildOn && g.state === 'playing' ? 1 : 0, c: mp.click });
+        this.sendU(this.hostPeer(), { t: 'in', x: ax.x, y: ax.y, ax: r1(aim.x), ay: r1(aim.y), d: I.mouse.down && !menuOpen && !g.buildOn && g.state === 'playing' ? 1 : 0, c: mp.click, rv: I.keys.KeyX ? 1 : 0 });
       }
     },
   });

@@ -18,6 +18,7 @@
         const p = Game.player;
         if (code === 'KeyM' && !(Game.state === 'menu' && UI.current === 'builds')) { UI.toggleSound(); return; }
         if (Game.state === 'playing') {
+          if (ZS.Coop.onKey(code)) return;
           if (Game.mode === 'base' && ZS.Tutorial.onKey(code)) return;
           if (Game.mode === 'base' && ZS.Base.onKey(code)) return;
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();

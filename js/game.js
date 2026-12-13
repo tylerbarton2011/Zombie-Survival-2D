@@ -293,6 +293,7 @@
 
       this.stats.time += dt;
       for (let i = 0; i < this.players.length; i++) { if (!this.players[i].dead) this.players[i].update(dt, this); }
+      if (this.mp) ZS.Coop.updateRevive(this, dt);
       World.updateRoofs(p.x, p.y, dt);
       if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
