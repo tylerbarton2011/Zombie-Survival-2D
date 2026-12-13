@@ -101,6 +101,17 @@
       return { ok: true };
     },
 
+    // Sends a survivor away (no refund). Anyone can do it; a second player asking for the same one is told they are gone.
+    dismiss(g, p, id) {
+      const s = this.byId(id);
+      if (!s) return { ok: false, err: 'That survivor has already left' };
+      this.list = this.list.filter((q) => q !== s);
+      Base.rev++;
+      g.fx.dust(s.x, s.y, 6); ZS.Audio.play('slam');
+      ZS.UI.toast(s.name + ' was sent away by ' + (p.name || 'you'), null, 2200);
+      return { ok: true };
+    },
+
     make(id, name, look, x, y) {
       return { id, name, look, job: 'idle', by: '', lockT: 0, x, y, tx: x, ty: y, st: 0, face: 1, anim: Math.random() * 6, wait: U.rand(0.5, 2), tid: 0, stuck: 0, lx: x, ly: y, bad: {}, station: -1, hitT: 0, swing: 0 };
     },

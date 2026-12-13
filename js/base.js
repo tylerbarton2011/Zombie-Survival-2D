@@ -245,6 +245,7 @@
         case 'repairAll': return this.repairAll(g, p);
         case 'sell': return this.sell(g, p, req.id | 0);
         case 'start': return this.startNow(g, p);
+        case 'svKick': return ZS.Survivors.dismiss(g, p, req.id | 0);
         case 'svRecruit': return ZS.Survivors.recruit(g, p);
         case 'svJob': return ZS.Survivors.setJob(g, p, req.id | 0, String(req.job), req.exp ? String(req.exp) : '');
         default: return { ok: false, err: 'Unknown action' };

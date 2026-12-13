@@ -101,11 +101,12 @@
     if (L.hat === 0) { x.fillStyle = '#4a5a3a'; x.fillRect(3, 0, 10, 4); } else if (L.hat === 1) { x.fillStyle = '#7a2a22'; x.fillRect(4, 1, 8, 3); } else { x.fillStyle = HR[L.hair % HR.length]; x.fillRect(4, 1, 8, 3); if (L.hat === 3) x.fillRect(3, 2, 1, 6); }
     return c;
   }
-  let svKey = '';
+  let svKey = '', svHold = 0;
   Base.renderSurvivors = function () {
     const S = ZS.Survivors, G = Game, el = $('sv-panel');
     const rows = S.list.map((s) => s.id + s.job + s.by + S.status(s));
     const k = rows.join('|') + ':' + G.coins + ':' + S.goldMade + ':' + G.waveState + ':' + G.wave;
+    if (svHold > Date.now()) return; // keep the 'SURE?' confirmation on screen
     if (k === svKey) return; svKey = k;
     const cost = S.nextCost(), full = S.list.length >= S.CFG.MAX;
     const rate = S.goldRate() * 60, cap = S.goldCap(G);
@@ -119,13 +120,19 @@
     S.list.forEach((s) => {
       h += '<div class="sv-row" data-id="' + s.id + '"><span class="sv-av" data-look="' + s.id + '"></span><div class="sv-info"><b>' + esc(s.name) + '</b><i>' + esc(S.status(s)) + (s.by ? ' · set by ' + esc(s.by) : '') + '</i></div><div class="sv-jobs">';
       ['idle', 'gold', 'repair'].forEach((j) => { h += '<button class="bd-mode sv-job' + (s.job === j ? ' on' : '') + '" data-job="' + j + '">' + S.JOBS[j] + '</button>'; });
-      h += '</div></div>';
+      h += '<button class="bd-mode sv-kick" title="Send away">&#10005;</button></div></div>';
     });
     el.innerHTML = h + '</div>';
     el.querySelectorAll('.sv-av').forEach((n) => { const s = S.byId(Number(n.dataset.look)); if (s) n.appendChild(portrait(s.look)); });
     const rb = $('sv-recruit'); if (rb) rb.addEventListener('click', () => { ZS.Audio.init(); Base.request(Game, { op: 'svRecruit' }); });
     el.querySelectorAll('.sv-row').forEach((row) => {
       const id = Number(row.dataset.id);
+      const kick = row.querySelector('.sv-kick');
+      kick.addEventListener('click', () => {
+        if (kick.dataset.arm) { Base.request(Game, { op: 'svKick', id }); return; }
+        kick.dataset.arm = 1; kick.textContent = 'SURE?'; kick.classList.add('on'); svKey = 'hold'; svHold = Date.now() + 3000;
+        setTimeout(() => { svHold = 0; svKey = ''; }, 3000);
+      });
       row.querySelectorAll('.sv-job').forEach((b) => b.addEventListener('click', () => { const s = S.byId(id); if (s && s.job !== b.dataset.job) Base.request(Game, { op: 'svJob', id, job: b.dataset.job, exp: s.job }); }));
     });
   };

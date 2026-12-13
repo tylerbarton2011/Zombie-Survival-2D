@@ -342,3 +342,4 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 #tut-dots i { width: 14px; height: 4px; background: #333; } #tut-dots i.on { background: var(--gold); } #tut-dots i.done { background: #4d7a5a; }
 #tut-btns { display: flex; gap: 6px; }
 #tut-note { font-size: 10px; color: var(--dim); margin-top: 6px; }
+.sv-kick { padding: 3px 6px; font-size: 10px; color: #ff8a7a; border-color: #7a3a32; }
