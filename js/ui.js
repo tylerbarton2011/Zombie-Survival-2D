@@ -204,6 +204,8 @@
     showBuilds() {
       this.selectBuild(ZS.Game.build);
       $('builds-title').textContent = this.baseFlow ? 'CHOOSE YOUR BUILD - BASE DEFENCE' : 'CHOOSE YOUR BUILD';
+      ZS.Events.mount($('builds').querySelector('.builds-wrap'), $('build-cards'));
+      document.querySelector('#builds .diff-mount').style.display = this.baseFlow ? 'block' : 'none';
       this.show('builds');
     },
 

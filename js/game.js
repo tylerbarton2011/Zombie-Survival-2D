@@ -93,12 +93,14 @@
       if (build && C.BUILDS[build]) { this.build = build; U.store.set('zs2d_build', build); }
       if (!C.BUILDS[this.build]) this.build = 'medium';
       this.mode = this.mapId === 'base' ? 'base' : 'survival'; this.buildOn = false;
+      this.diff = this.mode === 'base' ? ((mp && mp.diff) || ZS.Events.diff) : 'normal';
+      if (this.mode === 'base') ZS.Events.applyDiff(this);
       this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
       this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.fx.clear();
-      this.coins = this.mode === 'base' ? 350 : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
-      if (this.mode === 'base') this.players.forEach((q) => { q.coins = 350; });
+      this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
+      if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
       if (this.mode === 'base') { if (this.mp && this.mp.role === 'client') { ZS.Base.clear(); ZS.Base.active = true; } else ZS.Base.begin(this); } else ZS.Base.clear();
       ZS.Input.reset();
@@ -107,6 +109,7 @@
       if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
       ZS.UI.show(null);
       ZS.UI.setupAbilities();
+      if (this.mode === 'base') { this.prepT = ZS.Events.prepTime(this); if (this.waveState === 'build') this.prepT = ZS.Events.prepTime(this); }
       if (this.mode === 'base' && ZS.Tutorial) ZS.Tutorial.maybeStart();
     },
 

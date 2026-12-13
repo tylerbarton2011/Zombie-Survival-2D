@@ -156,6 +156,9 @@
         $('lb-mode-label').textContent = isBase ? 'BASE DEFENCE' : 'SURVIVAL';
         $('lb-mode-label').className = 'mode-pill ' + (isBase ? 'base' : 'surv');
         $('lb-maps-wrap').style.display = isBase ? 'none' : '';
+        ZS.Events.mount($('lb-maps-wrap').parentNode, $('lb-maps-wrap'), true);
+        document.querySelector('#lobby .diff-mount').style.display = isBase ? 'block' : 'none';
+        ZS.Events.renderRows();
         $('lb-count').textContent = L.members.length + '/4';
         const ml = $('lb-members'); ml.innerHTML = '';
         L.members.forEach((m) => {

@@ -273,10 +273,10 @@
       }
       Net.st.lobby = j.lobby;
       const members = j.lobby.members.map((m) => ({ k: m.k, d: m.d, build: m.build }));
-      const msg = { t: 'start', map: j.lobby.map, members };
+      const msg = { t: 'start', map: j.lobby.map, members, diff: ZS.Events.diff };
       this.broadcastR(msg);
       Game.build = (members.find((m) => m.k === Net.me) || {}).build || 'medium';
-      Game.newGame(Game.build, j.lobby.map, { role: 'host', members });
+      Game.newGame(Game.build, j.lobby.map, { role: 'host', members, diff: ZS.Events.diff });
       return { ok: true };
     },
     onStart(m) {
@@ -284,7 +284,7 @@
       const me = m.members.find((x) => x.k === Net.me);
       if (!me) return;
       Game.build = me.build;
-      Game.newGame(me.build, m.map, { role: 'client', members: m.members });
+      Game.newGame(me.build, m.map, { role: 'client', members: m.members, diff: ZS.Events.get(m.diff) === ZS.Events.DIFFS[m.diff] ? m.diff : 'normal' });
     },
 
     // Called from Game.newGame: builds the player list and the sync state.
@@ -406,7 +406,8 @@
         return;
       }
       // client side
-      if (m.t === 'start') this.onStart(m);
+      if (m.t === 'diff') { if (ZS.Events.DIFFS[m.d]) { ZS.Events.diff = m.d; ZS.Events.renderRows(); } }
+      else if (m.t === 'start') this.onStart(m);
       else if (m.t === 'snap') this.applySnap(m);
       else if (m.t === 'fx') this.replay(m.a);
       else if (m.t === 'bs') { if (g.mp && g.mode === 'base') { ZS.Base.unpack(m.list); ZS.Survivors.unpackFull(m.sv); } }
@@ -444,7 +445,7 @@
       if (mp.events.length) { const ev = mp.events; mp.events = []; this.broadcastR({ t: 'fx', a: ev }); }
       if (!peers.length) return;
       const base = this.buildSnap(g, mp);
-      if (g.mode === 'base') { base.bh = ZS.Base.packDirty(); base.sv = ZS.Survivors.packPos(); }
+      if (g.mode === 'base') { base.bh = ZS.Base.packDirty(); base.sv = ZS.Survivors.packPos(); base.wx = ZS.Events.pack(); }
       peers.forEach((peer) => { base.me = this.meBlock(peer.player); this.sendU(peer, base); });
     },
     buildSnap(g, mp) {
@@ -507,6 +508,7 @@
       }
       if (g.mode === 'base' && s.bh) ZS.Base.applyHp(s.bh);
       if (g.mode === 'base' && s.sv) ZS.Survivors.applyPos(s.sv);
+      if (g.mode === 'base' && s.wx) ZS.Events.applyNet(s.wx);
       // zombies
       const seen = {};
       s.z.forEach((r) => {
@@ -542,7 +544,7 @@
       }
       if (s.st === 'shop') ZS.UI.updateShopTimer();
       if (g.wave !== prevWave && s.st === 'playing') {
-        ZS.UI.banner('WAVE ' + g.wave, g.mode === 'base' ? 'Hold the base together' : (g.wave % 5 === 0 ? 'Boss wave - brutes incoming!' : 'Survive together'));
+        ZS.UI.banner('WAVE ' + g.wave, g.mode === 'base' ? (ZS.Events.bannerText() || 'Hold the base together') : (g.wave % 5 === 0 ? 'Boss wave - brutes incoming!' : 'Survive together'));
       }
     },
     updateClient(dt) {

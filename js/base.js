@@ -154,6 +154,7 @@
       }
     },
     lit(x, y) {
+      if (ZS.Events.blackout > 0) return false;
       for (let i = 0; i < this.structs.length; i++) {
         const s = this.structs[i];
         if (s.type === 'flood' && Math.hypot(s.x - x, s.y - y) < this.stat(s, 'radius')) return true;
@@ -273,6 +274,7 @@
     startWave(g, n) {
       g.wave = n;
       ZS.Survivors.onWaveStart();
+      const evText = ZS.Events.roll(g, n);
       const np = Math.max(1, g.players.length);
       const total = Math.round((7 + n * 3.2 + n * n * 0.3) * (1 + 0.6 * (np - 1)) * g.mods.count);
       const q = [];
@@ -289,7 +291,7 @@
       this.sides = all.slice(0, Math.min(4, 1 + Math.ceil(n / 4)));
       const names = { N: 'north', S: 'south', E: 'east', W: 'west' };
       const intro = { 2: 'Runners appear', 3: 'Crawlers appear', 4: 'Bloaters burst on the walls', 5: 'Spitters attack from range' };
-      ZS.UI.banner('WAVE ' + n, (n % 5 === 0 ? 'Boss wave! ' : '') + (intro[n] ? intro[n] + '. ' : '') + total + ' zombies from the ' + this.sides.map((s) => names[s]).join(' and '));
+      ZS.UI.banner('WAVE ' + n, (evText ? evText + ' ' : '') + (n % 5 === 0 ? 'Boss wave! ' : '') + (intro[n] ? intro[n] + '. ' : '') + total + ' zombies from the ' + this.sides.map((s) => names[s]).join(' and '));
       ZS.Audio.play('wave');
     },
     spawnPoint(g) {
@@ -332,7 +334,7 @@
           g.spawnTimer = g.spawnInterval * U.rand(0.7, 1.3);
         }
         if (!g.spawnQueue.length && !g.zombies.length) {
-          g.waveState = 'clear'; g.clearT = 2;
+          g.waveState = 'clear'; g.clearT = 2; ZS.Events.endWave(g);
           const gross = Math.round((35 + g.wave * 12) * g.mods.coins), ration = ZS.Survivors.upkeep(), bonus = Math.max(0, gross - ration);
           players.forEach((q) => { q.coins += bonus; }); g.stats.coinsEarned += bonus;
           g.score += Math.round(g.wave * 60 * g.mods.score);
@@ -345,6 +347,7 @@
       }
 
       this.updateStructs(g, dt);
+      ZS.Events.update(g, dt);
       ZS.Survivors.update(g, dt);
       if (this.core && this.core.dead) g.gameOver();
     },
@@ -385,7 +388,7 @@
             const z = zs[i]; if (z.dead) continue;
             const dx = Math.max(s.x - s.w / 2 - z.x, 0, z.x - s.x - s.w / 2), dy = Math.max(s.y - s.h / 2 - z.y, 0, z.y - s.y - s.h / 2);
             if (Math.hypot(dx, dy) < z.radius + 2.5) {
-              z.damage(this.stat(s, 'dmg'), g, Math.atan2(z.y - s.y, z.x - s.x), { knock: 60 });
+              z.damage(this.stat(s, 'dmg') * ZS.Events.efenceMul(), g, Math.atan2(z.y - s.y, z.x - s.x), { knock: 60 });
               z.stunT = Math.max(z.stunT, 0.25); hit = true;
               g.fx.spark(z.x, z.y, z.x - s.x, z.y - s.y, 4, '#6ad0ff');
             }

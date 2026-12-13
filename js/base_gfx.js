@@ -290,7 +290,7 @@
     if (c.width !== vw || c.height !== vh) { c.width = vw; c.height = vh; }
     const n = c.getContext('2d');
     n.globalCompositeOperation = 'source-over'; n.clearRect(0, 0, vw, vh);
-    n.fillStyle = 'rgba(4,8,26,0.5)'; n.fillRect(0, 0, vw, vh);
+    n.fillStyle = 'rgba(4,8,26,' + ZS.Events.dark(g) + ')'; n.fillRect(0, 0, vw, vh);
     n.globalCompositeOperation = 'destination-out';
     const light = (x, y, r, a) => {
       x -= camX; y -= camY;
@@ -300,13 +300,13 @@
       n.fillStyle = gr; n.beginPath(); n.arc(x, y, r, 0, 6.283); n.fill();
     };
     this.structs.forEach((s) => {
-      if (s.type === 'flood') light(s.x, s.y, this.stat(s, 'radius'), 1);
+      if (s.type === 'flood') { if (!(ZS.Events.blackout > 0)) light(s.x, s.y, this.stat(s, 'radius'), 1); }
       else if (s.type === 'tower') light(s.x, s.y, 46, 0.7);
       else if (s.type === 'core') light(s.x, s.y + 8, 70, 0.8);
       else if (s.type === 'turret') light(s.x, s.y, 24, 0.5);
     });
     this.statics.forEach((s) => { if (s.kind === 'generator') light(s.x + s.w / 2, s.y + s.h / 2, 30, 0.6); });
-    g.players.forEach((p) => { if (!p.dead) light(p.x, p.y, 62, 0.9); });
+    g.players.forEach((p) => { if (!p.dead) light(p.x, p.y, ZS.Events.cond === 'night' ? 48 : 62, 0.9); });
     n.globalCompositeOperation = 'source-over';
     ctx.drawImage(c, 0, 0);
   };

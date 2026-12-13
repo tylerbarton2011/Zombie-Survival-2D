@@ -343,3 +343,13 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 #tut-btns { display: flex; gap: 6px; }
 #tut-note { font-size: 10px; color: var(--dim); margin-top: 6px; }
 .sv-kick { padding: 3px 6px; font-size: 10px; color: #ff8a7a; border-color: #7a3a32; }
+
+/* difficulty selector */
+.diff-mount { text-align: center; margin: 4px 0 8px; }
+.diff-row { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.diff-btn { font: bold 12px var(--font); letter-spacing: 2px; padding: 6px 12px; background: #1c2a21; color: #cfe3c8; border: 2px solid #3e5f48; cursor: pointer; }
+.diff-btn:disabled { cursor: default; opacity: .75; }
+.diff-btn.on { color: #fff; border-color: var(--gold); background: #2f4a37; }
+.diff-btn.d-hard.on { border-color: #e07a30; background: #5a3418; }
+.diff-btn.d-nightmare.on { border-color: #d63a3a; background: #5a1818; }
+.diff-tag { font-size: 11px; color: var(--dim); margin: 4px 0 0; }

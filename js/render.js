@@ -55,7 +55,7 @@
 
     this.fx.drawTexts(ctx, camX, camY);
 
-    if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); }
+    if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
     this.drawAtmosphere(ctx);
 
     // Wave-based dusk tint.
@@ -95,6 +95,7 @@
         ctx.drawImage(spr, x, y);
         ctx.globalAlpha = 1;
       } else if (e.z) {
+        if (this.mode === 'base' && ZS.Events.hidden(e.z, this)) continue;
         this.drawShadow(ctx, e.z.x - camX, e.z.y - camY, e.z.radius);
         e.z.draw(ctx, camX, camY);
       } else {

@@ -155,7 +155,7 @@
     if (G.waveState === 'build') phase = 'BUILD PHASE  -  WAVE ' + (G.wave + 1) + ' IN ' + fmt(Math.max(0, G.prepT));
     else if (G.waveState === 'active') phase = 'WAVE ' + G.wave + ' IN PROGRESS';
     else phase = 'WAVE ' + G.wave + ' CLEARED';
-    setText('bd-phase', phase);
+    setText('bd-phase', phase + '   [' + ZS.Events.hudLabel(G) + ']');
     $('bd-phase').className = G.waveState === 'build' ? 'prep' : 'fight';
     const st = $('bd-start'); st.style.display = G.waveState === 'build' && host ? '' : 'none';
     $('bd-bar').classList.toggle('open', !!G.buildOn);
