@@ -4,7 +4,7 @@ const root = path.join(__dirname, '..', '..'), out = path.join(__dirname, '..', 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 for (const f of ['index.html']) fs.copyFileSync(path.join(root, f), path.join(out, f));
-for (const d of ['css', 'js', 'icons']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
+for (const d of ['css', 'js', 'icons', 'fonts']) fs.cpSync(path.join(root, d), path.join(out, d), { recursive: true });
 // Keep the installer version in step with the game version (js/version.js).
 const ver = /VERSION = '([\d.]+)'/.exec(fs.readFileSync(path.join(root, 'js', 'version.js'), 'utf8'));
 if (ver) {

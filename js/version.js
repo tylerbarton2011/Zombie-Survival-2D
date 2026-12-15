@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.2.0';
+  ZS.VERSION = '2.3.0';
   ZS.CHANGELOG = [
+    { v: '2.3.0', name: 'New look', notes: [
+      'All menus redesigned: an abandoned, overgrown military world with worn metal buttons and panels.',
+      'Animated backgrounds: checkpoint, ruined street, fortified camp and command room, with fog, dust and swaying plants.',
+      'Suggestion box and update notes moved to the bottom right of the title screen.',
+    ] },
     { v: '2.2.0', name: 'Sandbox', notes: [
       'New Sandbox mode (singleplayer only): Play > Sandbox. Pick a map and build, then test anything you like.',
       'Spawn any zombie or boss at your cursor (Z), choose amount and level, clear them with K.',

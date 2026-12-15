@@ -250,6 +250,7 @@
       if (['menu', 'modes', 'maps', 'builds'].includes(name) && ZS.Game.mapId === 'base' && ZS.Game.state === 'menu' && !ZS.Game.mp) ZS.Game.setMap(ZS.Game.surMap);
       if (name === 'menu') $('best-score').textContent = this.bestText();
       document.body.classList.toggle('in-game', !!ZS.Game.player && ZS.Game.state !== 'menu');
+      if (ZS.MenuBG) ZS.MenuBG.show(name);
     },
 
     toggleSound() {

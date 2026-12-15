@@ -141,3 +141,6 @@ The menu has a suggestion box above the update notes. Logged-in players can send
 
 ## Sandbox (v2.2.0)
 Singleplayer only: Play > Sandbox. No waves, score, leaderboard or achievements. Press Z to spawn the selected zombie or boss at the cursor (amount and level in the panel), K to clear, H to heal, Tab to hide the panel. All guns are unlocked with unlimited coins and ammo; toggles for god mode, freeze zombies and slow motion.
+
+## New look (v2.3.0)
+`css/theme.css` restyles every screen (worn metal, muted olive/rust palette) and `js/menubg.js` draws the animated menu backgrounds. The Anton font is bundled in `fonts/` (SIL OFL licence).
