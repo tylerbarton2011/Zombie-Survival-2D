@@ -11,7 +11,7 @@
     build: U.store.get('zs2d_build', 'medium'),
     coins: 0, score: 0, wave: 0, stats: null,
     waveState: 'prep', prepT: 0, clearT: 0, spawnQueue: [], spawnTimer: 0, spawnInterval: 1, maxAlive: 15, deathT: 0,
-    mode: 'survival', buildOn: false, mapId: U.store.get('zs2d_map', 'forest'), surMap: 'forest', mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+    mode: 'survival', sandbox: false, buildOn: false, mapId: U.store.get('zs2d_map', 'forest'), surMap: 'forest', mods: { hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
     mines: [], floorTimer: 0, pkId: 0, mp: null, shopT: 0,
     bests: (function () {
       let b = U.store.get('zs2d_best2', null);
@@ -93,6 +93,7 @@
       if (build && C.BUILDS[build]) { this.build = build; U.store.set('zs2d_build', build); }
       if (!C.BUILDS[this.build]) this.build = 'medium';
       this.mode = this.mapId === 'base' ? 'base' : 'survival'; this.buildOn = false;
+      this.sandbox = !!(ZS.UI.sandboxFlow && !mp && this.mode === 'survival');
       if (mp || this.mode === 'base') this.daily = null;
       if (this.daily) ZS.Daily.apply(this);
       this.diff = this.mode === 'base' ? ((mp && mp.diff) || ZS.Events.diff) : 'normal';
@@ -110,7 +111,8 @@
       this.cam.fx = this.player.x - this.vw / 2; this.cam.fy = this.player.y - this.vh / 2;
       ZS.Ach.newMatch();
       this.state = 'playing';
-      if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
+      if (this.sandbox) ZS.Sandbox.begin(this);
+      else if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
       ZS.UI.show(null);
       ZS.UI.setupAbilities();
       if (this.mode === 'base') { this.prepT = ZS.Events.prepTime(this); if (this.waveState === 'build') this.prepT = ZS.Events.prepTime(this); }
@@ -210,7 +212,7 @@
       else if (this.state === 'paused') this.resume();
     },
     resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
-    toMenu() { ZS.Ach.matchEnd(this); if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; ZS.UI.baseFlow = false; this.daily = null; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+    toMenu() { if (!this.sandbox) ZS.Ach.matchEnd(this); if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; if (this.sandbox) ZS.Sandbox.end(); this.sandbox = false; ZS.UI.baseFlow = false; ZS.UI.sandboxFlow = false; this.daily = null; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
 
     openShop() {
       this.shopT = 60;
@@ -284,6 +286,7 @@
 
     // ---------- Update ----------
     update(dt) {
+      if (this.sandbox && ZS.Sandbox.slow) dt *= 0.3;
       this.hurtFlash = Math.max(0, this.hurtFlash - dt * 1.5);
       this.shake = Math.max(0, this.shake - dt * 14);
 
@@ -307,7 +310,7 @@
       for (let i = 0; i < this.players.length; i++) { if (!this.players[i].dead) this.players[i].update(dt, this); }
       if (this.mp) ZS.Coop.updateRevive(this, dt);
       World.updateRoofs(p.x, p.y, dt);
-      if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
+      if (this.sandbox) ZS.Sandbox.update(this); else if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
       this.updateShocks(dt);
       this.updateBullets(dt);
@@ -317,7 +320,7 @@
       this.fx.update(dt);
       this.updateCamera(dt);
       if (this.mp) this.updateHost(dt);
-      if (this.mode !== 'base' && this.players.every((q) => q.dead)) this.gameOver();
+      if (this.mode !== 'base' && !this.sandbox && this.players.every((q) => q.dead)) this.gameOver();
     },
 
     updateWave(dt) {
@@ -407,7 +410,7 @@
 
     updateZombies(dt) {
       const zs = this.zombies;
-      for (let i = 0; i < zs.length; i++) zs[i].update(dt, this, zs);
+      if (!(this.sandbox && ZS.Sandbox.freeze)) for (let i = 0; i < zs.length; i++) zs[i].update(dt, this, zs);
       for (let i = zs.length - 1; i >= 0; i--) {
         if (zs[i].dead) { this.killZombie(zs[i]); zs.splice(i, 1); }
       }

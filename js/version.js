@@ -2,8 +2,14 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.1.0';
+  ZS.VERSION = '2.2.0';
   ZS.CHANGELOG = [
+    { v: '2.2.0', name: 'Sandbox', notes: [
+      'New Sandbox mode (singleplayer only): Play > Sandbox. Pick a map and build, then test anything you like.',
+      'Spawn any zombie or boss at your cursor (Z), choose amount and level, clear them with K.',
+      'All guns unlocked, unlimited coins and ammo, plus god mode, freeze zombies, slow motion, max upgrades and supply drops.',
+      'Nothing in Sandbox counts: no score, leaderboard, achievements or kill totals.',
+    ] },
     { v: '2.1.0', name: 'Suggestion box', notes: [
       'Suggestion box on the menu: send ideas, vote for other players\' ideas and report bad ones. You need to be logged in.',
     ] },

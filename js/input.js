@@ -8,7 +8,7 @@
     init(canvas, handlers) {
       this.canvas = canvas;
       this.handlers = handlers; // { onKey(code), onWheel(dir), onBlur(), onFirstGesture() }
-      const GAME_KEYS = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyR'];
+      const GAME_KEYS = ['Tab', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space', 'KeyR'];
 
       window.addEventListener('keydown', (e) => {
         if (GAME_KEYS.includes(e.code) && ZS.Game.state !== 'menu') e.preventDefault();

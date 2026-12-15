@@ -14,6 +14,7 @@
 
       on('btn-play', () => this.showModes('sp'));
       on('mode-daily', () => this.startDaily());
+      on('mode-sandbox', () => { this.sandboxFlow = true; this.baseFlow = false; G.daily = null; G.openMapSelect(); });
       on('btn-ach', () => { ZS.Ach.render(); this.show('ach'); });
       on('btn-ach-back', () => this.show('menu'));
       on('btn-modes-back', () => this.show('menu'));
@@ -68,9 +69,10 @@
     },
 
     // ---------- Game mode select (Singleplayer / Multiplayer -> Survival / Base Defence) ----------
-    modeCtx: 'sp', baseFlow: false,
+    modeCtx: 'sp', baseFlow: false, sandboxFlow: false,
     showModes(ctx) {
-      this.modeCtx = ctx; this.baseFlow = false; ZS.Game.daily = null;
+      this.modeCtx = ctx; this.baseFlow = false; this.sandboxFlow = false; ZS.Game.daily = null;
+      $('mode-sandbox').style.display = ctx === 'sp' ? '' : 'none'; $('mode-sandbox-sub').style.display = ctx === 'sp' ? '' : 'none';
       $('mode-daily').style.display = ctx === 'sp' ? '' : 'none';
       { const d = ZS.Daily.today(); $('mode-daily-sub').textContent = ctx === 'sp' ? 'Today: ' + ZS.MAPS[d.map].name + ' - ' + d.muts.map((k) => ZS.Daily.MUTS[k].n).join(' + ') : ''; }
       $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER';
@@ -80,14 +82,14 @@
     },
     pickMode(mode) {
       if (this.modeCtx === 'mp') { this.mpMode = mode; this.showMPHub(); return; }
-      if (mode === 'survival') { this.baseFlow = false; ZS.Game.openMapSelect(); }
+      if (mode === 'survival') { this.baseFlow = false; this.sandboxFlow = false; ZS.Game.openMapSelect(); }
       else this.startBaseFlow();
     },
     startDaily() {
       const G = ZS.Game, d = ZS.Daily.today();
-      this.baseFlow = false; G.daily = d; G.mode = 'survival'; this.selectedMap = d.map; G.setMap(d.map); G.state = 'menu'; this.showBuilds();
+      this.baseFlow = false; this.sandboxFlow = false; G.daily = d; G.mode = 'survival'; this.selectedMap = d.map; G.setMap(d.map); G.state = 'menu'; this.showBuilds();
     },
-    startBaseFlow() { this.baseFlow = true; ZS.Game.state = 'menu'; this.showBuilds(); },
+    startBaseFlow() { this.baseFlow = true; this.sandboxFlow = false; ZS.Game.state = 'menu'; this.showBuilds(); },
     startFromBuilds() {
       const G = ZS.Game;
       if (this.baseFlow) G.newGame(this.selected, 'base'); else G.newGame(this.selected, this.selectedMap);
@@ -384,9 +386,9 @@
       $('hp-fill').classList.toggle('regen', !!p.regen && !p.dead);
       set('hp-text', Math.ceil(p.hp) + ' / ' + p.maxHp + (p.regen && !p.dead ? '  +' : ''));
       this.updateBaseHUD();
-      set('stat-wave', 'WAVE ' + G.wave);
-      set('stat-score', 'SCORE ' + G.score);
-      set('stat-coins', '$ ' + G.coins);
+      set('stat-wave', G.sandbox ? 'SANDBOX' : 'WAVE ' + G.wave);
+      set('stat-score', G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
+      set('stat-coins', G.sandbox ? '$ UNLIMITED' : '$ ' + G.coins);
       const left = G.zombies.length + G.spawnQueue.length;
       set('stat-left', 'ZOMBIES ' + left);
 

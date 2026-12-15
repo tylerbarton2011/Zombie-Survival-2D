@@ -138,3 +138,6 @@ The version shown on the menu and used for the desktop installer lives in `js/ve
 ## Suggestion box (v2.1.0)
 
 The menu has a suggestion box above the update notes. Logged-in players can send ideas (8-240 characters, 3 per day, 20 seconds apart), vote for ideas and report bad ones; an idea reported by 3 players is hidden. Everyone can read the list under "See all ideas". Ideas live in one document (`zs/suggestions.json`) handled by the `sg_*` actions in `api/lb.js`. To read or remove ideas yourself, open that key in your Upstash Redis data browser.
+
+## Sandbox (v2.2.0)
+Singleplayer only: Play > Sandbox. No waves, score, leaderboard or achievements. Press Z to spawn the selected zombie or boss at the cursor (amount and level in the panel), K to clear, H to heal, Tab to hide the panel. All guns are unlocked with unlimited coins and ammo; toggles for god mode, freeze zombies and slow motion.
