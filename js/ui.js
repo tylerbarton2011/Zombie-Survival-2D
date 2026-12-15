@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'ideas', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {

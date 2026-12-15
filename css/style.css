@@ -380,8 +380,23 @@ body.app .menu-grid .btn{letter-spacing:1px}
 #boss-bar .bbar i{display:block;height:100%;width:100%;background:linear-gradient(#ff5a3a,#b02a1a);transition:width .15s}
 
 #menu .tag{color:var(--dim);letter-spacing:2px;font-size:13px;margin:4px 0 10px}
-#notes{position:fixed;left:14px;bottom:14px;width:290px;max-height:34vh;overflow:auto;background:rgba(10,14,12,.88);border:2px solid #2a3a30;padding:8px 10px;text-align:left;font-size:12px;line-height:1.35;z-index:3}
-#notes .nh{color:var(--gold);font-weight:bold;letter-spacing:2px;font-size:12px;margin-bottom:4px}
+#side{position:fixed;left:14px;bottom:14px;width:290px;display:flex;flex-direction:column;gap:8px;z-index:3}
+#notes,#ideas-box{background:rgba(10,14,12,.88);border:2px solid #2a3a30;padding:8px 10px;text-align:left;font-size:12px;line-height:1.35}
+#notes{height:24vh;overflow-y:scroll;flex-shrink:0}
+#ideas-box{flex-shrink:0}
+#ideas-box .nh,#notes .nh{color:var(--gold);font-weight:bold;letter-spacing:2px;font-size:12px;margin-bottom:4px}
 #notes summary{cursor:pointer;color:#cfe3d4;font-weight:bold;margin-top:4px}
 #notes ul{margin:3px 0 4px 16px;padding:0;color:var(--dim)}
-@media (max-height:640px){#notes{display:none}}
+@media (max-height:640px){#side{display:none}}
+
+#idea-text{width:100%;box-sizing:border-box;background:#0c120f;border:2px solid #2a3a30;color:#e8f0ea;font:12px 'Courier New',monospace;padding:5px;resize:none}
+#ideas-box .irow{display:flex;gap:6px;margin-top:5px}
+#ideas-box .btn{flex:1;margin:0;padding:5px 4px;font-size:11px;letter-spacing:1px}
+#idea-msg{min-height:28px;margin-top:4px;font-size:11px;color:var(--dim)}
+.ideas-grid{display:flex;flex-direction:column;gap:6px;text-align:left;max-height:52vh;overflow:auto;margin:8px 0 12px}
+.idea{display:flex;gap:10px;align-items:flex-start;background:#151d18;border:2px solid #2a3a30;padding:6px 8px}
+.idea .vt{min-width:46px;text-align:center}
+.idea .vt button{background:#0c120f;border:2px solid #2a3a30;color:#cfe3d4;cursor:pointer;font:bold 12px 'Courier New',monospace;padding:3px 6px}
+.idea .vt button.on{border-color:var(--gold);color:var(--gold)}
+.idea .tx{flex:1;font-size:13px;word-break:break-word} .idea .tx small{display:block;color:var(--dim);font-size:11px;margin-top:2px}
+.idea .rp{background:none;border:0;color:#7a8a80;font-size:11px;cursor:pointer;text-decoration:underline}

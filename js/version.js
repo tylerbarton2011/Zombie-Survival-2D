@@ -2,8 +2,11 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.0.0';
+  ZS.VERSION = '2.1.0';
   ZS.CHANGELOG = [
+    { v: '2.1.0', name: 'Suggestion box', notes: [
+      'Suggestion box on the menu: send ideas, vote for other players\' ideas and report bad ones. You need to be logged in.',
+    ] },
     { v: '2.0.0', name: 'Bosses', notes: [
       'Boss waves: a boss arrives on waves 10, 20, 30, 40 and 50 in Survival (not in Base Defence).',
       '5 bosses with 2 attacks each: The Warden, Brood Mother, The Howler, The Juggernaut and Patient Zero.',

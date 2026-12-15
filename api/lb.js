@@ -39,6 +39,12 @@ async function top(map) {
   const names = await Promise.all(keys.map(async (k) => { const u = await rd(userPath(k)).catch(() => null); return u ? u.display : (m[k].d || k); }));
   return keys.map((u, i) => ({ name: names[i], score: m[u].score, wave: m[u].wave, kills: m[u].kills || 0, time: m[u].time || 0, build: m[u].build || '' }));
 }
+// Suggestion box: one shared document of ideas. Anyone can read; logged-in players can post, vote and report.
+const SG = 'zs/suggestions.json';
+const SG_MAX = 300, SG_HIDE_AT = 3;
+const sgView = (d, key) => ((d && d.items) || []).filter((i) => (i.r || []).length < SG_HIDE_AT)
+  .map((i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, mine: !!(key && (i.v || []).includes(key)), own: !!(key && i.k === key), t: i.t }))
+  .sort((a, b) => b.votes - a.votes || b.t - a.t).slice(0, 60);
 const json = (res, code, o) => res.status(code).json(o);
 
 export default async function handler(req, res) {
@@ -68,6 +74,11 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {} });
     }
 
+    if (b.action === 'sg_list') {
+      const k = verify(b.token) || null;
+      return json(res, 200, { ok: true, items: sgView(await rd(SG), k) });
+    }
+
     const key = verify(b.token);
     const u = key && (await findUser(key));
     if (!u) return json(res, 401, { ok: false, error: 'Please log in again' });
@@ -83,6 +94,28 @@ export default async function handler(req, res) {
       const next = Object.assign({}, u, { profile: prof });
       await wr(userPath(key), next);
       return json(res, 200, { ok: true, profile: next.profile });
+    }
+
+    if (b.action === 'sg_add' || b.action === 'sg_vote' || b.action === 'sg_report') {
+      const d = (await rd(SG)) || { items: [] };
+      d.items = d.items || [];
+      if (b.action === 'sg_add') {
+        const text = String(b.text || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
+        if (text.length < 8 || text.length > 240) return json(res, 400, { ok: false, error: 'Ideas must be 8 to 240 characters' });
+        const now = Date.now(), mineRecent = d.items.filter((i) => i.k === key && now - i.t < 86400000);
+        if (mineRecent.length >= 3) return json(res, 429, { ok: false, error: 'You can send 3 ideas per day. Try again tomorrow' });
+        if (mineRecent.some((i) => now - i.t < 20000)) return json(res, 429, { ok: false, error: 'Please wait a moment before sending another idea' });
+        if (d.items.some((i) => i.text.toLowerCase() === text.toLowerCase())) return json(res, 409, { ok: false, error: 'Someone already suggested that. Go vote for it instead' });
+        d.items.push({ id: crypto.randomBytes(5).toString('hex'), text, by: u.display, k: key, t: now, v: [key], r: [] });
+        if (d.items.length > SG_MAX) { d.items.sort((a, b) => (b.v || []).length - (a.v || []).length || b.t - a.t); d.items.length = SG_MAX; }
+      } else {
+        const it = d.items.find((i) => i.id === String(b.id));
+        if (!it) return json(res, 404, { ok: false, error: 'That idea is gone' });
+        if (b.action === 'sg_vote') { it.v = it.v || []; const at = it.v.indexOf(key); if (at >= 0) it.v.splice(at, 1); else it.v.push(key); }
+        else { it.r = it.r || []; if (it.k === key) return json(res, 400, { ok: false, error: 'You cannot report your own idea' }); if (!it.r.includes(key)) it.r.push(key); }
+      }
+      await wr(SG, d);
+      return json(res, 200, { ok: true, items: sgView(d, key) });
     }
 
     if (b.action === 'submit') {

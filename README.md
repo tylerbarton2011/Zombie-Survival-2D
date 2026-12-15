@@ -134,3 +134,7 @@ The `desktop/` folder wraps the same game in a desktop window and ships the game
 ## Versions
 
 The version shown on the menu and used for the desktop installer lives in `js/version.js` (`ZS.VERSION`). To release an update, add an entry at the top of `ZS.CHANGELOG` there and bump `VERSION`. The in-game "Update notes" box and the installer version follow automatically.
+
+## Suggestion box (v2.1.0)
+
+The menu has a suggestion box above the update notes. Logged-in players can send ideas (8-240 characters, 3 per day, 20 seconds apart), vote for ideas and report bad ones; an idea reported by 3 players is hidden. Everyone can read the list under "See all ideas". Ideas live in one document (`zs/suggestions.json`) handled by the `sg_*` actions in `api/lb.js`. To read or remove ideas yourself, open that key in your Upstash Redis data browser.
