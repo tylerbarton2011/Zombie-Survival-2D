@@ -152,3 +152,16 @@ body.bg-on #menu { background: linear-gradient(90deg, rgba(4,5,3,.82) 0%, rgba(4
 #mode-daily-sub, #mode-sandbox-sub { text-align: center; }
 .panel.wide h2::after, .shop-head h2::after { margin: 8px auto 0; }
 .mode-pill:empty { display: none; }
+
+/* ---------- settings ---------- */
+.set-list { margin: 6px 0 12px; }
+.set-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 9px 12px; margin: 5px 0; background: var(--grain), #1b1d17; border: 2px solid #34352a; border-left: 5px solid #5a5a46; }
+.set-row label { font-family: var(--head); letter-spacing: 3px; font-size: 17px; color: var(--text); }
+.set-ctl { display: flex; align-items: center; gap: 12px; }
+.set-ctl .btn { min-width: 120px; text-align: center; margin: 0; }
+.set-ctl .btn:hover { transform: none; }
+.set-ctl b { min-width: 46px; text-align: right; color: var(--gold); }
+#set-volume { -webkit-appearance: none; appearance: none; width: 220px; height: 10px; background: #0d0f0b; border: 2px solid #3a3b2e; outline: none; }
+#set-volume::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 22px; background: linear-gradient(#8a8870, #4a4a3a); border: 2px solid #0b0c09; cursor: pointer; }
+#set-volume::-moz-range-thumb { width: 14px; height: 20px; background: #6a6a55; border: 2px solid #0b0c09; border-radius: 0; cursor: pointer; }
+#set-volume:focus-visible { outline: 2px solid var(--gold); }

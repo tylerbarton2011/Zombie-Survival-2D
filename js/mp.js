@@ -6,6 +6,7 @@
   const C_BOSS = (w) => { const t = ZS.CFG.BOSS_WAVES[w]; return t ? ZS.CFG.ZOMBIES[t].name.toUpperCase() : ''; };
   const ZS = window.ZS, C = ZS.CFG, U = ZS.U, World = ZS.World;
   const Game = ZS.Game;
+  const C_NAME = (z) => C.ZOMBIES[z.type].name;
   const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
   const SNAP_DT = 1 / 20, INPUT_DT = 1 / 30;
   const r1 = (v) => Math.round(v * 10) / 10;
@@ -519,13 +520,15 @@
       // zombies
       const seen = {};
       s.z.forEach((r) => {
-        let z = mp.zmap[r[0]];
+        let z = mp.zmap[r[0]]; const fresh = !z;
         if (!z) { z = new ZS.Zombie(r[1], r[2], r[3], 1, null); z.id = r[0]; mp.zmap[r[0]] = z; if (z.boss) g.bossIntro(z); }
+        if (!fresh && z.hp > r[5] && ZS.Settings.v.dmgNums) z.accD = (z.accD || 0) + (z.hp - r[5]);
+        if (z.accD >= 1) { g.fx.dmgNum(z.x, z.y - z.radius, z.accD, z.id); z.accD = 0; }
         z.tx = r[2]; z.ty = r[3]; z.angle = r[4]; z.hp = r[5]; z.maxHp = r[6]; z.anim = r[7];
         z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16);
         seen[r[0]] = 1;
       });
-      Object.keys(mp.zmap).forEach((id) => { if (!seen[id]) delete mp.zmap[id]; });
+      Object.keys(mp.zmap).forEach((id) => { if (!seen[id]) { const z = mp.zmap[id]; ZS.UI.feed(z.boss ? C_NAME(z) + ' defeated' : C_NAME(z), z.boss ? 'boss' : '', null); delete mp.zmap[id]; } });
       g.zombies = Object.keys(mp.zmap).map((id) => mp.zmap[id]);
       // projectiles
       g.bullets = s.b.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3], color: r[4] }));

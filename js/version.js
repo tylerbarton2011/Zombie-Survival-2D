@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.3.0';
+  ZS.VERSION = '2.4.0';
   ZS.CHANGELOG = [
+    { v: '2.4.0', name: 'Settings, kill feed, damage numbers', notes: [
+      'New Settings screen: volume slider, screen shake (full, low, off), damage numbers, kill feed. Sound and Fullscreen moved in here. Saved on your device.',
+      'Damage numbers pop up when you hit a zombie (bigger and hotter colour for heavy hits).',
+      'Kill feed on the left shows your last few kills.',
+    ] },
     { v: '2.3.0', name: 'New look', notes: [
       'All menus redesigned: an abandoned, overgrown military world with worn metal buttons and panels.',
       'Animated backgrounds: checkpoint, ruined street, fortified camp and command room, with fog, dust and swaying plants.',

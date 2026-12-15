@@ -421,3 +421,11 @@ body.app .menu-grid .btn{letter-spacing:1px}
 @media (max-height: 640px) { #sb-panel { top: 100px; font-size: 11px; } }
 body.sb-open #minimap { display: none; }
 #sb-panel { top: 120px; max-height: calc(100vh - 128px); }
+
+/* ---------- kill feed ---------- */
+#killfeed { position: absolute; left: 14px; top: 214px; width: 230px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; }
+.kf { display: flex; justify-content: space-between; gap: 10px; font-size: 12px; padding: 2px 8px; background: rgba(8,9,6,.55); border-left: 3px solid #5a5a46; color: #d3c9ac; text-shadow: 1px 1px 0 #000; animation: kfin .18s ease-out; transition: opacity .5s; }
+.kf b { color: #c8a55c; } .kf.boss { border-left-color: #a02b25; color: #ff9a80; font-weight: bold; } .kf.minion { opacity: .7; }
+.kf.out { opacity: 0; }
+@keyframes kfin { from { transform: translateX(-14px); opacity: 0; } }
+@media (max-height: 640px) { #killfeed { top: 190px; } }

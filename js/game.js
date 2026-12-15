@@ -61,7 +61,7 @@
 
     mouseWorldX() { return this.cam.x + ZS.Input.mouse.x; },
     mouseWorldY() { return this.cam.y + ZS.Input.mouse.y; },
-    addShake(n) { this.shake = Math.min(6, this.shake + n); },
+    addShake(n) { this.shake = Math.min(6, this.shake + n * (ZS.Settings ? ZS.Settings.v.shake / 100 : 1)); },
 
     // ---------- Flow ----------
     // Survival map picker. Always Survival: the mode is chosen explicitly by the caller (see playAgain).
@@ -109,7 +109,7 @@
       if (this.mode === 'base') { if (this.mp && this.mp.role === 'client') { ZS.Base.clear(); ZS.Base.active = true; } else ZS.Base.begin(this); } else ZS.Base.clear();
       ZS.Input.reset();
       this.cam.fx = this.player.x - this.vw / 2; this.cam.fy = this.player.y - this.vh / 2;
-      ZS.Ach.newMatch();
+      ZS.Ach.newMatch(); ZS.UI.clearFeed();
       this.state = 'playing';
       if (this.sandbox) ZS.Sandbox.begin(this);
       else if (this.mode !== 'base' && !(this.mp && this.mp.role === 'client')) this.startWave(1);
@@ -419,6 +419,7 @@
     killZombie(z) {
       const d = C.ZOMBIES[z.type], p = this.nearestPlayer(z.x, z.y);
       this.stats.kills++; this.stats.byType[z.type]++;
+      ZS.UI.feed(z.boss ? d.name + ' defeated' : d.name, z.boss ? 'boss' : z.minion ? 'minion' : '', Math.round((d.score + this.wave) * this.mods.score));
       this.score += Math.round((d.score + this.wave) * this.mods.score);
       if (z.boss) {
         this.stats.bosses++;

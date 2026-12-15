@@ -144,3 +144,6 @@ Singleplayer only: Play > Sandbox. No waves, score, leaderboard or achievements.
 
 ## New look (v2.3.0)
 `css/theme.css` restyles every screen (worn metal, muted olive/rust palette) and `js/menubg.js` draws the animated menu backgrounds. The Anton font is bundled in `fonts/` (SIL OFL licence).
+
+## Settings, kill feed, damage numbers (v2.4.0)
+`js/settings.js` stores volume, screen shake, damage numbers and kill feed in localStorage (`zs2d_settings`). Online clients show damage numbers from zombie health changes in snapshots.

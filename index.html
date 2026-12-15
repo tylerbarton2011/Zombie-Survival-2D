@@ -41,6 +41,7 @@
     <div id="abilities"></div>
     <div id="items"><div class="item-box" id="it-grenade"><b>G</b> Grenade <span>0</span></div><div class="item-box" id="it-mine"><b>F</b> Mine <span>0</span></div></div>
     <canvas id="minimap" width="200" height="150"></canvas>
+    <div id="killfeed"></div>
     <div id="boss-bar"><div id="boss-name"></div><div class="bbar"><i id="boss-fill"></i></div></div>
     <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
   </div>
@@ -58,8 +59,7 @@
       <button id="btn-ach" class="btn">Achievements</button>
       <button id="btn-account" class="btn">Log in / Register</button>
       <button id="btn-howto" class="btn">How to play</button>
-      <button id="btn-sound" class="btn">Sound: ON</button>
-      <button id="btn-fullscreen" class="btn">Fullscreen</button>
+      <button id="btn-settings" class="btn">Settings</button>
       <button id="btn-quit" class="btn" hidden>Quit game</button>
       </div>
       <p id="best-score" class="best"></p>
@@ -233,6 +233,24 @@
     </div>
   </div>
 
+  <!-- Settings -->
+  <div id="settings" class="screen">
+    <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
+      <h2>SETTINGS</h2>
+      <div class="set-list">
+        <div class="set-row"><label for="set-volume">Volume</label><span class="set-ctl"><input id="set-volume" type="range" min="0" max="100" step="5" value="100"><b id="set-volume-val">100%</b></span></div>
+        <div class="set-row"><label>Sound</label><span class="set-ctl"><button id="btn-sound" class="btn mini">Sound: ON</button></span></div>
+        <div class="set-row"><label>Screen shake</label><span class="set-ctl"><button id="set-shake" class="btn mini">Full</button></span></div>
+        <div class="set-row"><label>Damage numbers</label><span class="set-ctl"><button id="set-dmg" class="btn mini">On</button></span></div>
+        <div class="set-row"><label>Kill feed</label><span class="set-ctl"><button id="set-feed" class="btn mini">On</button></span></div>
+        <div class="set-row"><label>Fullscreen</label><span class="set-ctl"><button id="btn-fullscreen" class="btn mini">Fullscreen</button></span></div>
+      </div>
+      <div class="builds-actions"><button id="set-reset" class="btn">Reset to defaults</button><button id="btn-set-back" class="btn primary">Back</button></div>
+      <p class="hint">Settings are saved on this device.</p>
+    </div>
+  </div>
+
   <!-- How to play -->
   <div id="howto" class="screen">
     <div class="panel wide">
@@ -357,6 +375,7 @@
   <script src="js/tutorial.js"></script>
   <script src="js/main.js"></script>
   <script src="js/version.js"></script>
+  <script src="js/settings.js"></script>
   <script src="js/menubg.js"></script>
   <script src="js/sandbox.js"></script>
   <script src="js/ideas.js"></script>

@@ -248,6 +248,7 @@
     damage(amount, game, angle, opts) {
       if (game.mode === 'base' && ZS.Base.lit(this.x, this.y)) amount *= 1.25;
       this.hp -= amount; this.flashT = 0.07;
+      if (ZS.Settings.v.dmgNums && !(opts && opts.silent)) game.fx.dmgNum(this.x, this.y - this.radius, amount, this.id);
       const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
       this.kx += Math.cos(angle) * kb; this.ky += Math.sin(angle) * kb;
       if (!(opts && opts.silent)) {

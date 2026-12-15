@@ -55,6 +55,7 @@
     });
 
     UI.init();
+    ZS.Settings.init(); ZS.Audio.applyVolume();
     ZS.Online.restore();
     UI.mpInit();
     document.addEventListener('visibilitychange', () => {

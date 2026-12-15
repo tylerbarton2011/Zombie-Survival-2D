@@ -12,7 +12,7 @@
         if (!AC) return;
         this.ctx = new AC();
         this.master = this.ctx.createGain();
-        this.master.gain.value = this.muted ? 0 : 0.45;
+        this.applyVolume();
         this.master.connect(this.ctx.destination);
         const len = this.ctx.sampleRate;
         this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
@@ -25,8 +25,9 @@
     setMuted(m) {
       this.muted = m;
       ZS.U.store.set('zs2d_muted', m);
-      if (this.master) this.master.gain.value = m ? 0 : 0.45;
+      this.applyVolume();
     },
+    applyVolume() { if (this.master) this.master.gain.value = this.muted ? 0 : 0.45 * ((ZS.Settings ? ZS.Settings.v.volume : 100) / 100); },
 
     tone(freq, dur, type, vol, slideTo, delay) {
       if (!this.ctx) return;

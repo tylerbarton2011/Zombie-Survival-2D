@@ -194,7 +194,7 @@
     stop() { this.on = false; document.body.classList.remove('bg-on'); cancelAnimationFrame(this.raf); if (this.cv) this.cv.style.display = 'none'; },
     // Which scene each menu screen uses; screens drawn over the live game (pause, shop, game over) get no backdrop.
     forScreen(name) {
-      const map = { menu: 'checkpoint', modes: 'checkpoint', maps: 'street', builds: 'street', mp: 'command', lobby: 'command', ideas: 'command', account: 'command', board: 'command', ach: 'command', howto: 'command' };
+      const map = { menu: 'checkpoint', modes: 'checkpoint', maps: 'street', builds: 'street', mp: 'command', lobby: 'command', ideas: 'command', settings: 'command', account: 'command', board: 'command', ach: 'command', howto: 'command' };
       const sc = map[name];
       if (name === 'builds' && ZS.UI && ZS.UI.baseFlow) return 'camp';
       return sc || null;

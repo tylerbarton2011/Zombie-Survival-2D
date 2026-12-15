@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'ideas', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -25,6 +25,7 @@
       on('btn-build-start', () => this.startFromBuilds());
       on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
+      on('btn-settings', () => { ZS.Settings.render(); this.show('settings'); });
       on('btn-account', () => this.showAccount());
       on('btn-acc-back', () => this.show('menu'));
       on('btn-login', () => this.doAuth('login'));
@@ -253,6 +254,17 @@
       if (ZS.MenuBG) ZS.MenuBG.show(name);
     },
 
+    // Kill feed: the last few kills, each fading after a few seconds.
+    feed(name, kind, pts) {
+      if (!ZS.Settings.v.killFeed) return;
+      const box = $('killfeed'); if (!box) return;
+      const row = document.createElement('div'); row.className = 'kf ' + (kind || '');
+      const a = document.createElement('span'); a.textContent = name; const b = document.createElement('b'); b.textContent = pts != null ? '+' + pts : '';
+      row.appendChild(a); row.appendChild(b); box.appendChild(row);
+      while (box.children.length > 5) box.removeChild(box.firstChild);
+      setTimeout(() => { row.classList.add('out'); setTimeout(() => row.remove(), 600); }, 4200);
+    },
+    clearFeed() { const box = $('killfeed'); if (box) box.textContent = ''; },
     toggleSound() {
       ZS.Audio.setMuted(!ZS.Audio.muted);
       this.refreshSoundLabels();

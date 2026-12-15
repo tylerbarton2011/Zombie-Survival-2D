@@ -155,6 +155,13 @@
     }
 
     text(x, y, str, color) { this.texts.push({ x, y, str, color: color || '#fff', life: 1 }); }
+    // Floating damage number. Hits on the same target within a moment are added together (shotgun pellets, flames).
+    dmgNum(x, y, amount, zid) {
+      const v = Math.round(amount); if (v < 1) return;
+      for (let i = this.texts.length - 1; i >= 0 && i > this.texts.length - 14; i--) { const t = this.texts[i]; if (t.zid === zid && zid != null && t.life > 0.62) { t.val += v; t.str = '' + t.val; t.life = 0.75; t.size = t.val >= 60 ? 11 : t.val >= 25 ? 9 : 8; t.color = t.val >= 60 ? '#ff7a3a' : t.val >= 25 ? '#ffd870' : '#f0ead0'; return; } }
+      if (this.texts.length > 80) return;
+      this.texts.push({ x: x + (Math.random() - 0.5) * 8, y: y - 6, str: '' + v, val: v, zid, life: 0.75, size: v >= 60 ? 11 : v >= 25 ? 9 : 8, color: v >= 60 ? '#ff7a3a' : v >= 25 ? '#ffd870' : '#f0ead0' });
+    }
 
     // ---------- Update ----------
     update(dt) {
@@ -284,8 +291,10 @@
         const t = this.texts[i];
         ctx.globalAlpha = Math.min(1, t.life * 2);
         const x = Math.round(t.x - cx), y = Math.round(t.y - cy);
+        if (t.size) ctx.font = 'bold ' + t.size + 'px "Courier New", monospace';
         ctx.fillStyle = '#000'; ctx.fillText(t.str, x + 1, y + 1);
         ctx.fillStyle = t.color; ctx.fillText(t.str, x, y);
+        if (t.size) ctx.font = 'bold 8px "Courier New", monospace';
       }
       ctx.globalAlpha = 1;
     }
