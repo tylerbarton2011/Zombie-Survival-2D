@@ -17,7 +17,7 @@
     }
 
     clear() {
-      this.parts = []; this.decals = []; this.texts = []; this.pools = []; this.rings = [];
+      this.parts = []; this.decals = []; this.texts = []; this.pools = []; this.rings = []; this.teles = []; this.shocks = [];
       this.lg.clearRect(0, 0, this.layer.width, this.layer.height);
       this.dripT = 0;
     }
@@ -142,6 +142,11 @@
       this.scorch(x, y, Math.round(r * 0.7));
     }
 
+    // Boss attack warnings and shockwaves (visual only; damage is done by the host in Game.updateShocks).
+    tele(x, y, r, dur, color) { this.teles.push({ x, y, r, t: 0, dur, color: color || '#ff2a2a' }); }
+    teleLine(x, y, angle, len, dur) { this.teles.push({ x, y, angle, len, t: 0, dur, line: true, color: '#ff2a2a' }); }
+    shock(x, y, max, speed, color) { this.shocks.push({ x, y, max, sp: speed, t: 0, color: color || '#ffe0a0' }); }
+
     ring(x, y, max, color) { this.rings.push({ x, y, max, t: 0, dur: 0.4, color, fill: false }); }
 
     corpse(z) {
@@ -191,6 +196,8 @@
         this.rings[i].t += dt;
         if (this.rings[i].t >= this.rings[i].dur) this.rings.splice(i, 1);
       }
+      for (let i = this.teles.length - 1; i >= 0; i--) { this.teles[i].t += dt; if (this.teles[i].t >= this.teles[i].dur) this.teles.splice(i, 1); }
+      for (let i = this.shocks.length - 1; i >= 0; i--) { this.shocks[i].t += dt; if (this.shocks[i].sp * this.shocks[i].t >= this.shocks[i].max + 12) this.shocks.splice(i, 1); }
       for (let i = this.decals.length - 1; i >= 0; i--) {
         this.decals[i].life -= dt;
         if (this.decals[i].life <= 0) this.decals.splice(i, 1);
@@ -242,6 +249,30 @@
         ctx.arc(Math.round(r.x - cx), Math.round(r.y - cy), rad, 0, 6.283);
         if (r.fill) { ctx.fillStyle = r.color; ctx.fill(); }
         else { ctx.strokeStyle = r.color; ctx.lineWidth = 2; ctx.stroke(); }
+      }
+      ctx.globalAlpha = 1;
+      for (let i = 0; i < this.teles.length; i++) {
+        const e = this.teles[i], k = e.t / e.dur, pulse = 0.5 + 0.5 * Math.sin(e.t * 16);
+        const x = Math.round(e.x - cx), y = Math.round(e.y - cy);
+        if (e.line) {
+          ctx.save(); ctx.translate(x, y); ctx.rotate(e.angle);
+          ctx.fillStyle = 'rgba(255,40,40,' + (0.12 + 0.2 * pulse) + ')'; ctx.fillRect(0, -7, e.len, 14);
+          ctx.fillStyle = 'rgba(255,90,60,' + (0.5 + 0.4 * pulse) + ')'; ctx.fillRect(0, -7, e.len, 1); ctx.fillRect(0, 6, e.len, 1);
+          ctx.restore();
+        } else {
+          ctx.fillStyle = 'rgba(255,40,40,' + (0.06 + 0.1 * pulse + 0.08 * k) + ')';
+          ctx.beginPath(); ctx.arc(x, y, e.r, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,90,60,' + (0.55 + 0.4 * pulse) + ')'; ctx.lineWidth = 1;
+          ctx.setLineDash([4, 3]); ctx.beginPath(); ctx.arc(x, y, e.r, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(255,200,120,0.8)'; ctx.beginPath(); ctx.arc(x, y, e.r * k, 0, 6.283); ctx.stroke();
+        }
+      }
+      for (let i = 0; i < this.shocks.length; i++) {
+        const e = this.shocks[i], rad = e.sp * e.t, fade = Math.max(0, 1 - rad / (e.max + 12));
+        const x = Math.round(e.x - cx), y = Math.round(e.y - cy);
+        ctx.globalAlpha = 0.18 * fade; ctx.fillStyle = e.color; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283); ctx.fill();
+        ctx.globalAlpha = 0.5 + 0.5 * fade; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, rad, 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = e.color; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, Math.max(0, rad - 3), 0, 6.283); ctx.stroke();
       }
       ctx.globalAlpha = 1;
     }

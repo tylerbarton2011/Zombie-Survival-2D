@@ -130,7 +130,7 @@
     for (let i = 0; i < this.pickups.length; i++) {
       const o = this.pickups[i];
       if (o.life < 4 && Math.floor(o.life * 6) % 2 === 0) continue; // blink before despawn
-      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? (S.ammoBy[o.w] || S.ammo) : o.type === 'grenade' ? S.grenadeItem : o.type === 'mine' ? S.mineItem : S.medkit;
+      const spr = o.type === 'coin' ? S.coin : o.type === 'ammo' ? (S.ammoBy[o.w] || S.ammo) : o.type === 'fuel' ? S.fuel : o.type === 'grenade' ? S.grenadeItem : o.type === 'mine' ? S.mineItem : S.medkit;
       const x = Math.round(o.x - camX - spr.width / 2), y = Math.round(o.y - camY - spr.height / 2);
       if (o.type === 'grenade' || o.type === 'mine') { ctx.fillStyle = 'rgba(160,230,100,' + (0.12 + 0.08 * Math.sin(o.bob)) + ')'; ctx.beginPath(); ctx.arc(x + spr.width / 2, y + spr.height / 2, 9, 0, 6.283); ctx.fill(); }
       ctx.fillStyle = 'rgba(0,0,0,0.25)'; ctx.fillRect(x + 1, y + spr.height, spr.width - 1, 2);
@@ -190,6 +190,12 @@
   Game.drawBullets = function (ctx, camX, camY) {
     for (let i = 0; i < this.bullets.length; i++) {
       const b = this.bullets[i];
+      if (b.color === 'flame') {
+        const fl = Math.random(), s = 2 + Math.floor(Math.random() * 3);
+        ctx.fillStyle = fl < 0.35 ? '#ffe070' : fl < 0.75 ? '#ff9a2a' : '#e0521a';
+        ctx.globalAlpha = 0.85; ctx.fillRect(Math.round(b.x - camX - s / 2), Math.round(b.y - camY - s / 2), s, s); ctx.globalAlpha = 1;
+        continue;
+      }
       const a = Math.atan2(b.vy, b.vx);
       ctx.save();
       ctx.translate(Math.round(b.x - camX), Math.round(b.y - camY));
@@ -258,7 +264,7 @@
     g.fillStyle = 'rgba(255,40,40,0.22)';
     for (let i = 0; i < zs.length; i++) { g.beginPath(); g.arc(Math.round(zs[i].x * s), Math.round(zs[i].y * s), 5, 0, 6.283); g.fill(); }
     for (let i = 0; i < zs.length; i++) {
-      const z = zs[i], big = z.type === 'brute' || z.type === 'bloater', r = big ? 5 : 3;
+      const z = zs[i], big = z.type === 'brute' || z.type === 'bloater' || z.boss, r = z.boss ? 8 : big ? 5 : 3;
       const x = Math.round(z.x * s - r / 2), y = Math.round(z.y * s - r / 2);
       g.fillStyle = '#000'; g.fillRect(x - 1, y - 1, r + 2, r + 2);
       g.fillStyle = ZCOL[z.type] || '#ff2a2a'; g.fillRect(x, y, r, r);

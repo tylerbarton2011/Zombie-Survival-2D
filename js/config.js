@@ -10,7 +10,7 @@
     PLAYER: { speed: 72, hp: 100, radius: 5 },
 
     // Number keys 1..7 select weapons in this order.
-    WEAPON_ORDER: ['pistol', 'revolver', 'smg', 'shotgun', 'rifle', 'sniper', 'rocket'],
+    WEAPON_ORDER: ['pistol', 'revolver', 'smg', 'shotgun', 'rifle', 'sniper', 'rocket', 'minigun', 'flamethrower'],
     WEAPONS: {
       pistol: {
         name: 'Pistol', dmg: 20, interval: 0.26, mag: 12, reload: 1.0, spread: 0.035,
@@ -55,7 +55,22 @@
         startReserve: 8, maxReserve: 20, pickup: 3, ammoPrice: 90,
         kick: 30, shake: 4.0, muzzle: 26, color: '#ffb050',
       },
+      // No ammo at all: it builds up heat and locks for a couple of seconds when it overheats.
+      minigun: {
+        name: 'Minigun', dmg: 8, interval: 0.05, mag: 1, reload: 0, spread: 0.13, heat: true, heatPerShot: 0.0167,
+        pellets: 1, speed: 430, life: 0.65, auto: true, price: 1200,
+        startReserve: 0, maxReserve: 0, pickup: 0, ammoPrice: 0,
+        kick: 2, shake: 0.6, muzzle: 20, color: '#ffe9a0',
+      },
+      // Burns on fuel (the tank counts down in "mag"). Canisters drop from big zombies and bosses.
+      flamethrower: {
+        name: 'Flamethrower', dmg: 3, interval: 0.07, mag: 100, reload: 0, spread: 0.2, flame: true, fuel: 0.7, burnDps: 7, burnTime: 3,
+        pellets: 2, speed: 190, life: 0.4, auto: true, price: 800,
+        startReserve: 0, maxReserve: 0, pickup: 0, ammoPrice: 60,
+        kick: 1, shake: 0.3, muzzle: 14, color: 'flame',
+      },
     },
+    FUEL: { canister: 40, bruteChance: 0.6, bloaterChance: 0.4 },
 
     ZOMBIES: {
       walker: { name: 'Walker', hp: 40, speed: 26, dmg: 8, radius: 5, coins: [3, 6], score: 10 },
@@ -64,6 +79,22 @@
       crawler: { name: 'Crawler', hp: 18, speed: 44, dmg: 5, radius: 3.8, coins: [1, 3], score: 12 },
       spitter: { name: 'Spitter', hp: 32, speed: 24, dmg: 9, radius: 5, coins: [6, 10], score: 30 },
       bloater: { name: 'Bloater', hp: 90, speed: 17, dmg: 10, radius: 7.5, coins: [8, 14], score: 35 },
+      // Bosses (see BOSSES). hp here is the base; it grows with the wave number.
+      boss1: { name: 'The Warden', hp: 2000, speed: 20, dmg: 28, radius: 13, coins: [160, 200], score: 1000, boss: true },
+      boss2: { name: 'Brood Mother', hp: 3000, speed: 18, dmg: 30, radius: 12, coins: [240, 300], score: 2000, boss: true },
+      boss3: { name: 'The Howler', hp: 4200, speed: 24, dmg: 34, radius: 11, coins: [320, 400], score: 3000, boss: true },
+      boss4: { name: 'The Juggernaut', hp: 5600, speed: 17, dmg: 40, radius: 15, coins: [420, 520], score: 4000, boss: true },
+      boss5: { name: 'Patient Zero', hp: 8000, speed: 23, dmg: 44, radius: 13, coins: [600, 800], score: 6000, boss: true },
+    },
+
+    // A boss arrives every 10th wave of Survival, up to wave 50. Each has two attacks; every attack shows a warning first.
+    BOSS_WAVES: { 10: 'boss1', 20: 'boss2', 30: 'boss3', 40: 'boss4', 50: 'boss5' },
+    BOSSES: {
+      boss1: { tag: 'Shockwave slam and calls a horde of walkers', abil: ['shock', 'summon'], minions: ['walker', 'walker', 'runner'], shock: { r: 170, rings: 1 } },
+      boss2: { tag: 'Acid spray and calls crawlers', abil: ['acid', 'summon'], minions: ['crawler', 'crawler', 'spitter'], shock: null },
+      boss3: { tag: 'Scream shockwave and a charge', abil: ['scream', 'charge'], minions: [], shock: { r: 200, rings: 1, slow: 2.2 } },
+      boss4: { tag: 'Double shockwave and calls runners', abil: ['shock', 'summon'], minions: ['runner', 'runner', 'spitter', 'bloater'], shock: { r: 190, rings: 2 } },
+      boss5: { tag: 'Uses every attack and enrages at half health', abil: ['shock', 'summon', 'acid', 'charge'], minions: ['runner', 'crawler', 'spitter', 'brute'], shock: { r: 210, rings: 2 } },
     },
 
     // Build = trait modifiers + two abilities (keys Q and E).

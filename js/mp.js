@@ -3,6 +3,7 @@
  *  - ZS.MP:  WebRTC data channels between the lobby host and each player. The host runs the full simulation for
  *            every player; clients send their input and render the snapshots the host streams back (20 Hz). */
 (function () {
+  const C_BOSS = (w) => { const t = ZS.CFG.BOSS_WAVES[w]; return t ? ZS.CFG.ZOMBIES[t].name.toUpperCase() : ''; };
   const ZS = window.ZS, C = ZS.CFG, U = ZS.U, World = ZS.World;
   const Game = ZS.Game;
   const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
@@ -321,7 +322,7 @@
     hookEffects(g) {
       this.unhookEffects(g);
       const fx = g.fx, rec = (a) => { if (g.mp.events.length < 160) g.mp.events.push(a); };
-      const names = ['splat', 'pool', 'scorch', 'blood', 'gibs', 'goreBurst', 'acidPool', 'drip', 'spark', 'casing', 'burst', 'dust', 'explosion', 'ring', 'corpse', 'text'];
+      const names = ['splat', 'pool', 'scorch', 'blood', 'gibs', 'goreBurst', 'acidPool', 'drip', 'spark', 'casing', 'burst', 'dust', 'explosion', 'ring', 'corpse', 'text', 'tele', 'teleLine', 'shock'];
       names.forEach((n) => {
         const orig = Object.getPrototypeOf(fx)[n];
         fx[n] = (...a) => {
@@ -340,7 +341,7 @@
       g.addShake = function (n) { shake.call(g, n); if (g.mp && n >= 2) rec(['@s', n]); };
     },
     unhookEffects(g) {
-      ['splat', 'pool', 'scorch', 'blood', 'gibs', 'goreBurst', 'acidPool', 'drip', 'spark', 'casing', 'burst', 'dust', 'explosion', 'ring', 'corpse', 'text'].forEach((n) => { delete g.fx[n]; });
+      ['splat', 'pool', 'scorch', 'blood', 'gibs', 'goreBurst', 'acidPool', 'drip', 'spark', 'casing', 'burst', 'dust', 'explosion', 'ring', 'corpse', 'text', 'tele', 'teleLine', 'shock'].forEach((n) => { delete g.fx[n]; });
       if (this._audioPlay) { ZS.Audio.play = this._audioPlay; this._audioPlay = null; }
       if (this._shake) { g.addShake = this._shake; this._shake = null; }
     },
@@ -456,10 +457,10 @@
     buildSnap(g, mp) {
       const flags = (p) => (p.dead ? 1 : 0) | (p.moving ? 2 : 0) | (p.flashT > 0 ? 4 : 0) | (p.muzzleT > 0 ? 8 : 0) | (p.ironT > 0 ? 16 : 0) | (p.dashT > 0 ? 32 : 0) | (p.regen ? 64 : 0);
       return {
-        t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length, sh: Math.max(0, Math.ceil(g.shopT)),
-        stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType }, nb: !!g.newBest,
+        t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length + (g.bossType ? 1 : 0), sh: Math.max(0, Math.ceil(g.shopT)),
+        stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType, bs: g.stats.bosses || 0 }, nb: !!g.newBest,
         pl: g.players.map((p) => [p.id, r1(p.x), r1(p.y), r2(p.angle), Math.ceil(p.hp), p.maxHp, p.cur, flags(p), r1(p.anim), r2(p.revT || 0)]),
-        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0)]),
+        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0) | (z.burnT > 0 ? 8 : 0) | (z.enraged ? 16 : 0)]),
         b: g.bullets.map((b) => [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.color]),
         pk: g.pickups.map((o) => [o.id, o.type, r1(o.x), r1(o.y), o.w, o.v]),
         sp: g.spits.map((s) => [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy)]),
@@ -471,7 +472,7 @@
       return {
         coins: p.coins, up: p.up, owned: p.owned, mag: p.mag, reserve: p.reserve, items: p.items, cur: p.cur,
         cd: p.abil.map((a) => r1(a.cd)), rt: r2(Math.max(0, p.reloadT)), rd: r2(p.reloadDur), at: r1(Math.max(0, p.adrenT)), stt: r1(Math.max(0, p.stimT)), it: r1(Math.max(0, p.ironT)),
-        hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y), rs: r1(p.respawnT || 0),
+        ht: r2(p.heat), oh: p.overheat ? 1 : 0, hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y), rs: r1(p.respawnT || 0),
       };
     },
 
@@ -483,7 +484,7 @@
       const prevWave = g.wave, prevState = g.state;
       g.wave = s.w; g.waveState = s.ws; g.prepT = s.pt; g.score = s.sc;
       g.spawnQueue = new Array(Math.max(0, s.q));
-      g.stats = { kills: s.stt.k, time: s.stt.tm, coinsEarned: s.stt.ce, shots: s.stt.sh, hits: s.stt.hi, byType: s.stt.bt };
+      g.stats = { kills: s.stt.k, time: s.stt.tm, coinsEarned: s.stt.ce, shots: s.stt.sh, hits: s.stt.hi, byType: s.stt.bt, bosses: s.stt.bs || 0 };
       g.newBest = false; g.shopT = s.sh;
 
       // players
@@ -505,7 +506,7 @@
         p.coins = me.coins; p.up = me.up; p.owned = me.owned; p.mag = me.mag; p.reserve = me.reserve; p.items = me.items; p.cur = me.cur;
         p.hp = me.hp; p.maxHp = me.mx; p.dead = me.dead; p.respawnT = me.rs || 0;
         p.abil.forEach((a, i) => { a.cd = me.cd[i]; });
-        p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
+        p.heat = me.ht || 0; p.overheat = !!me.oh; p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
         if (p.sx === undefined || Math.hypot(me.x - p.x, me.y - p.y) > 60) { p.x = me.x; p.y = me.y; }
         if (g.state === 'shop' || (g.mode === 'base' && ZS.UI.current === 'shop')) {
           const sig = me.coins + '|' + JSON.stringify(me.up) + JSON.stringify(me.owned) + me.hp + JSON.stringify(me.reserve);
@@ -519,9 +520,9 @@
       const seen = {};
       s.z.forEach((r) => {
         let z = mp.zmap[r[0]];
-        if (!z) { z = new ZS.Zombie(r[1], r[2], r[3], 1, null); z.id = r[0]; mp.zmap[r[0]] = z; }
+        if (!z) { z = new ZS.Zombie(r[1], r[2], r[3], 1, null); z.id = r[0]; mp.zmap[r[0]] = z; if (z.boss) g.bossIntro(z); }
         z.tx = r[2]; z.ty = r[3]; z.angle = r[4]; z.hp = r[5]; z.maxHp = r[6]; z.anim = r[7];
-        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0;
+        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16);
         seen[r[0]] = 1;
       });
       Object.keys(mp.zmap).forEach((id) => { if (!seen[id]) delete mp.zmap[id]; });
@@ -550,7 +551,7 @@
       }
       if (s.st === 'shop') ZS.UI.updateShopTimer();
       if (g.wave !== prevWave && s.st === 'playing') {
-        ZS.UI.banner('WAVE ' + g.wave, g.mode === 'base' ? (ZS.Events.bannerText() || 'Hold the base together') : (g.wave % 5 === 0 ? 'Boss wave - brutes incoming!' : 'Survive together'));
+        ZS.UI.banner('WAVE ' + g.wave, g.mode === 'base' ? (ZS.Events.bannerText() || 'Hold the base together') : (C_BOSS(g.wave) ? 'BOSS WAVE: ' + C_BOSS(g.wave) : 'Survive together'));
       }
     },
     updateClient(dt) {
@@ -563,7 +564,10 @@
         q.x += (q.tx - q.x) * k; q.y += (q.ty - q.y) * k;
         if (q.moving) q.anim += dt * 9;
       });
-      for (let i = 0; i < g.zombies.length; i++) { const z = g.zombies[i]; z.x += (z.tx - z.x) * k; z.y += (z.ty - z.y) * k; }
+      for (let i = 0; i < g.zombies.length; i++) {
+        const z = g.zombies[i]; z.x += (z.tx - z.x) * k; z.y += (z.ty - z.y) * k;
+        if (z.burnT > 0 && Math.random() < dt * 14) g.fx.add({ x: z.x + (Math.random() - 0.5) * z.radius, y: z.y + (Math.random() - 0.5) * z.radius, vx: 0, vy: -20, life: 0.4, max: 0.4, color: Math.random() < 0.5 ? '#ff9a2a' : '#ffd860', size: 1.5, drag: 1 });
+      }
       for (let i = 0; i < g.pickups.length; i++) { const o = g.pickups[i]; o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.bob += dt * 4; }
       g.bullets.forEach((b) => { b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; });
       g.spits.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; });

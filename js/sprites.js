@@ -92,6 +92,27 @@
       size: 22, skin: '#b8c27a', shirt: '#7a8a4a', shade: '#5c6a38', hair: '#444', boot: '#3a3a2a', tw: 14, th: 14, foot: 5, al: 6, at: 3, hw: 7, stride: 1,
       extra: (g, p, c) => { p('#e8e8a0', c - 4, c - 3, 2, 2); p('#d06060', c - 1, c + 3, 2, 2); p('#e8e8a0', c - 5, c + 2, 2, 2); p('#d06060', c + 1, c - 5, 2, 2); p('#e8e8a0', c - 2, c, 2, 2); },
     },
+    // Bosses
+    boss1: { // The Warden: huge brute with spiked shoulders
+      size: 40, skin: '#4f6e3a', shirt: '#6a3a26', shade: '#432416', hair: '#111', boot: '#222', tw: 18, th: 26, foot: 7, al: 12, at: 6, hw: 12, stride: 3,
+      extra: (g, p, c) => { p('#9a9a9a', c - 4, c - 15, 3, 4); p('#cfcfcf', c - 3, c - 16, 1, 2); p('#9a9a9a', c - 4, c + 11, 3, 4); p('#cfcfcf', c - 3, c + 14, 1, 2); p('#3a3a3a', c - 5, c - 4, 8, 2); p('#b02020', c - 1, c - 3, 2, 1); },
+    },
+    boss2: { // Brood Mother: swollen, covered in egg sacs
+      size: 38, skin: '#a6b84a', shirt: '#6a7a2a', shade: '#4a5a1c', hair: '#2a3a10', boot: '#2a3a1a', tw: 20, th: 22, foot: 6, al: 10, at: 5, hw: 11, stride: 2,
+      extra: (g, p, c) => { [[-6, -6], [-3, 4], [-7, 2], [-1, -9], [-4, 9], [0, 7]].forEach(([x, y]) => { p('#e8e8a0', c + x, c + y, 4, 4); p('#d06060', c + x + 1, c + y + 1, 2, 2); }); p('#d8ff50', c + 5, c - 1, 3, 3); },
+    },
+    boss3: { // The Howler: pale, with a huge open mouth
+      size: 34, skin: '#c8d0d4', shirt: '#555a66', shade: '#3a3f4a', hair: '#222', boot: '#2a2a2a', tw: 12, th: 20, foot: 5, al: 11, at: 4, hw: 11, stride: 3,
+      extra: (g, p, c) => { p('#1a0808', c + 3, c - 3, 5, 7); p('#e8e8e0', c + 3, c - 3, 1, 2); p('#e8e8e0', c + 3, c + 2, 1, 2); p('#e8e8e0', c + 6, c - 3, 1, 2); p('#e8e8e0', c + 6, c + 2, 1, 2); },
+    },
+    boss4: { // The Juggernaut: armour plates and a red visor
+      size: 44, skin: '#6a7078', shirt: '#4a4f58', shade: '#2f333a', hair: '#222', boot: '#222', tw: 22, th: 28, foot: 8, al: 13, at: 7, hw: 12, stride: 2,
+      extra: (g, p, c) => { p('#8a9098', c - 8, c - 12, 8, 3); p('#8a9098', c - 8, c + 9, 8, 3); p('#8a9098', c - 5, c - 4, 6, 8); p('#2a2d33', c - 5, c - 4, 6, 1); p('#ff3030', c + 4, c - 3, 3, 2); p('#ff3030', c + 4, c + 1, 3, 2); },
+    },
+    boss5: { // Patient Zero: dark, with glowing veins
+      size: 40, skin: '#8a5a9a', shirt: '#2a1a3a', shade: '#1a0f26', hair: '#100818', boot: '#120a1c', tw: 16, th: 24, foot: 6, al: 12, at: 5, hw: 11, stride: 3,
+      extra: (g, p, c) => { p('#d060ff', c - 6, c - 8, 1, 6); p('#d060ff', c - 5, c - 3, 4, 1); p('#d060ff', c - 2, c - 2, 1, 7); p('#d060ff', c - 6, c + 3, 5, 1); p('#d060ff', c + 4, c - 9, 1, 4); p('#d060ff', c + 4, c + 6, 1, 4); p('#ff80ff', c + 5, c - 1, 2, 2); },
+    },
     brute: { size: 24, skin: '#58783f', shirt: '#5a3f2a', shade: '#3f2b1b', hair: '#222', boot: '#2d2418', tw: 10, th: 16, foot: 6, al: 8, at: 4, hw: 8, stride: 2 },
   };
 
@@ -117,6 +138,16 @@
     rocket: mk(26, 8, (g, p) => {
       p('#556b2f', 3, 1, 18, 6); p('#6b8a3a', 3, 1, 18, 2); p('#3a4a20', 3, 5, 18, 2);
       p('#444', 21, 2, 4, 4); p('#333', 0, 2, 3, 4); p('#222', 10, 6, 3, 2);
+    }),
+    minigun: mk(26, 10, (g, p) => {
+      p('#2a2a2a', 0, 3, 5, 4); p('#4a3a28', 1, 4, 3, 3);
+      p('#3a3a3a', 5, 2, 6, 6); p('#555', 6, 2, 4, 1); p('#222', 7, 7, 3, 2);
+      p('#6a6a6a', 11, 2, 15, 2); p('#4a4a4a', 11, 4, 15, 2); p('#6a6a6a', 11, 6, 15, 2);
+      p('#222', 17, 1, 1, 8); p('#222', 22, 1, 1, 8); p('#d8a030', 4, 0, 4, 2);
+    }),
+    flamethrower: mk(22, 8, (g, p) => {
+      p('#a02a1a', 0, 0, 6, 8); p('#c8402a', 1, 1, 4, 6); p('#e8e8e8', 2, 0, 2, 1); p('#222', 0, 3, 6, 1);
+      p('#3a3a3a', 6, 3, 9, 2); p('#555', 6, 3, 9, 1); p('#222', 15, 2, 4, 4); p('#777', 19, 2, 2, 4); p('#ff9a2a', 21, 3, 1, 2);
     }),
     rifle: mk(20, 6, (g, p) => {
       p('#222', 0, 1, 4, 4); p('#3a3a3a', 4, 1, 9, 3); p('#555', 13, 2, 7, 1);
@@ -197,6 +228,9 @@
       else { p('#aaa', 3, 6, 8, 3); p(red, 11, 6, 2, 3); p('#555', 2, 5, 2, 1); p('#555', 2, 9, 2, 1); p('#ffb347', 1, 7, 1, 1); }
     });
   }
+  const fuelCan = mk(8, 10, (g, p) => {
+    p('#000', 0, 1, 8, 9); p('#c8402a', 1, 2, 6, 7); p('#e0603a', 1, 2, 2, 7); p('#e8e8e8', 2, 0, 3, 2); p('#ffd040', 2, 5, 4, 2); p('#7a1a10', 1, 8, 6, 1);
+  });
   const medkit = mk(10, 10, (g, p) => {
     p('#888', 0, 0, 10, 10); p('#eee', 1, 1, 8, 8);
     p('#c0392b', 4, 2, 2, 6); p('#c0392b', 2, 4, 6, 2);
@@ -230,6 +264,7 @@
       S.corpse[k] = tint(S.zombie[k][0], 'rgba(30,0,0,0.45)');
     });
     S.weapons = weapons;
+    S.fuel = fuelCan;
     S.trees = makeTrees();
     S.ammoBy = {};
     const crates = { pistol: ['#e8c850', '#3a3a22'], revolver: ['#e8e8f0', '#38302a'], smg: ['#f0a040', '#2a3a40'], shotgun: ['#e05050', '#3a2626'], rifle: ['#6cc070', '#26362a'], sniper: ['#6fb4e8', '#262c3a'], rocket: ['#ff7a30', '#3a2c20'] };

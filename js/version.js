@@ -1,0 +1,70 @@
+/* Game version and update notes. The version shown in the menu, the notes box and the desktop installer all come from here.
+   Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
+(function () {
+  const ZS = (window.ZS = window.ZS || {});
+  ZS.VERSION = '2.0.0';
+  ZS.CHANGELOG = [
+    { v: '2.0.0', name: 'Bosses', notes: [
+      'Boss waves: a boss arrives on waves 10, 20, 30, 40 and 50 in Survival (not in Base Defence).',
+      '5 bosses with 2 attacks each: The Warden, Brood Mother, The Howler, The Juggernaut and Patient Zero.',
+      'Shockwaves show a red warning circle first. Hide behind a building to block them.',
+      'New weapon: Minigun. No ammo, but it overheats if you hold the trigger too long.',
+      'New weapon: Flamethrower. Sets zombies on fire. Fuel canisters drop from brutes, bloaters and bosses.',
+      '7 new achievements.',
+      'Version number and these update notes added to the menu.',
+    ] },
+    { v: '1.9.0', name: 'Windows app', notes: [
+      'Windows desktop version of the game with a Quit game button.',
+      'Menu is two columns in the desktop app.',
+    ] },
+    { v: '1.8.0', name: 'Revives, weather and daily runs', notes: [
+      'Base Defence difficulties: Easy, Normal, Hard, Nightmare. Hard and Nightmare get night waves, fog, rain and storms.',
+      'Revive downed teammates (hold X). Ping (C) and quick-chat (T) in multiplayer.',
+      '17 achievements saved to your account.',
+      'Daily Challenge with its own daily leaderboard.',
+    ] },
+    { v: '1.7.0', name: 'Survivors and fixes', notes: [
+      'Base Defence tutorial.',
+      'Recruit survivors to earn gold or repair your defences. They can be sent away too.',
+      'Fixed Survival mode after playing Base Defence, and getting stuck on walls and trees.',
+      'Accounts now save to a new database. Old accounts need re-registering.',
+    ] },
+    { v: '1.6.0', name: 'Base Defence', notes: [
+      'New mode: Base Defence. Build walls, turrets, towers and traps around Fort Sentinel.',
+      'Menu now has Singleplayer and Multiplayer, each with Survival or Base Defence.',
+    ] },
+    { v: '1.5.0', name: 'DEAD SECTOR', notes: [
+      'Game renamed DEAD SECTOR.',
+      'Ammo crates for each weapon, health regeneration, bigger minimap.',
+    ] },
+    { v: '1.4.0', name: 'Multiplayer', notes: [
+      'Online co-op for up to 4 players with lobbies, friends and invites.',
+    ] },
+    { v: '1.3.0', name: 'Accounts', notes: [
+      'Accounts and online leaderboards.',
+    ] },
+    { v: '1.2.0', name: 'Maps and explosives', notes: [
+      '3 maps: Pine Hollow, Ashbury Town and Ground Zero.',
+      'Grenades and land mines.',
+    ] },
+    { v: '1.1.0', name: 'Builds and gore', notes: [
+      'Light, Medium and Heavy builds with abilities.',
+      'Gore, new guns (revolver, SMG, sniper, rocket launcher) and new zombie types.',
+    ] },
+    { v: '1.0.0', name: 'Release', notes: [
+      'First version: waves of zombies, 3 guns, coins and a shop.',
+    ] },
+  ];
+
+  function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+  document.addEventListener('DOMContentLoaded', () => {
+    const tag = document.getElementById('menu-version');
+    if (tag) tag.textContent = 'v' + ZS.VERSION;
+    const box = document.getElementById('notes-list');
+    if (box) {
+      box.innerHTML = ZS.CHANGELOG.map((e, i) =>
+        '<details' + (i === 0 ? ' open' : '') + '><summary>v' + esc(e.v) + ' - ' + esc(e.name) + '</summary><ul>' +
+        e.notes.map((n) => '<li>' + esc(n) + '</li>').join('') + '</ul></details>').join('');
+    }
+  });
+})();

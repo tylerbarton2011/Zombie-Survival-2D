@@ -21,6 +21,7 @@
         this.reserve[k] = C.WEAPONS[k].startReserve;
       });
       this.cur = 'pistol';
+      this.slowT = 0; this.heat = 0; this.overheat = false; this.heatHold = 0; this.spin = 0; // minigun
       this.cool = 0; this.reloadT = 0; this.reloadDur = 0; this.dryT = 0;
       this.invuln = 0; this.anim = 0; this.moving = false; this.flashT = 0; this.muzzleT = 0;
       this.dead = false;
@@ -36,7 +37,7 @@
     pickupRange() { return 34 * (1 + 0.3 * this.up.magnet); }
     moveSpeed() {
       return C.PLAYER.speed * (1 + 0.06 * this.up.speed) * this.B.speedMul *
-        (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1);
+        (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1) * (this.slowT > 0 ? 0.55 : 1);
     }
 
     update(dt, game) {
@@ -68,7 +69,7 @@
       if (this.moving) this.anim += dt * 9;
       this.cool -= dt; this.invuln -= dt; this.dryT -= dt;
       this.flashT -= dt; this.muzzleT -= dt;
-      this.adrenT -= dt; this.stimT -= dt; this.ironT -= dt;
+      this.adrenT -= dt; this.stimT -= dt; this.ironT -= dt; this.slowT -= dt;
       if (this.adrenT > 0 && Math.random() < 0.5) game.fx.burst(this.x, this.y, 1, '#ffd040');
       this.abil.forEach((a, i) => {
         if (a.cd > 0) {
@@ -84,6 +85,14 @@
 
       I.mouse.pressT -= dt;
       const w = this.weapon;
+      // Minigun: spins up while the trigger is held, builds heat, cools down when released.
+      this.heatHold -= dt;
+      if (this.heatHold <= 0 && this.heat > 0) {
+        this.heat = Math.max(0, this.heat - (this.overheat ? 0.32 : 0.28) * dt);
+      }
+      if (this.overheat && this.heat <= 0.3) this.overheat = false;
+      const trig = !(game.buildOn && !this.ctl) && I.mouse.down && this.cur === 'minigun' && !this.overheat;
+      this.spin = trig ? Math.min(1, this.spin + dt / 0.45) : Math.max(0, this.spin - dt * 2.2);
       const blockFire = game.buildOn && !this.ctl;
       if (blockFire) I.mouse.pressT = 0;
       const wantsFire = !blockFire && (w.auto ? I.mouse.down : I.mouse.pressT > 0);
@@ -103,13 +112,19 @@
     shoot(game) {
       const w = this.weapon;
       if (this.reloadT > 0) return false;
-      if (this.mag[this.cur] <= 0) {
+      if (w.heat) {
+        if (this.overheat) { if (this.dryT <= 0) { ZS.Audio.play('empty'); this.dryT = 0.3; } return false; }
+      } else if (this.mag[this.cur] <= 0) {
         if (this.reserve[this.cur] > 0) this.startReload();
         else if (this.dryT <= 0) { ZS.Audio.play('empty'); this.dryT = 0.3; }
         return false;
       }
-      this.mag[this.cur]--;
-      this.cool = w.interval / (1 + 0.1 * this.up.rate) / (this.adrenT > 0 ? 1.35 : 1);
+      if (w.heat) {
+        this.heat = Math.min(1, this.heat + w.heatPerShot); this.heatHold = 0.35;
+        if (this.heat >= 1) { this.overheat = true; ZS.Audio.play('overheat'); game.fx.burst(this.x, this.y, 10, '#d8d8d8'); game.fx.text(this.x, this.y - 12, 'OVERHEAT!', '#ff7a30'); }
+      } else if (w.fuel) this.mag[this.cur] = Math.max(0, this.mag[this.cur] - w.fuel);
+      else this.mag[this.cur]--;
+      this.cool = w.interval / (1 + 0.1 * this.up.rate) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
       const dmg = w.dmg * (1 + 0.12 * this.up.damage) * this.B.damageMul;
       const cos = Math.cos(this.angle), sin = Math.sin(this.angle);
       const mo = w.muzzle * this.B.scale;
@@ -120,14 +135,14 @@
         const s = w.speed * (0.92 + Math.random() * 0.16);
         game.bullets.push({
           x: mx, y: my, px: mx, py: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, dmg, life: w.life,
-          color: w.color, pierce: w.pierce || 0, explosive: w.explosive || null, hitSet: null,
+          color: w.color, pierce: w.flame ? 99 : (w.pierce || 0), explosive: w.explosive || null, hitSet: null, flame: !!w.flame, burnT: w.burnTime || 0, burnDps: w.burnDps || 0,
         });
       }
       this.kx -= cos * w.kick * this.B.knockMul; this.ky -= sin * w.kick * this.B.knockMul;
       this.muzzleT = 0.05;
       game.addShake(w.shake);
-      game.fx.spark(mx, my, cos, sin, 3, w.color);
-      if (!w.explosive) game.fx.casing(this.x, this.y, this.angle);
+      if (!w.flame) game.fx.spark(mx, my, cos, sin, 3, w.color);
+      if (!w.explosive && !w.flame) game.fx.casing(this.x, this.y, this.angle);
       ZS.Audio.play(this.cur);
       game.stats.shots++;
       return true;
@@ -136,6 +151,7 @@
     startReload() {
       if (this.reloadT > 0) return;
       const k = this.cur;
+      if (C.WEAPONS[k].heat || C.WEAPONS[k].flame) return;
       if (this.mag[k] >= this.magSize(k) || this.reserve[k] <= 0) return;
       const mul = (1 - 0.12 * this.up.reload) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
       this.reloadDur = Math.max(0.25, C.WEAPONS[k].reload * mul);
@@ -266,8 +282,9 @@
       ctx.drawImage(gun, 2, -Math.floor(gun.height / 2));
       if (this.muzzleT > 0) {
         const m = this.weapon.muzzle;
-        ctx.fillStyle = '#fff6b0'; ctx.fillRect(m - 1, -2, 5, 4);
-        ctx.fillStyle = '#ffb030'; ctx.fillRect(m + 3, -1, 4, 2);
+        if (this.weapon.flame) { ctx.fillStyle = '#ff7a1a'; ctx.fillRect(m - 2, -2, 6, 4); ctx.fillStyle = '#ffe070'; ctx.fillRect(m, -1, 4, 2); }
+        else { ctx.fillStyle = '#fff6b0'; ctx.fillRect(m - 1, -2, 5, 4);
+        ctx.fillStyle = '#ffb030'; ctx.fillRect(m + 3, -1, 4, 2); }
       }
       ctx.restore();
       if (this.ironT > 0) {

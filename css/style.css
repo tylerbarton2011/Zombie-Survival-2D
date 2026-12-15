@@ -372,3 +372,16 @@ body.mode-base #bd-down { display: block; position: absolute; top: 58px; left: 5
 body.app .menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
 body.app .menu-grid .btn{margin-top:0;font-size:13px;padding-left:6px;padding-right:6px}
 body.app .menu-grid .btn{letter-spacing:1px}
+
+#boss-bar{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:min(520px,60vw);text-align:center;display:none;pointer-events:none;z-index:6}
+#boss-bar.show{display:block}
+#boss-name{color:#ff5a3a;font-weight:bold;letter-spacing:3px;font-size:14px;text-shadow:0 2px 0 #000;margin-bottom:3px}
+#boss-bar .bbar{height:12px;background:#1a0808;border:2px solid #000;outline:2px solid #6a1a12}
+#boss-bar .bbar i{display:block;height:100%;width:100%;background:linear-gradient(#ff5a3a,#b02a1a);transition:width .15s}
+
+#menu .tag{color:var(--dim);letter-spacing:2px;font-size:13px;margin:4px 0 10px}
+#notes{position:fixed;left:14px;bottom:14px;width:290px;max-height:34vh;overflow:auto;background:rgba(10,14,12,.88);border:2px solid #2a3a30;padding:8px 10px;text-align:left;font-size:12px;line-height:1.35;z-index:3}
+#notes .nh{color:var(--gold);font-weight:bold;letter-spacing:2px;font-size:12px;margin-bottom:4px}
+#notes summary{cursor:pointer;color:#cfe3d4;font-weight:bold;margin-top:4px}
+#notes ul{margin:3px 0 4px 16px;padding:0;color:var(--dim)}
+@media (max-height:640px){#notes{display:none}}

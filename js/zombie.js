@@ -9,9 +9,12 @@
       const d = C.ZOMBIES[type];
       this.id = ++Zombie.nextId;
       this.type = type; this.x = x; this.y = y; this.radius = d.radius;
-      const hpMul = 1 + 0.07 * (wave - 1);
-      const spMul = 1 + Math.min(0.35, 0.02 * (wave - 1));
-      this.maxHp = Math.round(d.hp * hpMul * mods.hp); this.hp = this.maxHp;
+      this.wave = wave; this.boss = !!d.boss; this.minion = false; this.burnT = 0; this.burnDps = 0;
+      const hpMul = d.boss ? 1 + 0.03 * Math.max(0, wave - 10) : 1 + 0.07 * (wave - 1);
+      const spMul = d.boss ? 1 : 1 + Math.min(0.35, 0.02 * (wave - 1));
+      this.maxHp = Math.round(d.hp * hpMul * mods.hp * (d.boss ? (mods.bossHp || 1) : 1)); this.hp = this.maxHp;
+      // Boss state: cooldown to the next attack, the attack being prepared (if any), and charge/enrage flags.
+      this.cast = null; this.bcd = 2.5; this.lastAbil = ''; this.enraged = false; this.crashT = 0;
       this.speed = d.speed * spMul * mods.speed * U.rand(0.9, 1.1);
       this.dmg = Math.round(d.dmg * (1 + 0.03 * (wave - 1)) * mods.dmg);
       this.angle = 0; this.attackCd = U.rand(0, 0.5); this.flashT = 0;
@@ -31,10 +34,18 @@
       let ux = dx / d, uy = dy / d;
       this.angle = Math.atan2(uy, ux);
       this.attackCd -= dt; this.lunge -= dt; this.flashT -= dt;
+      if (this.burnT > 0) {
+        this.burnT -= dt;
+        this.hp -= this.burnDps * dt * (this.boss ? 0.5 : 1);
+        if (Math.random() < dt * 14) game.fx.add({ x: this.x + U.rand(-this.radius, this.radius) * 0.6, y: this.y + U.rand(-this.radius, this.radius) * 0.6, vx: U.rand(-6, 6), vy: U.rand(-26, -12), life: 0.42, max: 0.42, color: Math.random() < 0.5 ? '#ff9a2a' : '#ffd860', size: 1.5, drag: 1 });
+        if (this.hp <= 0) { this.dead = true; return; }
+      }
 
       let speedMul = 1;
       if (this.stunT > 0) {
         this.stunT -= dt; speedMul = 0;
+      } else if (this.boss) {
+        speedMul = this.bossAI(dt, game, p, d);
       } else if (this.type === 'spitter') {
         // Keep a medium distance and spit acid (at the base's structures when no survivor is near).
         this.strafeT -= dt;
@@ -123,13 +134,126 @@
       }
     }
 
+    // ---------- Boss attacks ----------
+    // Returns the movement speed multiplier for this frame (0 while preparing or using an attack).
+    bossAI(dt, game, p, d) {
+      const B = C.BOSSES[this.type], fx = game.fx, A = ZS.Audio;
+      if (this.type === 'boss5' && !this.enraged && this.hp < this.maxHp * 0.5) {
+        this.enraged = true; this.speed *= 1.25; A.play('bossRoar'); game.addShake(6);
+        fx.text(this.x, this.y - 22, 'ENRAGED!', '#ff4a2a'); fx.ring(this.x, this.y, 60, '#ff4a2a');
+      }
+      const cdMul = this.enraged ? 0.65 : 1;
+      let c = this.cast;
+      if (!c) {
+        this.wind = 0;
+        this.bcd -= dt;
+        if (this.bcd > 0 || d > 340) return 1;
+        const opts = B.abil.filter((a) => a !== this.lastAbil && !(a === 'charge' && d < 50));
+        const kind = U.pick(opts.length ? opts : B.abil);
+        this.lastAbil = kind;
+        const wind = { shock: 1.5, scream: 1.5, summon: 1.1, acid: 1.0, charge: 1.1 }[kind] * (this.enraged ? 0.8 : 1);
+        c = this.cast = { kind, t: 0, wind, phase: 'wind', n: 0, ang: Math.atan2(p.y - this.y, p.x - this.x) };
+        this.wind = wind;
+        A.play(kind === 'summon' ? 'bossRoar' : 'tele');
+        if (kind === 'shock' || kind === 'scream') { fx.tele(this.x, this.y, B.shock.r, wind, kind === 'scream' ? '#ffb060' : '#ff2a2a'); fx.text(this.x, this.y - 24, 'TAKE COVER!', '#ff5a3a'); }
+        else if (kind === 'summon') fx.tele(this.x, this.y, 44, wind, '#a040ff');
+        else if (kind === 'acid') fx.text(this.x, this.y - 24, 'ACID!', '#9ae040');
+        else if (kind === 'charge') fx.text(this.x, this.y - 24, 'CHARGING!', '#ff5a3a');
+        return 0;
+      }
+      c.t += dt;
+      if (c.phase === 'wind') {
+        this.wind = Math.max(0.01, c.wind - c.t);
+        if (c.kind === 'charge' && c.t < c.wind - 0.45) c.ang = Math.atan2(p.y - this.y, p.x - this.x); // keeps aiming, then locks
+        if (c.kind === 'charge' && !c.lined && c.t >= c.wind - 0.45) { c.lined = true; fx.teleLine(this.x, this.y, c.ang, 250, 0.45); }
+        this.angle = c.kind === 'charge' ? c.ang : this.angle;
+        if (c.t < c.wind) return 0;
+        // fire
+        this.wind = 0; c.phase = 'act'; c.t = 0;
+        if (c.kind === 'shock' || c.kind === 'scream') {
+          game.addShock(this.x, this.y, B.shock.r, 175, 0.33, c.kind === 'scream' ? B.shock.slow : 0, c.kind === 'scream' ? '#ffb060' : '#ffe0a0');
+          if (B.shock.rings > 1) c.second = true;
+        } else if (c.kind === 'summon') {
+          this.summon(game, B);
+        } else if (c.kind === 'acid') {
+          this.acid(game, p, 0);
+        } else if (c.kind === 'charge') {
+          c.ex = this.x; c.ey = this.y; A.play('bossRoar');
+        }
+        return 0;
+      }
+      // act / recover phases
+      if (c.kind === 'shock' || c.kind === 'scream') {
+        if (c.second && c.t >= 0.85) { c.second = false; fx.tele(this.x, this.y, B.shock.r, 0.01, '#ff2a2a'); game.addShock(this.x, this.y, B.shock.r, 175, 0.33, 0, '#ffe0a0'); }
+        if (c.t >= (B.shock.rings > 1 ? 1.7 : 0.9)) { this.cast = null; this.bcd = U.rand(5, 7.5) * cdMul; }
+        return 0;
+      }
+      if (c.kind === 'acid') {
+        if (c.n === 0 && c.t >= 0.55) { c.n = 1; this.acid(game, p, 0.25); }
+        if (c.t >= 1.1) { this.cast = null; this.bcd = U.rand(4.5, 6.5) * cdMul; }
+        return 0;
+      }
+      if (c.kind === 'summon') {
+        if (c.t >= 0.8) { this.cast = null; this.bcd = U.rand(6, 8.5) * cdMul; }
+        return 0;
+      }
+      if (c.kind === 'charge') {
+        // Dash in a straight line. A wall or building stops it and leaves the boss stunned.
+        const sp = 290;
+        if (c.t > 0.02) {
+          const moved = Math.hypot(this.x - c.ex, this.y - c.ey);
+          if (moved < sp * (c.lastDt || 0.016) * 0.45 && c.t > 0.08) {
+            this.cast = null; this.stunT = 2.2; this.bcd = U.rand(4, 6) * cdMul; this.wind = 0;
+            game.fx.text(this.x, this.y - 22, 'CRASHED!', '#ffe14d'); game.fx.dust(this.x, this.y, 18); game.addShake(5); A.play('slam');
+            return 0;
+          }
+        }
+        c.ex = this.x; c.ey = this.y; c.lastDt = dt;
+        this.angle = c.ang;
+        this.x += Math.cos(c.ang) * sp * dt; this.y += Math.sin(c.ang) * sp * dt;
+        game.fx.dust(this.x, this.y, 1);
+        const players = game.players;
+        for (let i = 0; i < players.length; i++) {
+          const q = players[i];
+          if (q.dead) continue;
+          if (Math.hypot(q.x - this.x, q.y - this.y) < this.radius + q.radius + 2) { q.hurt(this.dmg * 1.3, game, this.x, this.y); q.kx += Math.cos(c.ang) * 160; q.ky += Math.sin(c.ang) * 160; c.t = 9; }
+        }
+        if (c.t >= 0.75) { this.cast = null; this.bcd = U.rand(4, 6) * cdMul; }
+        return 0;
+      }
+      this.cast = null;
+      return 1;
+    }
+
+    summon(game, B) {
+      const mine = game.zombies.reduce((n, z) => n + (z.minion && !z.dead ? 1 : 0), 0);
+      const want = Math.min(this.enraged ? 7 : 5, 3 + Math.floor(this.wave / 15));
+      let made = 0;
+      for (let k = 0; k < want * 8 && made < want && mine + made < 12; k++) {
+        const a = Math.random() * 6.283, dd = this.radius + U.rand(12, 34);
+        const x = this.x + Math.cos(a) * dd, y = this.y + Math.sin(a) * dd;
+        if (!ZS.World.isFree(x, y, 7)) continue;
+        const z = new Zombie(U.pick(B.minions), x, y, Math.max(1, this.wave - 4), game.mods);
+        z.minion = true; game.zombies.push(z); made++;
+        game.fx.burst(x, y, 6, '#a040ff');
+      }
+      game.fx.ring(this.x, this.y, 48, '#a040ff'); game.addShake(3);
+    }
+
+    acid(game, p, off) {
+      const base = Math.atan2(p.y - this.y, p.x - this.x);
+      for (let i = -3; i <= 3; i++) game.spit(this.x + Math.cos(base) * this.radius, this.y + Math.sin(base) * this.radius, base + i * 0.17 + off * (i % 2 ? 1 : -1) * 0.5, Math.round(14 + this.wave * 0.5));
+    }
+
     damage(amount, game, angle, opts) {
       if (game.mode === 'base' && ZS.Base.lit(this.x, this.y)) amount *= 1.25;
       this.hp -= amount; this.flashT = 0.07;
-      const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
+      const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
       this.kx += Math.cos(angle) * kb; this.ky += Math.sin(angle) * kb;
-      game.fx.blood(this.x, this.y, angle, Math.min(8, 2 + Math.floor(amount / 12)), this.type === 'spitter' ? 'acid' : 'blood');
-      ZS.Audio.play('hit');
+      if (!(opts && opts.silent)) {
+        game.fx.blood(this.x, this.y, angle, Math.min(8, 2 + Math.floor(amount / 12)), this.type === 'spitter' ? 'acid' : 'blood');
+        ZS.Audio.play('hit');
+      }
       if (opts && opts.gib) this.forceGib = true;
       if (this.hp <= 0) this.dead = true;
     }
@@ -145,11 +269,13 @@
       if (this.type === 'bloater') { const s = 1 + 0.07 * Math.sin(this.anim * 0.8); ctx.scale(s, s); }
       ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
       ctx.restore();
+      if (this.boss && this.wind > 0) { ctx.fillStyle = 'rgba(255,50,30,' + (0.18 + 0.15 * Math.sin(performance.now() / 60)) + ')'; ctx.beginPath(); ctx.arc(x, y, this.radius + 5, 0, 6.283); ctx.fill(); }
+      if (this.boss && this.enraged) { ctx.strokeStyle = 'rgba(255,60,30,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, this.radius + 3, 0, 6.283); ctx.stroke(); }
       // Spitter wind-up telegraph and stun marker.
       if (this.wind > 0) { ctx.fillStyle = '#c8ff3a'; ctx.fillRect(x - 1, y - this.radius - 5, 3, 3); }
       if (this.stunT > 0) { ctx.fillStyle = '#ffe14d'; const o = Math.floor(this.anim * 3) % 3; ctx.fillRect(x - 4 + o * 3, y - this.radius - 5, 2, 2); }
       // Health bar for damaged zombies.
-      if (this.hp < this.maxHp) {
+      if (this.hp < this.maxHp && !this.boss) {
         const w = this.type === 'brute' ? 18 : this.type === 'bloater' ? 16 : 12, by = y - this.radius - 7;
         ctx.fillStyle = '#000'; ctx.fillRect(x - w / 2 - 1, by - 1, w + 2, 4);
         ctx.fillStyle = '#5a1a1a'; ctx.fillRect(x - w / 2, by, w, 2);

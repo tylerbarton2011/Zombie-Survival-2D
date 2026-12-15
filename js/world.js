@@ -72,6 +72,21 @@
       return true;
     },
 
+    // Is there solid cover (a building wall, vehicle or other large block, not a tree) between two points? Used by boss shockwaves.
+    coverBlocked(x0, y0, x1, y1) {
+      const d = Math.hypot(x1 - x0, y1 - y0), steps = Math.max(1, Math.ceil(d / 4));
+      for (let i = 1; i <= steps; i++) {
+        const t = i / steps, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t;
+        if (x < 0 || y < 0 || x >= this.w || y >= this.h) continue;
+        const list = this.grid[Math.floor(x / CELL) + Math.floor(y / CELL) * this.cols];
+        for (let k = 0; k < list.length; k++) {
+          const ob = list[k];
+          if (ob.r === undefined && Math.max(ob.w, ob.h) >= 20 && x >= ob.x && x <= ob.x + ob.w && y >= ob.y && y <= ob.y + ob.h) return true;
+        }
+      }
+      return false;
+    },
+
     // Free point for spawning things (not inside obstacles).
     isFree(x, y, radius) {
       const probe = { x, y, radius };

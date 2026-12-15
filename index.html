@@ -39,6 +39,7 @@
     <div id="abilities"></div>
     <div id="items"><div class="item-box" id="it-grenade"><b>G</b> Grenade <span>0</span></div><div class="item-box" id="it-mine"><b>F</b> Mine <span>0</span></div></div>
     <canvas id="minimap" width="200" height="150"></canvas>
+    <div id="boss-bar"><div id="boss-name"></div><div class="bbar"><i id="boss-fill"></i></div></div>
     <div id="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
   </div>
 
@@ -47,7 +48,7 @@
     <div class="panel">
       <h1><span>DEAD</span> SECTOR<small>QUARANTINE ZONE 7</small></h1>
       <div class="hazard"></div>
-      <p class="tag">The sector has fallen and the dead own it. How many waves can you hold?</p>
+      <p class="tag" id="menu-version"></p>
       <button id="btn-play" class="btn primary">Singleplayer</button>
       <button id="btn-multiplayer" class="btn primary alt">Multiplayer</button>
       <div class="menu-grid">
@@ -61,6 +62,7 @@
       </div>
       <p id="best-score" class="best"></p>
     </div>
+    <div id="notes"><div class="nh">UPDATE NOTES</div><div id="notes-list"></div></div>
   </div>
 
   <div id="toasts"></div>
@@ -225,7 +227,7 @@
             <tr><td>Mouse</td><td>Aim</td></tr>
             <tr><td>Left click</td><td>Shoot (hold for auto weapons)</td></tr>
             <tr><td>R</td><td>Reload</td></tr>
-            <tr><td>1 - 7 / mouse wheel</td><td>Switch weapon</td></tr>
+            <tr><td>1 - 9 / mouse wheel</td><td>Switch weapon</td></tr>
             <tr><td>Q / E</td><td>Build abilities</td></tr>
             <tr><td>G</td><td>Throw a grenade at the cursor</td></tr>
             <tr><td>F</td><td>Plant a land mine</td></tr>
@@ -247,6 +249,8 @@
             <li>Find <b class="g">grenades</b> and <b class="r">land mines</b> on the ground and in houses. Mines arm after a moment and blow up when a zombie walks over them.</li>
             <li>Three maps: <b class="g">Pine Hollow</b>, <b class="y">Ashbury Town</b> and <b class="r">Ground Zero</b>. Harder maps have tougher, more numerous zombies and pay more.</li>
             <li>Houses hold extra loot. Walk inside to see through the roof.</li>
+            <li>The <b class="r">Minigun</b> needs no ammo but overheats if you hold the trigger too long. The <b class="y">Flamethrower</b> burns on fuel; brutes, bloaters and bosses drop fuel canisters.</li>
+            <li>Every 10th wave (10 to 50) a <b class="r">boss</b> arrives. Watch for the red warning circle and hide behind a building before its shockwave hits.</li>
             <li>Between waves, spend coins in the shop on weapons, upgrades and supplies.</li>
           </ul>
         </div>
@@ -333,6 +337,7 @@
   <script src="js/base_ui.js"></script>
   <script src="js/tutorial.js"></script>
   <script src="js/main.js"></script>
+  <script src="js/version.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

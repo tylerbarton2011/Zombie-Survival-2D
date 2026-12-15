@@ -21,12 +21,19 @@
     { id: 'foggy', n: 'Into the Mist', d: 'Clear a fog wave in Base Defence.' },
     { id: 'nightowl', n: 'Night Owl', d: 'Clear a night wave in Base Defence.' },
     { id: 'daily3', n: 'Daily Grind', d: 'Reach wave 3 in a Daily Challenge.' },
+    { id: 'boss_first', n: 'Giant Killer', d: 'Defeat your first boss.' },
+    { id: 'boss_three', n: 'Boss Hunter', d: 'Defeat 3 bosses in one run.' },
+    { id: 'boss_final', n: 'Patient Zero', d: 'Defeat the wave 50 boss.' },
+    { id: 'cover', n: 'Duck and Cover', d: 'Block a boss shockwave by hiding behind a building.' },
+    { id: 'overheat', n: 'Meltdown', d: 'Overheat the minigun.' },
+    { id: 'pyro', n: 'Barbecue', d: 'Have 10 zombies on fire at once.' },
+    { id: 'survivor20', n: 'Hardened', d: 'Reach wave 20 in Survival.' },
     { id: 'untouched', n: 'Not a Scratch', d: 'Clear a Base Defence wave (2 or later) without the command building taking damage.' },
   ];
   const BY = {}; DEFS.forEach((d) => { BY[d.id] = d; });
 
   const Ach = {
-    DEFS, t: 0, prevWs: '', startCond: null, coreStart: 0, matchSaved: false, pending: {},
+    DEFS, t: 0, prevBosses: 0, prevWs: '', startCond: null, coreStart: 0, matchSaved: false, pending: {},
     unlocked() { return Object.assign({}, ZS.Online.data().ach || {}); },
     has(id) { return !!this.unlocked()[id] || !!this.pending[id]; },
     unlock(id) {
@@ -39,6 +46,7 @@
     event(name) { // from other systems: 'revive', 'ping'
       if (name === 'revive') this.unlock('reviver');
       else if (name === 'ping') this.unlock('caller');
+      else if (name === 'cover') this.unlock('cover');
     },
     // Called every frame from the main loop.
     tick(g, dt) {
@@ -51,6 +59,12 @@
       if (g.mode === 'survival') {
         if (w >= 5) this.unlock('survivor5');
         if (w >= 10) this.unlock('survivor10');
+        if (w >= 20) this.unlock('survivor20');
+        const bk = g.stats.bosses || 0;
+        if (bk >= 1) this.unlock('boss_first');
+        if (bk >= 3) this.unlock('boss_three');
+        if (bk > this.prevBosses && w >= 50) this.unlock('boss_final');
+        this.prevBosses = bk;
         if (g.mapId === 'waste' && w >= 8) this.unlock('wasteland8');
         if (g.daily && w >= 3) this.unlock('daily3');
       } else if (g.mode === 'base') {
@@ -69,13 +83,16 @@
         this.prevWs = ws;
       }
       if (g.mp && g.players.length >= 2 && w >= 4) this.unlock('teamwork');
+      if (g.player && g.player.overheat) this.unlock('overheat');
+      let burning = 0; for (let i = 0; i < g.zombies.length; i++) if (g.zombies[i].burnT > 0) burning++;
+      if (burning >= 10) this.unlock('pyro');
     },
     // Lifetime kills are added once per match, when it ends.
     matchEnd(g) {
       if (this.matchSaved || !g.stats) return; this.matchSaved = true;
       if (g.stats.kills > 0) ZS.Online.save({ kills: (ZS.Online.data().kills || 0) + g.stats.kills });
     },
-    newMatch() { this.matchSaved = false; this.prevWs = ''; this.startCond = null; },
+    newMatch() { this.prevBosses = 0; this.matchSaved = false; this.prevWs = ''; this.startCond = null; },
 
     // ---------------------------------------------------------------- screen
     render() {

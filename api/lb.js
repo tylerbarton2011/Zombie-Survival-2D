@@ -14,7 +14,7 @@ const isBoard = (m) => {
 const cleanName = (n) => String(n || '').trim();
 const validName = (n) => /^[A-Za-z0-9_-]{3,16}$/.test(n);
 const PROFILE_KEYS = { tutBase: 'boolean' }; // progression flags a client may save to its own account
-const ACH_IDS = ['first_blood', 'slayer', 'survivor5', 'survivor10', 'wasteland8', 'bd5', 'bd_hard8', 'bd_nightmare5', 'settlement', 'reviver', 'teamwork', 'caller', 'stormy', 'foggy', 'nightowl', 'daily3', 'untouched'];
+const ACH_IDS = ['first_blood', 'slayer', 'survivor5', 'survivor10', 'wasteland8', 'bd5', 'bd_hard8', 'bd_nightmare5', 'settlement', 'reviver', 'teamwork', 'caller', 'stormy', 'foggy', 'nightowl', 'daily3', 'untouched', 'boss_first', 'boss_three', 'boss_final', 'cover', 'overheat', 'pyro', 'survivor20'];
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 // Existing accounts from before the per-account documents are found in the legacy document and moved on first use.

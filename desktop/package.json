@@ -1,7 +1,7 @@
 {
   "name": "dead-sector-desktop",
   "productName": "DEAD SECTOR",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "DEAD SECTOR - top-down zombie survival (desktop build)",
   "author": "DEAD SECTOR",
   "main": "main.js",

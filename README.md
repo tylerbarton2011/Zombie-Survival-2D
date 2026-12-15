@@ -123,3 +123,14 @@ The `desktop/` folder wraps the same game in a desktop window and ships the game
 - Easiest: on GitHub open **Actions -> Build desktop app (Windows) -> Run workflow**. When it finishes, download the `DEAD-SECTOR-windows` artifact: an installer and a portable `.exe`.
 - Locally (needs Node 20+ on Windows): `cd desktop && npm install && npm run dist`; the files appear in `desktop/dist`. `npm start` runs it without packaging.
 - F11 toggles fullscreen. The installers are unsigned, so Windows SmartScreen may warn on first run ("More info" -> "Run anyway").
+
+## Bosses, Minigun and Flamethrower (v2.0.0)
+
+- **Bosses** appear on waves 10, 20, 30, 40 and 50 of Survival (not Base Defence): The Warden, Brood Mother, The Howler, The Juggernaut and Patient Zero. Each has two attacks (shockwaves, acid spray, summoned minions, a charge) with a red warning first. Shockwaves are blocked by buildings. Bosses drop health, ammo and fuel and give a large coin reward. Tuning is in `js/config.js` (`ZOMBIES.boss1-5`, `BOSS_WAVES`, `BOSSES`) and the attack logic is in `js/zombie.js` (`bossAI`).
+- **Minigun**: no ammo, builds heat and locks briefly when it overheats (keys 1-9 select weapons, it is 8).
+- **Flamethrower**: uses fuel, sets zombies on fire. Fuel canisters drop from brutes, bloaters and bosses; the shop sells a refill.
+- 7 new achievements (the server list is `ACH_IDS` in `api/lb.js`, the client list is in `js/ach.js`).
+
+## Versions
+
+The version shown on the menu and used for the desktop installer lives in `js/version.js` (`ZS.VERSION`). To release an update, add an entry at the top of `ZS.CHANGELOG` there and bump `VERSION`. The in-game "Update notes" box and the installer version follow automatically.

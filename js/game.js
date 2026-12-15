@@ -40,7 +40,7 @@
 
     resetStats() {
       const byType = {}; Object.keys(C.ZOMBIES).forEach((k) => (byType[k] = 0));
-      this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType };
+      this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType, bosses: 0 };
     },
 
     // All players in the match (just the local one in single player).
@@ -101,7 +101,7 @@
       if (this.daily) ZS.Daily.afterPlayer(this);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.fx.clear();
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
       this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
@@ -120,7 +120,8 @@
     startWave(n) {
       this.wave = n;
       const M = this.mods;
-      const total = Math.round((6 + n * 3.5 + n * n * 0.25) * M.count);
+      this.bossType = this.mode !== 'base' ? C.BOSS_WAVES[n] || null : null; this.bossT = this.bossType ? 5 : 0;
+      const total = Math.round((6 + n * 3.5 + n * n * 0.25) * M.count * (this.bossType ? 0.65 : 1));
       const q = [];
       for (let i = 0; i < total; i++) q.push(this.pickType(n));
       if (n % 5 === 0) for (let i = 0; i < Math.floor(n / 5) + 1; i++) q.push('brute');
@@ -142,8 +143,9 @@
       });
       this.spawnHouseLoot();
       this.spawnFloorItems();
+      const bossName = this.bossType ? C.ZOMBIES[this.bossType].name : '';
       const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range' };
-      ZS.UI.banner('WAVE ' + n, n % 5 === 0 ? 'Boss wave - brutes incoming!' : (intro[n] || total + ' zombies approaching'));
+      ZS.UI.banner('WAVE ' + n, this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching'));
       ZS.Audio.play('wave');
     },
 
@@ -191,7 +193,7 @@
 
     randomOwnedWeapon() {
       const src = this.players[Math.floor(Math.random() * this.players.length)] || this.player;
-      const owned = C.WEAPON_ORDER.filter((k) => src.owned[k]);
+      const owned = C.WEAPON_ORDER.filter((k) => src.owned[k] && !C.WEAPONS[k].heat && !C.WEAPONS[k].flame);
       return U.pick(owned);
     },
 
@@ -263,8 +265,14 @@
         p.setWeapon(id); ok = true;
       } else if (kind === 'ammo') {
         const w = C.WEAPONS[id]; cost = w.ammoPrice;
-        if (!p.owned[id] || p.reserve[id] >= w.maxReserve || p.coins < cost) return false;
-        p.reserve[id] = w.maxReserve; ok = true;
+        if (!w || w.heat) return false;
+        if (w.flame) { // fuel refill
+          if (!p.owned[id] || p.mag[id] >= p.magSize(id) - 0.5 || p.coins < cost) return false;
+          p.mag[id] = p.magSize(id); ok = true;
+        } else {
+          if (!p.owned[id] || p.reserve[id] >= w.maxReserve || p.coins < cost) return false;
+          p.reserve[id] = w.maxReserve; ok = true;
+        }
       } else if (kind === 'heal') {
         cost = C.HEAL_PRICE;
         if (p.hp >= p.maxHp || p.coins < cost) return false;
@@ -301,6 +309,7 @@
       World.updateRoofs(p.x, p.y, dt);
       if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
+      this.updateShocks(dt);
       this.updateBullets(dt);
       this.updateProjectiles(dt);
       this.updateMines(dt);
@@ -318,12 +327,13 @@
         return;
       }
       if (this.waveState === 'active') {
+        if (this.bossType) { this.bossT -= dt; if (this.bossT <= 0 && this.spawnBoss()) this.bossType = null; }
         this.spawnTimer -= dt;
         if (this.spawnQueue.length && this.zombies.length < this.maxAlive && this.spawnTimer <= 0) {
           if (this.spawnZombie(this.spawnQueue[this.spawnQueue.length - 1])) this.spawnQueue.pop();
           this.spawnTimer = this.spawnInterval * U.rand(0.7, 1.3);
         }
-        if (!this.spawnQueue.length && !this.zombies.length) {
+        if (!this.spawnQueue.length && !this.zombies.length && !this.bossType) {
           this.waveState = 'clear'; this.clearT = 1.8;
           const bonus = Math.round((10 + this.wave * 5) * this.mods.coins);
           this.players.forEach((q) => { q.coins += bonus; }); this.stats.coinsEarned += bonus; this.score += Math.round(this.wave * 50 * this.mods.score);
@@ -341,15 +351,58 @@
       const alive = this.alivePlayers();
       const p = alive.length ? alive[Math.floor(Math.random() * alive.length)] : this.player;
       const minD = Math.hypot(this.vw, this.vh) / 2 + 24;
-      for (let i = 0; i < 30; i++) {
+      const tries = C.ZOMBIES[type].boss ? 120 : 30;
+      for (let i = 0; i < tries; i++) {
         const a = Math.random() * Math.PI * 2, d = minD + U.rand(0, 90);
         const x = p.x + Math.cos(a) * d, y = p.y + Math.sin(a) * d;
         if (x < 14 || y < 14 || x > World.w - 14 || y > World.h - 14) continue;
-        if (World.inHouse(x, y, 6) || !World.isFree(x, y, 9)) continue;
-        this.zombies.push(new ZS.Zombie(type, x, y, this.wave, this.mods));
+        if (World.inHouse(x, y, 6) || !World.isFree(x, y, Math.max(9, C.ZOMBIES[type].radius + 3))) continue;
+        const z = new ZS.Zombie(type, x, y, this.wave, this.mods);
+        if (z.boss) { z.maxHp = Math.round(z.maxHp * (1 + 0.6 * (this.players.length - 1))); z.hp = z.maxHp; }
+        this.zombies.push(z);
+        if (z.boss) this.bossIntro(z);
         return true;
       }
       return false;
+    },
+
+    spawnBoss() { return this.spawnZombie(this.bossType); },
+
+    bossIntro(z) {
+      const B = C.BOSSES[z.type];
+      ZS.UI.banner('BOSS: ' + C.ZOMBIES[z.type].name.toUpperCase(), B.tag);
+      ZS.Audio.play('bossRoar'); this.addShake(5);
+    },
+
+    // ---- Boss shockwaves: an expanding ring that hurts everyone it reaches unless solid cover is in the way ----
+    addShock(x, y, max, sp, dmgF, slow, color) {
+      this.shocks.push({ x, y, max, sp, t: 0, hit: {}, dmgF, slow });
+      this.fx.shock(x, y, max, sp, color); ZS.Audio.play('shockwave'); this.addShake(7);
+    },
+
+    updateShocks(dt) {
+      for (let i = this.shocks.length - 1; i >= 0; i--) {
+        const s = this.shocks[i];
+        s.t += dt;
+        const r = s.sp * s.t;
+        for (let k = 0; k < this.players.length; k++) {
+          const p = this.players[k];
+          if (p.dead || s.hit[k]) continue;
+          const d = Math.hypot(p.x - s.x, p.y - s.y);
+          if (d > s.max + p.radius || r < d - p.radius) continue;
+          s.hit[k] = 1;
+          if (World.coverBlocked(s.x, s.y, p.x, p.y)) {
+            this.fx.text(p.x, p.y - 12, 'BLOCKED', '#8fd4ff');
+            if (p === this.player) ZS.Ach.event('cover'); else if (this.mp && p.id) ZS.MP.sendTo(p.id, { t: 'ach', e: 'cover' });
+            continue;
+          }
+          if (p.invuln > 0) continue; // dashing through it
+          p.hurt(Math.max(30, p.maxHp * s.dmgF), this, s.x, s.y);
+          p.kx += ((p.x - s.x) / (d || 1)) * 120; p.ky += ((p.y - s.y) / (d || 1)) * 120;
+          if (s.slow) p.slowT = s.slow;
+        }
+        if (r > s.max + 20) this.shocks.splice(i, 1);
+      }
     },
 
     updateZombies(dt) {
@@ -364,6 +417,16 @@
       const d = C.ZOMBIES[z.type], p = this.nearestPlayer(z.x, z.y);
       this.stats.kills++; this.stats.byType[z.type]++;
       this.score += Math.round((d.score + this.wave) * this.mods.score);
+      if (z.boss) {
+        this.stats.bosses++;
+        ZS.UI.banner('BOSS DEFEATED', d.name + ' is dead');
+        this.addShake(9); ZS.Audio.play('explosion');
+        this.fx.explosion(z.x, z.y, 40); this.fx.ring(z.x, z.y, 90, '#ffd040');
+        // Big reward: health, ammo for everything owned and fuel canisters.
+        for (let i = 0; i < 3; i++) this.addPickup('health', z.x, z.y, { v: 40, life: 60 });
+        for (let i = 0; i < 3; i++) this.addPickup('fuel', z.x, z.y, { v: C.FUEL.canister, life: 60 });
+        for (let i = 0; i < 3; i++) this.addPickup('ammo', z.x, z.y, { w: this.randomOwnedWeapon(), life: 60 });
+      }
       const kind = z.type === 'spitter' ? 'acid' : 'blood';
       const big = z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6;
       if (big) {
@@ -383,8 +446,8 @@
       } else this.addShake(z.type === 'brute' ? 3 : 0.8);
       if (kind === 'acid') this.fx.acidPool(z.x, z.y, 7);
       // Coins
-      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (1 + 0.04 * (this.wave - 1)) * p.B.coinMul * this.mods.coins);
-      const pieces = Math.min(4, Math.max(1, Math.ceil(total / 6)));
+      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (z.boss ? 1 : 1 + 0.04 * (this.wave - 1)) * p.B.coinMul * this.mods.coins * (z.minion ? 0.3 : 1));
+      const pieces = Math.min(z.boss ? 12 : 4, Math.max(1, Math.ceil(total / (z.boss ? 25 : 6))));
       for (let i = 0; i < pieces; i++) {
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
       }
@@ -395,6 +458,8 @@
         this.addPickup('ammo', z.x, z.y, { w: totalAmmo <= 0 ? 'pistol' : this.randomOwnedWeapon() });
       }
       if (Math.random() < 0.07) this.addPickup('health', z.x, z.y, { v: 25 });
+      // Fuel canisters from big zombies, only while somebody carries a flamethrower.
+      if ((z.type === 'brute' || z.type === 'bloater') && !z.minion && this.players.some((q) => q.owned.flamethrower) && Math.random() < (z.type === 'brute' ? C.FUEL.bruteChance : C.FUEL.bloaterChance)) this.addPickup('fuel', z.x, z.y, { v: C.FUEL.canister, life: 45 });
       if (Math.random() < 0.035) this.addPickup(Math.random() < 0.6 ? 'grenade' : 'mine', z.x, z.y, { life: 40 });
     },
 
@@ -408,7 +473,7 @@
         if (d > reach) continue;
         const f = Math.max(0.4, 1 - (d / reach) * 0.6);
         z.damage(dmg * f, this, Math.atan2(z.y - y, z.x - x), { knock: 220 * f, gib: opts.gib !== false });
-        if (opts.stun) z.stunT = opts.stun;
+        if (opts.stun && !z.boss) z.stunT = opts.stun;
         this.stats.hits++;
       }
       if (opts.hurtsPlayer) {
@@ -545,6 +610,7 @@
           b.x += sx; b.y += sy;
           if (World.blocked(b.x, b.y)) {
             if (b.explosive) this.explode(b.x - sx, b.y - sy, b.explosive.radius, b.explosive.dmg);
+            else if (b.flame) { /* flames just die against walls */ }
             else this.fx.spark(b.x, b.y, -b.vx, -b.vy, 3, '#cfcfcf');
             dead = true; break;
           }
@@ -553,11 +619,12 @@
             if (z.dead || (b.hitSet && b.hitSet.has(z))) continue;
             const dx = z.x - b.x, dy = z.y - b.y, r = z.radius + 1;
             if (dx * dx + dy * dy < r * r) {
-              z.damage(b.dmg, this, Math.atan2(b.vy, b.vx));
+              if (b.flame) { z.damage(b.dmg, this, Math.atan2(b.vy, b.vx), { knock: 0, silent: true }); z.burnT = b.burnT; z.burnDps = b.burnDps; }
+              else z.damage(b.dmg, this, Math.atan2(b.vy, b.vx));
               this.stats.hits++;
               if (b.explosive) { this.explode(b.x, b.y, b.explosive.radius, b.explosive.dmg, { skip: z }); dead = true; break; }
               if (b.pierce > 0) {
-                b.pierce--; b.dmg *= 0.8;
+                b.pierce--; if (!b.flame) b.dmg *= 0.8;
                 (b.hitSet || (b.hitSet = new Set())).add(z);
                 continue;
               }
@@ -582,13 +649,14 @@
         o.vx *= Math.max(0, 1 - 6 * dt); o.vy *= Math.max(0, 1 - 6 * dt);
         if (o.life <= 0) { pk.splice(i, 1); continue; }
 
-        const w = C.WEAPONS[o.w];
+        const w = C.WEAPONS[o.w] || C.WEAPONS.pistol;
         const IT = C.ITEMS[o.type];
         let best = null, bd = Infinity;
         for (let k = 0; k < ps.length; k++) {
           const p = ps[k];
           const canTake = o.type === 'coin' || (IT && p.items[o.type] < IT.max) ||
             (o.type === 'ammo' && p.owned[o.w] && p.reserve[o.w] < w.maxReserve) ||
+            (o.type === 'fuel' && p.owned.flamethrower && p.mag.flamethrower < p.magSize('flamethrower') - 0.5) ||
             (o.type === 'health' && p.hp < p.maxHp);
           if (!canTake) continue;
           const d = Math.hypot(p.x - o.x, p.y - o.y);
@@ -611,6 +679,10 @@
       } else if (C.ITEMS[o.type]) {
         p.items[o.type]++;
         this.fx.text(p.x, p.y - 12, '+1 ' + C.ITEMS[o.type].name, '#9ad06a');
+        if (mine) ZS.Audio.play('pickup');
+      } else if (o.type === 'fuel') {
+        p.mag.flamethrower = Math.min(p.magSize('flamethrower'), p.mag.flamethrower + o.v);
+        this.fx.text(p.x, p.y - 12, '+FUEL', '#ff9a3a');
         if (mine) ZS.Audio.play('pickup');
       } else if (o.type === 'ammo') {
         const w = C.WEAPONS[o.w];

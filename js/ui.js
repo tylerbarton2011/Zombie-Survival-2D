@@ -309,7 +309,7 @@
       C.WEAPON_ORDER.forEach((k) => {
         const w = C.WEAPONS[k];
         if (k === 'pistol') return;
-        const stats = Math.round(w.dmg * w.pellets) + ' dmg/shot, ' + w.mag + ' rounds';
+        const stats = w.heat ? 'No ammo needed. Overheats if fired too long' : w.flame ? 'Sets zombies on fire. Fuel drops from brutes and bosses' : Math.round(w.dmg * w.pellets) + ' dmg/shot, ' + w.mag + ' rounds';
         wl.appendChild(item(w.name, stats, w.price, 0, p.owned[k], G.coins >= w.price, () => G.buy('weapon', k), 'OWNED'));
       });
 
@@ -324,8 +324,10 @@
       const sl = $('shop-supplies'); sl.innerHTML = '';
       sl.appendChild(item('Medical Kit', 'Restore full health (' + Math.ceil(p.hp) + '/' + p.maxHp + ')', C.HEAL_PRICE, 0, p.hp >= p.maxHp, G.coins >= C.HEAL_PRICE, () => G.buy('heal'), 'FULL'));
       C.WEAPON_ORDER.forEach((k) => {
-        if (!p.owned[k]) return;
-        const w = C.WEAPONS[k], full = p.reserve[k] >= w.maxReserve;
+        if (!p.owned[k] || C.WEAPONS[k].heat) return;
+        const w = C.WEAPONS[k];
+        if (w.flame) { const fullF = p.mag[k] >= p.magSize(k) - 0.5; sl.appendChild(item('Flamethrower Fuel', 'Refill the tank (' + Math.ceil(p.mag[k]) + '/' + p.magSize(k) + ')', w.ammoPrice, 0, fullF, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL')); return; }
+        const full = p.reserve[k] >= w.maxReserve;
         sl.appendChild(item(w.name + ' Ammo', 'Refill reserve (' + p.reserve[k] + '/' + w.maxReserve + ')', w.ammoPrice, 0, full, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL'));
       });
     },
@@ -407,9 +409,21 @@
       });
 
       const k = p.cur, w = C.WEAPONS[k];
-      const ammo = p.reloadT > 0 ? 'RELOADING' : p.mag[k] + ' / ' + p.reserve[k];
+      let ammo, warn;
+      if (w.heat) { const n = Math.round(p.heat * 10); ammo = p.overheat ? 'OVERHEATED' : 'HEAT ' + '\u25A0'.repeat(n) + '\u25A1'.repeat(10 - n); warn = p.overheat || p.heat > 0.8; }
+      else if (w.flame) { ammo = 'FUEL ' + Math.ceil(p.mag[k]); warn = p.mag[k] < 15; }
+      else { ammo = p.reloadT > 0 ? 'RELOADING' : p.mag[k] + ' / ' + p.reserve[k]; warn = p.reloadT <= 0 && p.mag[k] === 0; }
       set('ammo-big', ammo);
-      $('ammo-big').classList.toggle('warn', p.reloadT <= 0 && p.mag[k] === 0);
+      $('ammo-big').classList.toggle('warn', !!warn);
+      // Boss health bar
+      let boss = null;
+      for (let i = 0; i < G.zombies.length; i++) if (G.zombies[i].boss) { boss = G.zombies[i]; break; }
+      const bb = $('boss-bar');
+      if (boss) {
+        bb.classList.add('show');
+        set('boss-name', C.ZOMBIES[boss.type].name.toUpperCase() + (boss.enraged ? '  (ENRAGED)' : ''));
+        $('boss-fill').style.width = Math.max(0, Math.round(100 * boss.hp / boss.maxHp)) + '%';
+      } else bb.classList.remove('show');
       set('ammo-name', w.name);
       C.WEAPON_ORDER.forEach((id) => {
         const el = $('slot-' + id);
