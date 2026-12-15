@@ -2,8 +2,15 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.4.0';
+  ZS.VERSION = '2.5.0';
   ZS.CHANGELOG = [
+    { v: '2.5.0', name: 'New enemies and mid-bosses', notes: [
+      'Riot zombies (wave 9+): armoured from the front. Shoot them in the back. Explosions and flames ignore the armour.',
+      'Leapers (wave 7+): they crouch, then pounce at you. Dodge sideways.',
+      'Screamers (wave 12+): stay back, make nearby zombies faster and call more. Kill them first.',
+      'Five mid-bosses on waves 5, 15, 25, 35 and 45, so a boss now arrives every 5 waves: The Gravedigger, Plague Carrier, The Warlord, The Stalker and The Abomination.',
+      'New boss attack: a leap that lands on the marked circle. New enemies only appear in Survival, not Base Defence.',
+    ] },
     { v: '2.4.0', name: 'Settings, kill feed, damage numbers', notes: [
       'New Settings screen: volume slider, screen shake (full, low, off), damage numbers, kill feed. Sound and Fullscreen moved in here. Saved on your device.',
       'Damage numbers pop up when you hit a zombie (bigger and hotter colour for heavy hits).',
@@ -24,7 +31,7 @@
       'Suggestion box on the menu: send ideas, vote for other players\' ideas and report bad ones. You need to be logged in.',
     ] },
     { v: '2.0.0', name: 'Bosses', notes: [
-      'Boss waves: a boss arrives on waves 10, 20, 30, 40 and 50 in Survival (not in Base Defence).',
+      'Boss waves: a boss arrives every 5 waves (mid-bosses on 5, 15, 25, 35, 45 and big bosses on 10, 20, 30, 40 and 50) in Survival (not in Base Defence).',
       '5 bosses with 2 attacks each: The Warden, Brood Mother, The Howler, The Juggernaut and Patient Zero.',
       'Shockwaves show a red warning circle first. Hide behind a building to block them.',
       'New weapon: Minigun. No ammo, but it overheats if you hold the trigger too long.',

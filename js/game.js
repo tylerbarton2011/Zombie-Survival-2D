@@ -126,6 +126,7 @@
       const total = Math.round((6 + n * 3.5 + n * n * 0.25) * M.count * (this.bossType ? 0.65 : 1));
       const q = [];
       for (let i = 0; i < total; i++) q.push(this.pickType(n));
+      { let sc = 0; const cap = 1 + Math.floor(n / 15); for (let i = 0; i < q.length; i++) if (q[i] === 'screamer' && ++sc > cap) q[i] = 'walker'; }
       if (n % 5 === 0) for (let i = 0; i < Math.floor(n / 5) + 1; i++) q.push('brute');
       // Shuffle so brutes arrive throughout the wave.
       for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
@@ -146,7 +147,7 @@
       this.spawnHouseLoot();
       this.spawnFloorItems();
       const bossName = this.bossType ? C.ZOMBIES[this.bossType].name : '';
-      const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range' };
+      const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range', 7: 'Leapers appear - they pounce, dodge sideways', 9: 'Riot zombies appear - shoot them in the back', 12: 'Screamers appear - kill them first' };
       ZS.UI.banner('WAVE ' + n, this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching'));
       ZS.Audio.play('wave');
     },
@@ -154,6 +155,7 @@
     pickType(n) {
       const r = Math.random();
       const table = [
+        ...(this.mode === 'base' ? [] : [['screamer', n >= 12 ? Math.min(0.02 + 0.005 * (n - 12), 0.04) : 0], ['riot', n >= 9 ? Math.min(0.03 + 0.01 * (n - 9), 0.07) : 0], ['leaper', n >= 7 ? Math.min(0.04 + 0.01 * (n - 7), 0.08) : 0]]),
         ['brute', n >= 4 ? Math.min(0.04 + 0.012 * (n - 4), 0.14) : 0],
         ['spitter', n >= 5 ? Math.min(0.06 + 0.015 * (n - 5), 0.14) : 0],
         ['bloater', n >= 4 ? Math.min(0.05 + 0.015 * (n - 4), 0.12) : 0],
@@ -427,9 +429,10 @@
         this.addShake(9); ZS.Audio.play('explosion');
         this.fx.explosion(z.x, z.y, 40); this.fx.ring(z.x, z.y, 90, '#ffd040');
         // Big reward: health, ammo for everything owned and fuel canisters.
-        for (let i = 0; i < 3; i++) this.addPickup('health', z.x, z.y, { v: 40, life: 60 });
-        for (let i = 0; i < 3; i++) this.addPickup('fuel', z.x, z.y, { v: C.FUEL.canister, life: 60 });
-        for (let i = 0; i < 3; i++) this.addPickup('ammo', z.x, z.y, { w: this.randomOwnedWeapon(), life: 60 });
+        const nrew = d.mini ? 2 : 3;
+        for (let i = 0; i < nrew; i++) this.addPickup('health', z.x, z.y, { v: 40, life: 60 });
+        for (let i = 0; i < nrew; i++) this.addPickup('fuel', z.x, z.y, { v: C.FUEL.canister, life: 60 });
+        for (let i = 0; i < nrew; i++) this.addPickup('ammo', z.x, z.y, { w: this.randomOwnedWeapon(), life: 60 });
       }
       const kind = z.type === 'spitter' ? 'acid' : 'blood';
       const big = z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6;
@@ -476,7 +479,7 @@
         const d = Math.hypot(z.x - x, z.y - y), reach = radius + z.radius;
         if (d > reach) continue;
         const f = Math.max(0.4, 1 - (d / reach) * 0.6);
-        z.damage(dmg * f, this, Math.atan2(z.y - y, z.x - x), { knock: 220 * f, gib: opts.gib !== false });
+        z.damage(dmg * f, this, Math.atan2(z.y - y, z.x - x), { knock: 220 * f, gib: opts.gib !== false, armorPierce: true });
         if (opts.stun && !z.boss) z.stunT = opts.stun;
         this.stats.hits++;
       }

@@ -147,3 +147,6 @@ Singleplayer only: Play > Sandbox. No waves, score, leaderboard or achievements.
 
 ## Settings, kill feed, damage numbers (v2.4.0)
 `js/settings.js` stores volume, screen shake, damage numbers and kill feed in localStorage (`zs2d_settings`). Online clients show damage numbers from zombie health changes in snapshots.
+
+## New enemies and mid-bosses (v2.5.0)
+Riot (front armour), Leaper (pounce) and Screamer (enrages nearby zombies) join Survival waves; Base Defence is unchanged. Mid-bosses `mb1`-`mb5` arrive on waves 5, 15, 25, 35 and 45 (`C.BOSS_WAVES`). Bosses can use the new `leap` attack.

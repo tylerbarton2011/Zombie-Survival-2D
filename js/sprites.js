@@ -92,6 +92,29 @@
       size: 22, skin: '#b8c27a', shirt: '#7a8a4a', shade: '#5c6a38', hair: '#444', boot: '#3a3a2a', tw: 14, th: 14, foot: 5, al: 6, at: 3, hw: 7, stride: 1,
       extra: (g, p, c) => { p('#e8e8a0', c - 4, c - 3, 2, 2); p('#d06060', c - 1, c + 3, 2, 2); p('#e8e8a0', c - 5, c + 2, 2, 2); p('#d06060', c + 1, c - 5, 2, 2); p('#e8e8a0', c - 2, c, 2, 2); },
     },
+    riot: {
+      size: 20, skin: '#8a9a7a', shirt: '#4a5058', shade: '#33383e', hair: '#2a2f36', boot: '#22262a', tw: 8, th: 12, foot: 5, al: 5, at: 2, hw: 7, stride: 1,
+      extra: (g, p, c) => { p('#5a6068', c - 2, c - 4, 6, 8); p('#9aa6b0', c + 4, c - 4, 2, 8); p('#c8d0d8', c + 7, c - 7, 2, 14); p('#6a727a', c + 7, c - 7, 2, 2); p('#6a727a', c + 7, c + 5, 2, 2); },
+    },
+    screamer: {
+      size: 16, skin: '#cfd2bc', shirt: '#5a4a6a', shade: '#3e3250', hair: '#2a2a2a', boot: '#2a2a2a', tw: 5, th: 9, foot: 4, al: 3, at: 2, hw: 6, stride: 1,
+      extra: (g, p, c) => { p('#1a0808', c + 3, c - 2, 3, 4); p('#e8e8e0', c + 3, c - 2, 1, 1); p('#e8e8e0', c + 3, c + 1, 1, 1); },
+    },
+    leaper: {
+      size: 16, skin: '#8fa86a', shirt: '#3a3a36', shade: '#2a2a26', hair: '#1c1c1c', boot: '#3a2a1a', tw: 4, th: 7, foot: 4, al: 8, at: 2, hw: 5, stride: 3,
+      extra: (g, p, c) => { p('#e8e8d0', c + 9, c - 4, 2, 1); p('#e8e8d0', c + 9, c + 3, 2, 1); p('#b8c88a', c - 2, c - 2, 2, 4); },
+    },
+    // Mid-bosses
+    mb1: { size: 30, skin: '#6a7a5a', shirt: '#3a3226', shade: '#262016', hair: '#222', boot: '#222', tw: 12, th: 18, foot: 6, al: 9, at: 5, hw: 9, stride: 2,
+      extra: (g, p, c) => { p('#6a4a2a', c + 2, c - 9, 2, 16); p('#8a8e92', c + 2, c + 7, 5, 4); p('#8a8e92', c + 3, c + 7, 3, 5); } },
+    mb2: { size: 30, skin: '#9ab84a', shirt: '#5a6a2a', shade: '#3e4a1c', hair: '#2a3a10', boot: '#2a3a1a', tw: 14, th: 16, foot: 5, al: 8, at: 4, hw: 9, stride: 1,
+      extra: (g, p, c) => { [[-4, -5], [-2, 3], [-5, 1], [0, -7]].forEach(([x, y]) => { p('#e0e090', c + x, c + y, 3, 3); p('#c05050', c + x + 1, c + y + 1, 1, 1); }); p('#d8ff50', c + 4, c - 2, 2, 2); } },
+    mb3: { size: 32, skin: '#7a8a6a', shirt: '#3a4a2a', shade: '#26321a', hair: '#222', boot: '#1c1c14', tw: 14, th: 20, foot: 6, al: 10, at: 5, hw: 10, stride: 2,
+      extra: (g, p, c) => { p('#4a5a32', c - 2, c - 5, 6, 10); p('#2e3a20', c - 2, c - 5, 6, 2); p('#c8a030', c - 5, c - 2, 2, 2); p('#a02020', c - 6, c - 9, 3, 2); p('#a02020', c - 6, c + 7, 3, 2); } },
+    mb4: { size: 30, skin: '#5a6a70', shirt: '#1a2024', shade: '#0e1316', hair: '#0a0e10', boot: '#0e1316', tw: 9, th: 16, foot: 5, al: 13, at: 3, hw: 9, stride: 3,
+      extra: (g, p, c) => { p('#ffd040', c + 3, c - 3, 2, 2); p('#ffd040', c + 3, c + 2, 2, 2); p('#e8e8d0', c + 14, c - 6, 3, 1); p('#e8e8d0', c + 14, c + 6, 3, 1); } },
+    mb5: { size: 36, skin: '#9a7a8a', shirt: '#4a2a2a', shade: '#2e1818', hair: '#1a1018', boot: '#1c1218', tw: 16, th: 22, foot: 6, al: 12, at: 6, hw: 11, stride: 2,
+      extra: (g, p, c) => { p('#6a8a5a', c - 6, c - 8, 5, 5); p('#7a6a4a', c - 2, c + 1, 5, 6); p('#8a8e96', c - 7, c + 6, 4, 4); p('#d8d8c0', c + 4, c - 5, 2, 2); p('#d8d8c0', c + 4, c + 3, 2, 2); p('#a02020', c - 3, c - 3, 1, 5); } },
     // Bosses
     boss1: { // The Warden: huge brute with spiked shoulders
       size: 40, skin: '#4f6e3a', shirt: '#6a3a26', shade: '#432416', hair: '#111', boot: '#222', tw: 18, th: 26, foot: 7, al: 12, at: 6, hw: 12, stride: 3,

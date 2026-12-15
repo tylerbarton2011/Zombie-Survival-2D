@@ -79,6 +79,16 @@
       crawler: { name: 'Crawler', hp: 18, speed: 44, dmg: 5, radius: 3.8, coins: [1, 3], score: 12 },
       spitter: { name: 'Spitter', hp: 32, speed: 24, dmg: 9, radius: 5, coins: [6, 10], score: 30 },
       bloater: { name: 'Bloater', hp: 90, speed: 17, dmg: 10, radius: 7.5, coins: [8, 14], score: 35 },
+      // New enemies (Survival only). Riot: armoured from the front. Screamer: keeps its distance and enrages the horde. Leaper: pounces.
+      riot: { name: 'Riot', hp: 120, speed: 22, dmg: 14, radius: 6.5, coins: [12, 20], score: 45, armor: true },
+      screamer: { name: 'Screamer', hp: 45, speed: 30, dmg: 6, radius: 5, coins: [10, 16], score: 40 },
+      leaper: { name: 'Leaper', hp: 50, speed: 34, dmg: 12, radius: 5, coins: [8, 14], score: 35 },
+      // Mid-bosses (waves 5, 15, 25, 35, 45).
+      mb1: { name: 'The Gravedigger', hp: 750, speed: 21, dmg: 20, radius: 10, coins: [70, 100], score: 500, boss: true, mini: true },
+      mb2: { name: 'Plague Carrier', hp: 1600, speed: 19, dmg: 24, radius: 10, coins: [110, 150], score: 900, boss: true, mini: true },
+      mb3: { name: 'The Warlord', hp: 2700, speed: 21, dmg: 30, radius: 11, coins: [170, 230], score: 1500, boss: true, mini: true },
+      mb4: { name: 'The Stalker', hp: 3600, speed: 26, dmg: 32, radius: 10, coins: [230, 300], score: 2200, boss: true, mini: true },
+      mb5: { name: 'The Abomination', hp: 5800, speed: 21, dmg: 38, radius: 13, coins: [330, 420], score: 3500, boss: true, mini: true },
       // Bosses (see BOSSES). hp here is the base; it grows with the wave number.
       boss1: { name: 'The Warden', hp: 2000, speed: 20, dmg: 28, radius: 13, coins: [160, 200], score: 1000, boss: true },
       boss2: { name: 'Brood Mother', hp: 3000, speed: 18, dmg: 30, radius: 12, coins: [240, 300], score: 2000, boss: true },
@@ -88,8 +98,13 @@
     },
 
     // A boss arrives every 10th wave of Survival, up to wave 50. Each has two attacks; every attack shows a warning first.
-    BOSS_WAVES: { 10: 'boss1', 20: 'boss2', 30: 'boss3', 40: 'boss4', 50: 'boss5' },
+    BOSS_WAVES: { 5: 'mb1', 10: 'boss1', 15: 'mb2', 20: 'boss2', 25: 'mb3', 30: 'boss3', 35: 'mb4', 40: 'boss4', 45: 'mb5', 50: 'boss5' },
     BOSSES: {
+      mb1: { tag: 'Charges you down and calls walkers', abil: ['charge', 'summon'], minions: ['walker', 'walker', 'crawler'], shock: null },
+      mb2: { tag: 'Acid spray and calls bloaters', abil: ['acid', 'summon'], minions: ['bloater', 'crawler', 'crawler'], shock: null },
+      mb3: { tag: 'Shockwave slam and calls riot zombies', abil: ['shock', 'summon'], minions: ['riot', 'walker', 'walker'], shock: { r: 175, rings: 1 } },
+      mb4: { tag: 'Leaps onto you and screams', abil: ['leap', 'scream'], minions: [], shock: { r: 190, rings: 1, slow: 2 } },
+      mb5: { tag: 'Leaps, slams, spits acid and calls a horde', abil: ['leap', 'shock', 'acid', 'summon'], minions: ['leaper', 'riot', 'spitter', 'runner'], shock: { r: 200, rings: 2 } },
       boss1: { tag: 'Shockwave slam and calls a horde of walkers', abil: ['shock', 'summon'], minions: ['walker', 'walker', 'runner'], shock: { r: 170, rings: 1 } },
       boss2: { tag: 'Acid spray and calls crawlers', abil: ['acid', 'summon'], minions: ['crawler', 'crawler', 'spitter'], shock: null },
       boss3: { tag: 'Scream shockwave and a charge', abil: ['scream', 'charge'], minions: [], shock: { r: 200, rings: 1, slow: 2.2 } },

@@ -21,6 +21,7 @@
       this.kx = 0; this.ky = 0; this.anim = U.rand(0, 6);
       this.avoidT = 0; this.avoidSign = 1; this.stuckT = 0; this.lx = x; this.ly = y;
       this.groanT = U.rand(2, 8); this.lunge = 0; this.dead = false;
+      this.armor = !!d.armor; this.rageT = 0; this.scT = U.rand(3, 6); this.lp = null; this.lpCd = U.rand(1.5, 3.5);
       this.stunT = 0; this.forceGib = false; this.isZombie = true; this.hitS = null; this.slowT = 0; this.slowMul = 1; this.trapT = 0;
       // Spitter state
       this.spitT = U.rand(1, 2.5); this.wind = 0; this.strafe = Math.random() < 0.5 ? -1 : 1; this.strafeT = U.rand(1, 3);
@@ -60,6 +61,18 @@
         } else if (this.spitT <= 0 && d < 190 && ZS.World.lineClear(this.x, this.y, p.x, p.y)) {
           this.wind = 0.45; this.spitT = U.rand(2.2, 3.4);
         }
+      } else if (this.type === 'screamer') {
+        // Keeps its distance and screams: nearby zombies run faster and more arrive.
+        if (d < 95) { ux = -ux; uy = -uy; } else if (d <= 150) speedMul = 0.25;
+        this.scT -= dt;
+        if (this.wind > 0) { this.wind -= dt; speedMul = 0; if (this.wind <= 0) this.scream(game); }
+        else if (this.scT <= 0 && d < 330) { this.wind = 1.0; this.scT = U.rand(7, 10); game.fx.text(this.x, this.y - 12, 'SCREAM!', '#ffb060'); ZS.Audio.play('tele'); }
+      } else if (this.type === 'leaper') {
+        // Crouches, then pounces in a straight line.
+        this.lpCd -= dt;
+        if (this.lp) { this.lp.t -= dt; if (this.lp.t > 0) { ux = this.lp.ux; uy = this.lp.uy; speedMul = 270 / this.speed; } else { this.lp = null; this.lpCd = U.rand(2.5, 4); } }
+        else if (this.wind > 0) { this.wind -= dt; speedMul = 0.1; if (this.wind <= 0) this.lp = { t: 0.32, ux, uy }; }
+        else if (this.lpCd <= 0 && d > 55 && d < 150 && ZS.World.lineClear(this.x, this.y, p.x, p.y)) { this.wind = 0.55; game.fx.text(this.x, this.y - 10, '!', '#ffd040'); }
       } else if (this.type === 'crawler') {
         // Bursts of speed.
         speedMul = 0.7 + 0.6 * Math.max(0, Math.sin(this.anim * 0.45));
@@ -72,6 +85,7 @@
         const nx = ux * c - uy * s; uy = ux * s + uy * c; ux = nx;
       }
 
+      if (this.rageT > 0) { this.rageT -= dt; speedMul *= 1.35; if (Math.random() < dt * 6) game.fx.burst(this.x, this.y, 1, '#c03020'); }
       if (this.slowT > 0) { this.slowT -= dt; speedMul *= this.slowMul; }
       const sp = this.speed * speedMul * (this.lunge > 0 ? 1.6 : 1);
       this.x += (ux * sp + this.kx) * dt;
@@ -151,7 +165,7 @@
         const opts = B.abil.filter((a) => a !== this.lastAbil && !(a === 'charge' && d < 50));
         const kind = U.pick(opts.length ? opts : B.abil);
         this.lastAbil = kind;
-        const wind = { shock: 1.5, scream: 1.5, summon: 1.1, acid: 1.0, charge: 1.1 }[kind] * (this.enraged ? 0.8 : 1);
+        const wind = { shock: 1.5, scream: 1.5, summon: 1.1, acid: 1.0, charge: 1.1, leap: 1.0 }[kind] * (this.enraged ? 0.8 : 1);
         c = this.cast = { kind, t: 0, wind, phase: 'wind', n: 0, ang: Math.atan2(p.y - this.y, p.x - this.x) };
         this.wind = wind;
         A.play(kind === 'summon' ? 'bossRoar' : 'tele');
@@ -159,6 +173,7 @@
         else if (kind === 'summon') fx.tele(this.x, this.y, 44, wind, '#a040ff');
         else if (kind === 'acid') fx.text(this.x, this.y - 24, 'ACID!', '#9ae040');
         else if (kind === 'charge') fx.text(this.x, this.y - 24, 'CHARGING!', '#ff5a3a');
+        else if (kind === 'leap') { c.tx = p.x; c.ty = p.y; fx.tele(c.tx, c.ty, 70, wind, '#ff8a2a'); fx.text(this.x, this.y - 24, 'LEAP!', '#ffb060'); }
         return 0;
       }
       c.t += dt;
@@ -179,6 +194,9 @@
           this.acid(game, p, 0);
         } else if (c.kind === 'charge') {
           c.ex = this.x; c.ey = this.y; A.play('bossRoar');
+        } else if (c.kind === 'leap') {
+          c.sx = this.x; c.sy = this.y; A.play('bossRoar');
+          for (let k = 0; k < 12 && !ZS.World.isFree(c.tx, c.ty, this.radius); k++) { c.tx += U.rand(-14, 14); c.ty += U.rand(-14, 14); }
         }
         return 0;
       }
@@ -195,6 +213,15 @@
       }
       if (c.kind === 'summon') {
         if (c.t >= 0.8) { this.cast = null; this.bcd = U.rand(6, 8.5) * cdMul; }
+        return 0;
+      }
+      if (c.kind === 'leap') {
+        // Jump through the air to the marked spot and slam down.
+        const k = Math.min(1, c.t / 0.45);
+        this.x = c.sx + (c.tx - c.sx) * k; this.y = c.sy + (c.ty - c.sy) * k - Math.sin(k * Math.PI) * 0; this.angle = Math.atan2(c.ty - c.sy, c.tx - c.sx);
+        if (Math.random() < 0.5) game.fx.dust(this.x, this.y, 1);
+        if (k >= 1 && !c.landed) { c.landed = true; game.addShock(this.x, this.y, 70, 230, 0, 0, '#ffb060'); game.fx.dust(this.x, this.y, 16); A.play('slam'); ZS.World.collide(this); }
+        if (c.t >= 1.05) { this.cast = null; this.bcd = U.rand(3.5, 5.5) * cdMul; }
         return 0;
       }
       if (c.kind === 'charge') {
@@ -225,6 +252,17 @@
       return 1;
     }
 
+    scream(game) {
+      const fx = game.fx; fx.ring(this.x, this.y, 150, '#ffb060'); ZS.Audio.play('bossRoar'); game.addShake(2);
+      game.zombies.forEach((z) => { if (z !== this && !z.dead && !z.boss && Math.hypot(z.x - this.x, z.y - this.y) < 170) z.rageT = 5; });
+      const mine = game.zombies.reduce((n, z) => n + (z.minion && !z.dead ? 1 : 0), 0);
+      for (let k = 0, made = 0; k < 16 && made < 2 && mine + made < 8; k++) {
+        const a = Math.random() * 6.283, dd = U.rand(14, 30), x = this.x + Math.cos(a) * dd, y = this.y + Math.sin(a) * dd;
+        if (!ZS.World.isFree(x, y, 6)) continue;
+        const z = new Zombie(Math.random() < 0.5 ? 'walker' : 'runner', x, y, Math.max(1, this.wave - 2), game.mods); z.minion = true; z.rageT = 5; game.zombies.push(z); made++;
+      }
+    }
+
     summon(game, B) {
       const mine = game.zombies.reduce((n, z) => n + (z.minion && !z.dead ? 1 : 0), 0);
       const want = Math.min(this.enraged ? 7 : 5, 3 + Math.floor(this.wave / 15));
@@ -247,6 +285,11 @@
 
     damage(amount, game, angle, opts) {
       if (game.mode === 'base' && ZS.Base.lit(this.x, this.y)) amount *= 1.25;
+      if (this.armor && !(opts && (opts.armorPierce || opts.silent))) { // riot armour: strong from the front, weak from behind
+        const front = Math.cos(angle - (this.angle + Math.PI)) > 0.4;
+        amount *= front ? 0.2 : 1.5;
+        if (front) game.fx.burst(this.x + Math.cos(this.angle) * this.radius, this.y + Math.sin(this.angle) * this.radius, 2, '#d6dce2');
+      }
       this.hp -= amount; this.flashT = 0.07;
       if (ZS.Settings.v.dmgNums && !(opts && opts.silent)) game.fx.dmgNum(this.x, this.y - this.radius, amount, this.id);
       const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
