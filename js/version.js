@@ -2,10 +2,11 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.12.0';
+  ZS.VERSION = '2.12.1';
   ZS.CHANGELOG = [
+    { v: '2.12.1', name: 'Trap keys', notes: ['Traps now use V to place and N to switch, so they no longer clash with co-op ping (C) and quick-chat (T).'] },
     { v: '2.12.0', name: 'Traps and turrets', notes: [
-      'New shop items: Barbed Wire, Spike Strip, Fire Barrel and a placeable Auto Turret. Press T to place the selected one and C to switch.',
+      'New shop items: Barbed Wire, Spike Strip, Fire Barrel and a placeable Auto Turret. Press V to place the selected one and N to switch.',
       'Wire slows and cuts zombies, spikes stab them, barrels burst into flames when they get close, and turrets shoot until their ammo runs out.',
       'Works in multiplayer too. Not used in Base Defence, which has its own structures.',
     ] },

@@ -173,4 +173,4 @@ Upgrade limits raised (Vitality 10, Firepower 10, Trigger Finger 8, Quick Hands 
 Seasonal zombie hats redrawn (beanie, Santa hat, pumpkin, flower crown, sunglasses, leaf cap) with a "Zombie hats" Settings toggle. Riot zombie reverted to its original look.
 
 ## v2.12.0 Traps and turrets
-Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire Barrel, Auto Turret. T places the selected trap, C switches. Host-authoritative in multiplayer (snapshot key `tp`, event `t`, buy kind `trap`).
+Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire Barrel, Auto Turret. V places the selected trap, N switches. Host-authoritative in multiplayer (snapshot key `tp`, event `t`, buy kind `trap`).

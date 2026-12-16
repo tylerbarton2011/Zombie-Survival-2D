@@ -343,7 +343,7 @@
       sl.appendChild(item('Medical Kit', 'Restore full health (' + Math.ceil(p.hp) + '/' + p.maxHp + ')', C.HEAL_PRICE, 0, p.hp >= p.maxHp, G.coins >= C.HEAL_PRICE, () => G.buy('heal'), 'FULL'));
       if (G.mode !== 'base') C.TRAP_ORDER.forEach((k) => {
         const d = C.TRAPS[k];
-        sl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press T to place, C to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
+        sl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press V to place, N to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
       });
       C.SPECIAL_ORDER.forEach((k) => {
         const s = C.SPECIAL[k];
