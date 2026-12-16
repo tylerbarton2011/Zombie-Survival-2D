@@ -51,7 +51,9 @@
     logout() { this.user = null; this.admin = false; U.store.set('zs2d_user', null); this.setProfile({}); },
     flag(k) { return !!this.data()[k]; },
     setFlag(k) { return this.save({ [k]: true }); },
-    top(map) { return this.call('GET', null, '?map=' + encodeURIComponent(map)); },
+    top(map, f) { f = f || {}; return this.call('GET', null, '?map=' + encodeURIComponent(map) + (f.build ? '&build=' + f.build : '') + (f.period ? '&period=' + f.period : '')); },
+    getProfile(name) { return this.call('POST', { action: 'profile_get', name }); },
+    addStats(add) { return this.user ? this.call('POST', { action: 'stats_add', token: this.user.token, add }) : Promise.resolve({ ok: false }); },
     async submit(map, score, wave, extra) {
       if (!this.user) return { ok: false, error: 'guest' };
       const j = await this.call('POST', Object.assign({ action: 'submit', token: this.user.token, map, score, wave }, extra || {}));

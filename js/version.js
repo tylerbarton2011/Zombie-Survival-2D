@@ -2,8 +2,12 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.12.1';
+  ZS.VERSION = '2.13.0';
   ZS.CHANGELOG = [
+    { v: '2.13.0', name: 'Profiles and filters', notes: [
+      'Player profiles: games, kills, play time, bosses, accuracy, achievements and your best score and rank on each map. Open yours from your account, or click any name on the leaderboard.',
+      'Leaderboard filters by build (light, medium, heavy) and by period (today, this week, this month, all time).',
+    ] },
     { v: '2.12.1', name: 'Trap keys', notes: ['Traps now use V to place and N to switch, so they no longer clash with co-op ping (C) and quick-chat (T).'] },
     { v: '2.12.0', name: 'Traps and turrets', notes: [
       'New shop items: Barbed Wire, Spike Strip, Fire Barrel and a placeable Auto Turret. Press V to place the selected one and N to switch.',

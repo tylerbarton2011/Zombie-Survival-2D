@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -32,7 +32,10 @@
       on('btn-register', () => this.doAuth('register'));
       on('btn-logout', async () => { const L = ZS.Net.st.lobby; if (L && !(ZS.Game.mp)) await ZS.Net.api('lobby_leave', { code: L.code }); ZS.Online.logout(); ZS.Net.reset(); this.showAccount(); });
       on('btn-board', () => this.showBoard(ZS.Game.mapId));
+      on('btn-my-profile', () => { if (ZS.Online.user) ZS.Profile.show(ZS.Online.user.name, 'account'); });
       on('btn-board-back', () => this.show(this.boardFrom || 'menu'));
+      this.bf = { build: '', period: '' };
+      ['build', 'period'].forEach((k) => $('bf-' + k).addEventListener('change', () => { this.bf[k] = $('bf-' + k).value; this.showBoard(this.boardMap || ZS.Game.mapId); }));
       $('acc-pass').addEventListener('keydown', (e) => { if (e.key === 'Enter') this.doAuth('login'); e.stopPropagation(); });
       $('acc-name').addEventListener('keydown', (e) => e.stopPropagation());
       ZS.MAP_ORDER.forEach((id) => {
@@ -124,13 +127,15 @@
       const adm = ZS.AdminUI && ZS.AdminUI.isAdmin(), bmap = map === 'daily' ? ZS.Daily.board() : map;
       const head = '<tr class="hd"><td>#</td><td>Player</td><td>Score</td><td>Wave</td><td>Kills</td><td>Time</td><td>Build</td>' + (adm ? '<td></td>' : '') + '</tr>';
       this.show('board');
-      const j = await ZS.Online.top(map === 'daily' ? ZS.Daily.board() : map);
+      this.boardMap = map; $('bf-build').value = this.bf.build; $('bf-period').value = this.bf.period;
+      const j = await ZS.Online.top(map === 'daily' ? ZS.Daily.board() : map, this.bf);
       if (this.current !== 'board') return;
       if (!j.ok) { msg.textContent = j.error || 'Leaderboard unavailable'; return; }
       const me = ZS.Online.user && ZS.Online.user.name.toLowerCase();
-      tbl.innerHTML = head + j.rows.map((r, i) => '<tr' + (me && r.name.toLowerCase() === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name.replace(/[<>&]/g, '') + '</td><td>' + r.score + '</td><td>' + r.wave + '</td><td>' + r.kills + '</td><td>' + Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0') + '</td><td>' + (r.build ? r.build[0].toUpperCase() + r.build.slice(1) : '-') + '</td>' + (adm ? '<td><button class="admdel" data-n="' + r.name.replace(/[^A-Za-z0-9_-]/g, '') + '">remove</button></td>' : '') + '</tr>').join('');
+      tbl.innerHTML = head + j.rows.map((r, i) => '<tr' + (me && r.name.toLowerCase() === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td><a href="#" class="pf-link" data-p="' + r.name.replace(/[^A-Za-z0-9_-]/g, '') + '">' + r.name.replace(/[<>&]/g, '') + '</a></td><td>' + r.score + '</td><td>' + r.wave + '</td><td>' + r.kills + '</td><td>' + Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0') + '</td><td>' + (r.build ? r.build[0].toUpperCase() + r.build.slice(1) : '-') + '</td>' + (adm ? '<td><button class="admdel" data-n="' + r.name.replace(/[^A-Za-z0-9_-]/g, '') + '">remove</button></td>' : '') + '</tr>').join('');
+      tbl.querySelectorAll('.pf-link').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); ZS.Profile.show(a.dataset.p, 'board'); }));
       if (adm) tbl.querySelectorAll('.admdel').forEach((b) => b.addEventListener('click', async () => { if (await ZS.AdminUI.removeScore(bmap, b.dataset.n)) this.showBoard(map); }));
-      msg.textContent = j.rows.length ? (ZS.Online.user ? '' : 'Log in from the main menu to post your own scores.') : 'No scores yet. Be the first!';
+      msg.textContent = j.rows.length ? (ZS.Online.user ? '' : 'Log in from the main menu to post your own scores.') : (this.bf.build || this.bf.period ? 'No scores match these filters.' : 'No scores yet. Be the first!');
     },
 
     // ---------- Map select ----------
@@ -384,6 +389,7 @@
       else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
       else {
         on.textContent = 'Posting score...';
+        O.addStats({ games: 1, time: Math.floor(s.time), bosses: s.bosses || 0, shots: s.shots || 0, hits: s.hits || 0 });
         O.submit(G.daily ? ZS.Daily.board() : G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
           on.innerHTML = j.ok ? 'Score posted to the leaderboard as ' + O.user.name + '. <a href="#" id="go-lb" style="color:#f1c40f">View</a>' : 'Could not post score: ' + (j.error || 'error');
           const a = $('go-lb'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); this.showBoard(G.daily ? 'daily' : G.mapId); });

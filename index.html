@@ -178,6 +178,7 @@
       </div>
       <div id="acc-in">
         <p class="tag">Logged in as <b id="acc-who"></b>. Your best score on each map is posted to the leaderboard automatically.</p>
+        <button id="btn-my-profile" class="btn">My profile</button>
         <button id="btn-logout" class="btn danger">Log out</button>
         <div id="acc-admin" class="adm-box">
           <p class="tag small" id="adm-state">Have an admin code? Enter it to make this account an admin.</p>
@@ -196,12 +197,27 @@
     </div>
   </div>
 
+  <!-- Player profile -->
+  <div id="profile" class="screen">
+    <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
+      <h2 id="pf-name">PLAYER</h2>
+      <p id="pf-sub" class="hint"></p>
+      <div id="pf-tiles" class="pf-tiles"></div>
+      <table id="pf-best" class="results"></table>
+      <p id="pf-msg" class="hint"></p>
+      <button id="btn-pf-back" class="btn">Back</button>
+    </div>
+  </div>
+
   <!-- Leaderboard -->
   <div id="board" class="screen">
     <div class="panel wide">
       <div class="brand"><span>DEAD</span> SECTOR</div>
       <h2>LEADERBOARD</h2>
       <div id="board-tabs" class="tabs"></div>
+      <div class="board-filters"><label>Build <select id="bf-build"><option value="">All</option><option value="light">Light</option><option value="medium">Medium</option><option value="heavy">Heavy</option></select></label>
+      <label>Period <select id="bf-period"><option value="">All time</option><option value="month">This month</option><option value="week">This week</option><option value="day">Today</option></select></label></div>
       <table id="board-table" class="results"></table>
       <p id="board-msg" class="hint"></p>
       <button id="btn-board-back" class="btn">Back</button>
@@ -395,6 +411,7 @@
   <script src="js/season.js"></script>
   <script src="js/menubg.js"></script>
   <script src="js/sandbox.js"></script>
+  <script src="js/profile.js"></script>
   <script src="js/admin_ui.js"></script>
   <script src="js/ideas.js"></script>
   <script src="js/app.js"></script>

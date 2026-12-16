@@ -174,3 +174,6 @@ Seasonal zombie hats redrawn (beanie, Santa hat, pumpkin, flower crown, sunglass
 
 ## v2.12.0 Traps and turrets
 Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire Barrel, Auto Turret. V places the selected trap, N switches. Host-authoritative in multiplayer (snapshot key `tp`, event `t`, buy kind `trap`).
+
+## v2.13.0 Profiles and leaderboard filters
+`profile_get` (public) and `stats_add` (login, capped per call) in `api/lb.js`; `js/profile.js` screen; leaderboard `?build=&period=` filters. Lifetime stats count from games finished after this version.

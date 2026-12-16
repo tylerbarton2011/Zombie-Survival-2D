@@ -34,8 +34,10 @@ async function loadScores(map) {
   const old = await rdLegacy(USERS);
   return (old && old.scores && old.scores[map]) || {};
 }
-async function top(map) {
-  const m = await loadScores(map), keys = Object.keys(m).sort((a, b) => m[b].score - m[a].score).slice(0, 25);
+const PERIODS = { day: 864e5, week: 6048e5, month: 2592e6 };
+async function top(map, f) {
+  const m = await loadScores(map), cut = f && PERIODS[f.period] ? Date.now() - PERIODS[f.period] : 0, bd = f && ['light', 'medium', 'heavy'].includes(f.build) ? f.build : '';
+  const keys = Object.keys(m).filter((k) => (!bd || m[k].build === bd) && (!cut || (m[k].t || 0) >= cut)).sort((a, b) => m[b].score - m[a].score).slice(0, 25);
   const names = await Promise.all(keys.map(async (k) => { const u = await rd(userPath(k)).catch(() => null); return u ? u.display : (m[k].d || k); }));
   return keys.map((u, i) => ({ name: names[i], score: m[u].score, wave: m[u].wave, kills: m[u].kills || 0, time: m[u].time || 0, build: m[u].build || '' }));
 }
@@ -62,7 +64,7 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'GET') {
       const map = isBoard(req.query.map) ? req.query.map : 'forest';
-      return json(res, 200, { ok: true, rows: await top(map) });
+      return json(res, 200, { ok: true, rows: await top(map, { build: req.query.build, period: req.query.period }) });
     }
     if (req.method !== 'POST') return json(res, 405, { ok: false, error: 'Method not allowed' });
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
@@ -83,6 +85,20 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
 
+    // Public player profile: lifetime numbers and best score on each map. Nothing private is returned.
+    if (b.action === 'profile_get') {
+      const nm = cleanName(b.name);
+      if (!validName(nm)) return json(res, 400, { ok: false, error: 'Bad name' });
+      const pk = nm.toLowerCase(), pu = await rd(userPath(pk));
+      if (!pu) return json(res, 404, { ok: false, error: 'No such player' });
+      const best = {}, st = pu.stats || {}, pr = pu.profile || {};
+      for (const mp of MAPS) {
+        const m = await loadScores(mp), mine = m[pk];
+        if (mine) best[mp] = { score: mine.score, wave: mine.wave, kills: mine.kills || 0, time: mine.time || 0, build: mine.build || '', rank: Object.keys(m).filter((k) => m[k].score > mine.score).length + 1, of: Object.keys(m).length };
+      }
+      return json(res, 200, { ok: true, name: pu.display, since: pu.created || 0, admin: isAdminUser(pu), kills: pr.kills || 0, ach: Object.keys(pr.ach || {}).length, achTotal: ACH_IDS.length,
+        stats: { games: st.games || 0, time: st.time || 0, bosses: st.bosses || 0, shots: st.shots || 0, hits: st.hits || 0 }, best });
+    }
     if (b.action === 'an_get') return json(res, 200, { ok: true, items: anItems(await rd(AN)) });
 
     // Owner tools. Allowed with the ADMIN_KEY (admin page) or from an account that unlocked admin with that key.
@@ -160,6 +176,15 @@ export default async function handler(req, res) {
     if (b.action === 'admin_off') {
       await wr(userPath(key), Object.assign({}, u, { admin: false }));
       return json(res, 200, { ok: true, admin: false });
+    }
+
+    // Lifetime counters, added to by the game when a run ends. Each call is capped so a tampered client cannot invent huge numbers.
+    if (b.action === 'stats_add') {
+      const CAP = { games: 1, time: 7200, bosses: 10, shots: 30000, hits: 30000 }, st = Object.assign({ games: 0, time: 0, bosses: 0, shots: 0, hits: 0 }, u.stats || {});
+      for (const k of Object.keys(CAP)) { const v = Math.floor(Number(b.add && b.add[k])); if (v > 0) st[k] = (st[k] || 0) + Math.min(v, CAP[k]); }
+      st.hits = Math.min(st.hits, st.shots);
+      await wr(userPath(key), Object.assign({}, u, { stats: st }));
+      return json(res, 200, { ok: true });
     }
 
     if (b.action === 'profile') {
