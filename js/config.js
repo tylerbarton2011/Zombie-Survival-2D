@@ -159,13 +159,14 @@
     },
 
     UPGRADES: [
-      { id: 'health', name: 'Vitality', desc: '+25 max health (and heals 25)', max: 6, base: 50, step: 35 },
-      { id: 'damage', name: 'Firepower', desc: '+12% weapon damage', max: 6, base: 80, step: 50 },
-      { id: 'rate', name: 'Trigger Finger', desc: '+10% fire rate', max: 5, base: 70, step: 45 },
-      { id: 'reload', name: 'Quick Hands', desc: '-12% reload time', max: 5, base: 50, step: 35 },
-      { id: 'speed', name: 'Fleet Foot', desc: '+6% move speed', max: 5, base: 60, step: 40 },
-      { id: 'mag', name: 'Extended Mags', desc: '+20% magazine size', max: 4, base: 90, step: 60 },
-      { id: 'magnet', name: 'Scavenger', desc: '+30% pickup range', max: 3, base: 40, step: 40 },
+      // Levels past 'soft' give a smaller bonus (see Player.upBonus), so the extra levels help late waves without breaking them.
+      { id: 'health', name: 'Vitality', desc: '+25 max health (and heals 25)', max: 10, base: 50, step: 35 },
+      { id: 'damage', name: 'Firepower', desc: '+12% weapon damage (+8% after level 6)', max: 10, base: 80, step: 50, per: 0.12, soft: 6, per2: 0.08 },
+      { id: 'rate', name: 'Trigger Finger', desc: '+10% fire rate (+5% after level 5)', max: 8, base: 70, step: 45, per: 0.10, soft: 5, per2: 0.05 },
+      { id: 'reload', name: 'Quick Hands', desc: '-10% reload time (-4% after level 5)', max: 7, base: 50, step: 35, per: 0.10, soft: 5, per2: 0.04 },
+      { id: 'speed', name: 'Fleet Foot', desc: '+6% move speed (+3% after level 5)', max: 6, base: 60, step: 40, per: 0.06, soft: 5, per2: 0.03 },
+      { id: 'mag', name: 'Extended Mags', desc: '+20% magazine size (+10% after level 4)', max: 6, base: 90, step: 60, per: 0.20, soft: 4, per2: 0.10 },
+      { id: 'magnet', name: 'Scavenger', desc: '+30% pickup range', max: 4, base: 40, step: 40, per: 0.30, soft: 4, per2: 0.30 },
     ],
 
     HEAL_PRICE: 40,

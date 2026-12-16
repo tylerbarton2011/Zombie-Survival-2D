@@ -34,10 +34,12 @@
 
     aim(game) { return this.ctl ? { x: this.ctl.ax, y: this.ctl.ay } : { x: game.mouseWorldX(), y: game.mouseWorldY() }; }
     get weapon() { return C.WEAPONS[this.cur]; }
-    magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + 0.2 * this.up.mag)); }
-    pickupRange() { return 34 * (1 + 0.3 * this.up.magnet); }
+    // Total bonus of an upgrade: full value per level up to 'soft', a smaller value for levels beyond it.
+    upBonus(id) { const u = C.UPGRADES.find((x) => x.id === id), n = this.up[id] || 0; return u.per * Math.min(n, u.soft) + u.per2 * Math.max(0, n - u.soft); }
+    magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + this.upBonus('mag'))); }
+    pickupRange() { return 34 * (1 + this.upBonus('magnet')); }
     moveSpeed() {
-      return C.PLAYER.speed * (1 + 0.06 * this.up.speed) * this.B.speedMul *
+      return C.PLAYER.speed * (1 + this.upBonus('speed')) * this.B.speedMul *
         (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1) * (this.slowT > 0 ? 0.55 : 1);
     }
 
@@ -125,8 +127,8 @@
         if (this.heat >= 1) { this.overheat = true; ZS.Audio.play('overheat'); game.fx.burst(this.x, this.y, 10, '#d8d8d8'); game.fx.text(this.x, this.y - 12, 'OVERHEAT!', '#ff7a30'); }
       } else if (w.fuel) this.mag[this.cur] = Math.max(0, this.mag[this.cur] - w.fuel);
       else this.mag[this.cur]--;
-      this.cool = w.interval / (1 + 0.1 * this.up.rate) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
-      const dmg = w.dmg * (1 + 0.12 * this.up.damage) * this.B.damageMul;
+      this.cool = w.interval / (1 + this.upBonus('rate')) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
+      const dmg = w.dmg * (1 + this.upBonus('damage')) * this.B.damageMul;
       // Special rounds: one per shot, for ordinary guns only.
       let sp = null;
       if (this.special && !w.heat && !w.flame && !w.explosive) {
@@ -160,7 +162,7 @@
       const k = this.cur;
       if (C.WEAPONS[k].heat || C.WEAPONS[k].flame) return;
       if (this.mag[k] >= this.magSize(k) || this.reserve[k] <= 0) return;
-      const mul = (1 - 0.12 * this.up.reload) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
+      const mul = (1 - this.upBonus('reload')) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
       this.reloadDur = Math.max(0.25, C.WEAPONS[k].reload * mul);
       this.reloadT = this.reloadDur;
       ZS.Audio.play('reload');

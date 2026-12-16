@@ -165,3 +165,6 @@ Log in, open Log in / Register (your account page) and enter the secret code in 
 
 ## v2.10.0
 Map polish (clumpy ground, tufts, pebbles, road wear, softer shadows; texture only, layout unchanged), up to 5 admin announcements with per-item remove, smaller shop buttons, smaller admin button at the bottom of the account page, clearer panel borders.
+
+## v2.11.0
+Upgrade limits raised (Vitality 10, Firepower 10, Trigger Finger 8, Quick Hands 7, Fleet Foot 6, Extended Mags 6, Scavenger 4); levels past the old limit give a smaller bonus (`per2`/`soft` in `config.js`). Riot zombies have a full armour sprite and shield sparks.

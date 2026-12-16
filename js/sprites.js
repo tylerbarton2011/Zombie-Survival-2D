@@ -93,8 +93,23 @@
       extra: (g, p, c) => { p('#e8e8a0', c - 4, c - 3, 2, 2); p('#d06060', c - 1, c + 3, 2, 2); p('#e8e8a0', c - 5, c + 2, 2, 2); p('#d06060', c + 1, c - 5, 2, 2); p('#e8e8a0', c - 2, c, 2, 2); },
     },
     riot: {
-      size: 20, skin: '#8a9a7a', shirt: '#4a5058', shade: '#33383e', hair: '#2a2f36', boot: '#22262a', tw: 8, th: 12, foot: 5, al: 5, at: 2, hw: 7, stride: 1,
-      extra: (g, p, c) => { p('#5a6068', c - 2, c - 4, 6, 8); p('#9aa6b0', c + 4, c - 4, 2, 8); p('#c8d0d8', c + 7, c - 7, 2, 14); p('#6a727a', c + 7, c - 7, 2, 2); p('#6a727a', c + 7, c + 5, 2, 2); },
+      size: 22, skin: '#8a9a7a', shirt: '#4a5058', shade: '#33383e', hair: '#2a2f36', boot: '#22262a', tw: 8, th: 12, foot: 5, al: 5, at: 2, hw: 7, stride: 1,
+      extra: (g, p, c) => {
+        // Body armour: strapped chest plate with rivets, shoulder pauldrons, knee/elbow guards
+        p('#1c2024', c - 4, c - 5, 8, 10); p('#6a727c', c - 3, c - 4, 6, 8); p('#8a949e', c - 3, c - 4, 6, 1); p('#4a5058', c - 3, c + 3, 6, 1); p('#2a2f36', c - 1, c - 4, 1, 8);
+        p('#c8cfd6', c - 3, c - 3, 1, 1); p('#c8cfd6', c - 3, c + 2, 1, 1); p('#c8cfd6', c + 2, c - 3, 1, 1); p('#c8cfd6', c + 2, c + 2, 1, 1);
+        p('#1c2024', c - 3, c - 6, 6, 3); p('#7a848e', c - 3, c - 6, 5, 2); p('#aeb8c2', c - 3, c - 6, 5, 1);   // upper pauldron
+        p('#1c2024', c - 3, c + 3, 6, 3); p('#7a848e', c - 3, c + 3, 5, 2); p('#4a5058', c - 3, c + 4, 5, 1);   // lower pauldron
+        p('#2a2f36', c - 5, c - 1, 2, 3); // belt / straps
+        // Helmet with face visor (over the head)
+        p('#1c2024', c - 2, c - 4, 7, 8); p('#59636d', c - 1, c - 3, 6, 6); p('#9aa6b0', c - 1, c - 3, 5, 1); p('#3c444c', c - 1, c + 2, 6, 1);
+        p('#0c0f12', c + 3, c - 2, 2, 4); p('#ff3a2a', c + 4, c - 1, 1, 1); p('#ff3a2a', c + 4, c + 1, 1, 1);   // dark visor, red eyes behind it
+        // Riot shield held out front: steel face, bright rim, rivets, dents and scratches, hazard stripe
+        p('#1a1e22', c + 5, c - 9, 5, 18); p('#8c98a4', c + 6, c - 8, 3, 16); p('#b6c2cc', c + 6, c - 8, 1, 16); p('#e4ecf2', c + 6, c - 8, 1, 3);
+        p('#5c6670', c + 8, c - 8, 1, 16); p('#c8a43a', c + 7, c - 2, 1, 4); p('#2a2f36', c + 7, c - 1, 1, 2);
+        p('#4a545e', c + 7, c - 6, 1, 1); p('#4a545e', c + 8, c + 4, 1, 2); p('#d8e0e8', c + 7, c + 6, 1, 1); p('#3a424a', c + 6, c + 1, 1, 1);
+        p('#d0d8e0', c + 6, c - 8, 1, 1); p('#d0d8e0', c + 6, c + 7, 1, 1); p('#d0d8e0', c + 8, c - 8, 1, 1); p('#d0d8e0', c + 8, c + 7, 1, 1);
+      },
     },
     screamer: {
       size: 16, skin: '#cfd2bc', shirt: '#5a4a6a', shade: '#3e3250', hair: '#2a2a2a', boot: '#2a2a2a', tw: 5, th: 9, foot: 4, al: 3, at: 2, hw: 6, stride: 1,

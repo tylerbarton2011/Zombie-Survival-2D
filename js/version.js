@@ -2,8 +2,12 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.10.0';
+  ZS.VERSION = '2.11.0';
   ZS.CHANGELOG = [
+    { v: '2.11.0', name: 'More upgrades, real armour', notes: [
+      'Upgrade levels raised: Vitality 10, Firepower 10, Trigger Finger 8, Quick Hands 7, Fleet Foot 6, Extended Mags 6, Scavenger 4. Levels past the old limit give a smaller bonus so late waves stay fair.',
+      'Riot zombies now wear proper armour: helmet and visor, plated chest and shoulders, and a scratched steel shield. Shots bounce off the shield with sparks.',
+    ] },
     { v: '2.10.0', name: 'Map polish', notes: [
       'Survival maps have richer ground: clumpy grass and dirt, tufts, pebbles, grimy roads with tyre tracks, oil and weeds, and softer shadows.',
       'Admins can post up to 5 announcements and remove each one.',

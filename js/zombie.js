@@ -284,17 +284,23 @@
     }
 
     damage(amount, game, angle, opts) {
+      let blocked = false;
       if (game.mode === 'base' && ZS.Base.lit(this.x, this.y)) amount *= 1.25;
       if (this.armor && !(opts && (opts.armorPierce || opts.silent))) { // riot armour: strong from the front, weak from behind
         const front = Math.cos(angle - (this.angle + Math.PI)) > 0.4;
         amount *= front ? 0.2 : 1.5;
-        if (front) game.fx.burst(this.x + Math.cos(this.angle) * this.radius, this.y + Math.sin(this.angle) * this.radius, 2, '#d6dce2');
+        if (front) { // shot rings off the shield: bright sparks fly back the way it came
+          const sx = this.x + Math.cos(this.angle) * (this.radius + 2), sy = this.y + Math.sin(this.angle) * (this.radius + 2);
+          game.fx.spark(sx, sy, Math.cos(angle + Math.PI), Math.sin(angle + Math.PI), 5, '#fff2b0'); game.fx.spark(sx, sy, Math.cos(angle + Math.PI), Math.sin(angle + Math.PI), 3, '#d6dce2');
+          if (!(opts && opts.silent)) ZS.Audio.play('clang');
+          blocked = true;
+        }
       }
       this.hp -= amount; this.flashT = 0.07;
       if (ZS.Settings.v.dmgNums && !(opts && opts.silent)) game.fx.dmgNum(this.x, this.y - this.radius, amount, this.id);
       const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
       this.kx += Math.cos(angle) * kb; this.ky += Math.sin(angle) * kb;
-      if (!(opts && opts.silent)) {
+      if (!(opts && opts.silent) && !blocked) {
         game.fx.blood(this.x, this.y, angle, Math.min(8, 2 + Math.floor(amount / 12)), this.type === 'spitter' ? 'acid' : 'blood');
         ZS.Audio.play('hit');
       }
