@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.11.1';
+  ZS.VERSION = '2.12.0';
   ZS.CHANGELOG = [
+    { v: '2.12.0', name: 'Traps and turrets', notes: [
+      'New shop items: Barbed Wire, Spike Strip, Fire Barrel and a placeable Auto Turret. Press T to place the selected one and C to switch.',
+      'Wire slows and cuts zombies, spikes stab them, barrels burst into flames when they get close, and turrets shoot until their ammo runs out.',
+      'Works in multiplayer too. Not used in Base Defence, which has its own structures.',
+    ] },
     { v: '2.11.1', name: 'Seasonal hats', notes: [
       'Seasonal zombie hats redrawn as proper little items: knitted beanie, Santa hat, pumpkin, flower crown, sunglasses and leaf cap.',
       'New Settings option, Zombie hats, to turn just the hats off.',

@@ -15,7 +15,7 @@
       const p = g.player;
       g.wave = this.level; g.waveState = 'sandbox'; g.spawnQueue = []; g.bossType = null; g.bossT = 0; g.coins = 99999;
       C.WEAPON_ORDER.forEach((k) => { p.owned[k] = true; p.mag[k] = p.magSize(k); p.reserve[k] = C.WEAPONS[k].maxReserve || 0; });
-      p.items.grenade = 9; p.items.mine = 9; C.SPECIAL_ORDER.forEach((k) => { p.spec[k] = C.SPECIAL[k].max; });
+      p.items.grenade = 9; p.items.mine = 9; C.TRAP_ORDER.forEach((k) => { p.items[k] = C.TRAPS[k].max; }); C.SPECIAL_ORDER.forEach((k) => { p.spec[k] = C.SPECIAL[k].max; });
       this.build(); this.open = true; this.refresh();
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
     },
@@ -114,7 +114,7 @@
       g.addPickup('fuel', p.x + 14, p.y + 10, { v: C.FUEL.canister, life: 60 });
       g.addPickup('grenade', p.x - 14, p.y - 12, { life: 60 });
       g.addPickup('mine', p.x + 14, p.y - 12, { life: 60 });
-      p.items.grenade = Math.max(p.items.grenade, 9); p.items.mine = Math.max(p.items.mine, 9);
+      p.items.grenade = Math.max(p.items.grenade, 9); p.items.mine = Math.max(p.items.mine, 9); C.TRAP_ORDER.forEach((k) => { p.items[k] = Math.max(p.items[k] || 0, C.TRAPS[k].max); });
     },
     moveToCursor() { const g = ZS.Game, p = g.player, x = g.mouseWorldX(), y = g.mouseWorldY(); if (World.isFree(x, y, p.radius || 5)) { p.x = x; p.y = y; } },
 
@@ -134,7 +134,7 @@
         const k = p.cur, w = C.WEAPONS[k];
         p.mag[k] = p.magSize(k); if (w.maxReserve) p.reserve[k] = w.maxReserve;
         p.heat = 0; p.overheat = false; C.SPECIAL_ORDER.forEach((k) => { p.spec[k] = C.SPECIAL[k].max; });
-        p.items.grenade = Math.max(p.items.grenade, 9); p.items.mine = Math.max(p.items.mine, 9);
+        p.items.grenade = Math.max(p.items.grenade, 9); p.items.mine = Math.max(p.items.mine, 9); C.TRAP_ORDER.forEach((k) => { p.items[k] = Math.max(p.items[k] || 0, C.TRAPS[k].max); });
       }
       g.coins = 99999;
       if (p.dead) {

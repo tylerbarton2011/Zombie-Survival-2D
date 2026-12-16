@@ -27,6 +27,8 @@
           else if (code === 'KeyB') p.cycleSpecial();
           else if (code === 'KeyG') Game.useGrenade();
           else if (code === 'KeyF') Game.plantMine();
+          else if (code === 'KeyT') Game.placeTrap();
+          else if (code === 'KeyC') Game.cycleTrap();
           else if (code === 'KeyQ') p.useAbility(0, Game);
           else if (code === 'KeyE') p.useAbility(1, Game);
           else if (/^Digit[1-9]$/.test(code)) p.weaponAt(Number(code.slice(5)) - 1);

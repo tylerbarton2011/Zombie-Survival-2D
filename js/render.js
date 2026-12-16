@@ -37,6 +37,7 @@
     if (this.mode === 'base') ZS.Base.draw(ctx, camX, camY, vw, vh, this, performance.now() / 1000);
     this.drawPickups(ctx, camX, camY);
     this.drawMines(ctx, camX, camY);
+    this.drawTraps(ctx, camX, camY);
     this.drawScenery(ctx, camX, camY, p);
     World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
     this.drawBullets(ctx, camX, camY);

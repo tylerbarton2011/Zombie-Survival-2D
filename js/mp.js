@@ -354,7 +354,7 @@
       if (g.mp && g.mp.role === 'host') this.unhookEffects(g);
       ZS.Base.clear(); g.buildOn = false; ZS.Coop.clear();
       g.mp = null; g.players = g.player ? [g.player] : [];
-      g.zombies = []; g.bullets = []; g.pickups = []; g.mines = []; g.grenades = []; g.spits = [];
+      g.zombies = []; g.bullets = []; g.pickups = []; g.mines = []; g.traps = []; g.grenades = []; g.spits = [];
       g.state = 'menu'; ZS.Input.reset(); document.body.classList.remove('in-game');
     },
     async backToLobby() {
@@ -398,8 +398,9 @@
           else if (m.e === 'sp') p.cycleSpecial();
           else if (m.e === 'g') g.useGrenadeFor(p, p.ctl.ax, p.ctl.ay);
           else if (m.e === 'f') g.plantMineFor(p);
+          else if (m.e === 't') g.placeTrapFor(p, String(m.v || ''));
         } else if (m.t === 'buy' && p && (g.state === 'shop' || g.mode === 'base')) {
-          if (['upgrade', 'weapon', 'ammo', 'heal', 'special'].includes(m.kind)) g.buyFor(p, m.kind, String(m.id || ''));
+          if (['upgrade', 'weapon', 'ammo', 'heal', 'special', 'trap'].includes(m.kind)) g.buyFor(p, m.kind, String(m.id || ''));
         } else if (m.t === 'bd' && p && g.mode === 'base') {
           let r;
           if (m.op === 'start') r = { ok: false, err: 'Only the host starts waves' };
@@ -469,6 +470,7 @@
         sp: g.spits.map((s) => [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy)]),
         gr: g.grenades.map((o) => [r1(o.x), r1(o.y), r1(o.h || 0)]),
         mn: g.mines.map((o) => [r1(o.x), r1(o.y), o.armed ? 1 : 0]),
+        tp: g.traps.map((o) => [o.k, r1(o.x), r1(o.y), r2(o.aim || 0), o.k === 'turret' ? o.ammo : o.k === 'wire' ? Math.round(o.hp) : o.k === 'spike' ? o.uses : Math.round(o.burning * 10), o.recoil > 0 ? 1 : 0]),
       };
     },
     meBlock(p) {
@@ -536,6 +538,7 @@
       g.bullets = s.b.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3], color: r[4] }));
       g.spits = s.sp.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3] }));
       g.grenades = s.gr.map((r) => ({ x: r[0], y: r[1], h: r[2] }));
+      g.traps = (s.tp || []).map((r) => ({ k: r[0], x: r[1], y: r[2], aim: r[3], ammo: r[4], hp: r[4], uses: r[4], burning: r[0] === 'barrel' ? r[4] / 10 : 0, recoil: r[5] ? 0.05 : 0 }));
       g.mines = s.mn.map((r) => ({ x: r[0], y: r[1], armed: !!r[2], blink: performance.now() / 1000 }));
       const pseen = {};
       s.pk.forEach((r) => {

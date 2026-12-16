@@ -5,7 +5,7 @@
 
   class Player {
     constructor(x, y, build) {
-      this.items = { grenade: 0, mine: 0 };
+      this.items = { grenade: 0, mine: 0, wire: 0, spike: 0, barrel: 0, turret: 0 };
       this.spec = { inc: 0, ap: 0, exp: 0 }; this.special = null; // special rounds in stock, and the type loaded now
       this.regenDelay = 0; this.regen = false;
       this.id = ''; this.ctl = null; this.coins = 0; // ctl: remote input source (multiplayer host)

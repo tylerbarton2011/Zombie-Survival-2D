@@ -341,6 +341,10 @@
 
       const sl = $('shop-supplies'); sl.innerHTML = '';
       sl.appendChild(item('Medical Kit', 'Restore full health (' + Math.ceil(p.hp) + '/' + p.maxHp + ')', C.HEAL_PRICE, 0, p.hp >= p.maxHp, G.coins >= C.HEAL_PRICE, () => G.buy('heal'), 'FULL'));
+      if (G.mode !== 'base') C.TRAP_ORDER.forEach((k) => {
+        const d = C.TRAPS[k];
+        sl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press T to place, C to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
+      });
       C.SPECIAL_ORDER.forEach((k) => {
         const s = C.SPECIAL[k];
         sl.appendChild(item(s.name + ' Rounds', s.desc + ' (' + p.spec[k] + '/' + s.max + '). Press B to switch', s.price, 0, p.spec[k] >= s.max, G.coins >= s.price, () => G.buy('special', k), 'FULL'));
@@ -430,6 +434,10 @@
         if (c['it' + id] !== n) { c['it' + id] = n; el.querySelector('span').textContent = n; el.classList.toggle('has', n > 0); }
       });
 
+      { // selected trap
+        const tid = G.selectedTrap(), tn = p.items[tid] || 0, el = $('it-trap'), key = tid + tn + (G.mode === 'base');
+        if (c.ittrap !== key) { c.ittrap = key; el.querySelector('i').textContent = C.TRAPS[tid].name; el.querySelector('span').textContent = tn; el.classList.toggle('has', tn > 0); el.style.display = G.mode === 'base' ? 'none' : ''; }
+      }
       const k = p.cur, w = C.WEAPONS[k];
       let ammo, warn;
       if (w.heat) { const n = Math.round(p.heat * 10); ammo = p.overheat ? 'OVERHEATED' : 'HEAT ' + '\u25A0'.repeat(n) + '\u25A1'.repeat(10 - n); warn = p.overheat || p.heat > 0.8; }

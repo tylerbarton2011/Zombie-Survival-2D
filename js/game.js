@@ -102,7 +102,7 @@
       if (this.daily) ZS.Daily.afterPlayer(this);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
       this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
@@ -262,6 +262,11 @@
         p.up[id]++;
         if (id === 'health') { p.maxHp += 25; p.heal(25); }
         ok = true;
+      } else if (kind === 'trap') {
+        const d = C.TRAPS[id]; if (!d || this.mode === 'base') return false;
+        cost = d.price;
+        if (p.items[id] >= d.max || p.coins < cost) return false;
+        p.items[id]++; ok = true;
       } else if (kind === 'weapon') {
         const w = C.WEAPONS[id]; cost = w.price;
         if (p.owned[id] || p.coins < cost) return false;
@@ -322,6 +327,7 @@
       this.updateBullets(dt);
       this.updateProjectiles(dt);
       this.updateMines(dt);
+      this.updateTraps(dt);
       this.updatePickups(dt);
       this.fx.update(dt);
       this.updateCamera(dt);
