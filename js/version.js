@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.7.0';
+  ZS.VERSION = '2.8.0';
   ZS.CHANGELOG = [
+    { v: '2.8.0', name: 'Seasons', notes: [
+      'The game now follows the calendar: Winter (Dec-Feb) has snow, Spring (Mar-May) has petals and showers, Summer (Jun-Aug) has warm light and heat dust, Autumn (Sep-Nov) has falling leaves.',
+      'Halloween week (24-31 Oct) and Christmas week (20-27 Dec) get their own look, and some zombies wear seasonal hats.',
+      'Looks only: nothing changes your score or the leaderboard. Switch it off in Settings, or preview a season in Sandbox.',
+    ] },
     { v: '2.7.0', name: 'Ideas get a status', notes: [
       'Ideas in the suggestion box can now be marked PLANNED or DONE, so you can see what is coming.',
     ] },
@@ -93,7 +98,8 @@
   function esc(s) { return String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
   document.addEventListener('DOMContentLoaded', () => {
     const tag = document.getElementById('menu-version');
-    if (tag) tag.textContent = 'v' + ZS.VERSION;
+    ZS.setVersionLabel = () => { if (tag) tag.textContent = 'v' + ZS.VERSION + (ZS.Season && ZS.Season.name() ? '  -  ' + ZS.Season.name().toUpperCase() : ''); };
+    ZS.setVersionLabel();
     const box = document.getElementById('notes-list');
     if (box) {
       box.innerHTML = ZS.CHANGELOG.map((e, i) =>

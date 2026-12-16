@@ -180,6 +180,7 @@
       sc.lights.forEach((L) => { const fl = L.fl > 3 ? 0.75 + 0.25 * Math.sin(t * 9 + Math.sin(t * 3.1) * 3) * Math.sin(t * 4.3) : 0.88 + 0.12 * Math.sin(t * (1 + L.fl) + L.x); g.globalAlpha = alpha * fl * 0.9; glowSpot(g, L.x, L.y, L.r, L.rgb, L.a); });
       g.globalCompositeOperation = 'source-over';
       g.globalAlpha = alpha * Math.min(1, sc.dust); dust.forEach((d) => { const x = (d.x + t * 6 * d.v) % W, y = (d.y + Math.sin(t * 0.5 + d.ph) * 6 + t * 1.5 * d.v) % H; g.fillStyle = 'rgba(214,200,160,' + (d.a * (0.6 + 0.4 * Math.sin(t * 1.3 + d.ph))) + ')'; g.fillRect(x | 0, y | 0, 1, 1); });
+      if (ZS.Season) { g.globalAlpha = alpha; ZS.Season.draw(g, W, H, t, 1); }
       g.globalAlpha = 1;
     },
     frame(ts) {

@@ -63,6 +63,9 @@
         const b = mk('button', 'sb-btn', t); b.addEventListener('click', fn); ac.appendChild(b);
       });
       root.appendChild(ac);
+      const sb = mk('button', 'sb-btn wide', 'Season: Auto'); sb.id = 'sb-season'; sb.style.marginTop = '4px';
+      sb.addEventListener('click', () => { const S = ZS.Season, o = S.ORDER, i = S.override ? o.indexOf(S.override) : -1; S.override = i + 1 < o.length ? o[i + 1] : null; this.refresh(); });
+      root.appendChild(sb);
       root.appendChild(mk('div', 'sb-hint', 'Z spawn at cursor, K clear, H heal, Tab hide panel. Nothing is saved or scored.'));
       root.addEventListener('click', (e) => { if (e.target.blur) e.target.blur(); });
       $('hud').appendChild(root);
@@ -72,7 +75,7 @@
       root.querySelectorAll('[data-t]').forEach((b) => b.classList.toggle('on', b.dataset.t === this.type));
       root.querySelectorAll('[data-n]').forEach((b) => b.classList.toggle('on', Number(b.dataset.n) === this.count));
       root.querySelectorAll('[data-k]').forEach((b) => b.classList.toggle('on', !!this[b.dataset.k]));
-      $('sb-level').textContent = this.level;
+      $('sb-level').textContent = this.level; $('sb-season').textContent = 'Season: ' + (ZS.Season.override ? ZS.Season.LOOK[ZS.Season.override].name : 'Auto' + (ZS.Season.name() ? ' (' + ZS.Season.name() + ')' : ''));
       const show = this.open && ZS.Game.sandbox; root.style.display = show ? 'block' : 'none'; document.body.classList.toggle('sb-open', !!show);
     },
     toggle() { this.open = !this.open; this.refresh(); },

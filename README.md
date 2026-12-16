@@ -156,3 +156,6 @@ Incendiary, Armour-Piercing and Explosive rounds (`C.SPECIAL`), bought in the sh
 
 ## Suggestion box moderation (v2.7.0)
 Open `/admin` on the site and enter the key from the `ADMIN_KEY` environment variable (set it in Vercel, 8+ characters, then redeploy). You can mark ideas New / Planned / Done, clear reports, or delete ideas. Players see Planned and Done badges.
+
+## Seasons (v2.8.0)
+`js/season.js` picks a look from the date: Winter Dec-Feb, Spring Mar-May, Summer Jun-Aug, Autumn Sep-Nov, plus Halloween (24-31 Oct) and Christmas (20-27 Dec). Cosmetic only. Add `?season=winter` (or spring, summer, autumn, halloween, christmas) to the address to preview one. Seasons follow the calendar of the Northern Hemisphere. Can be turned off in Settings.

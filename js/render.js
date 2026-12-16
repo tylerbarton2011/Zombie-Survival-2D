@@ -27,6 +27,7 @@
       World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
       World.drawRoofs(ctx, camX, camY, vw, vh);
       this.drawAtmosphere(ctx);
+    ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1);
       return;
     }
 

@@ -313,6 +313,7 @@
       if (this.type === 'bloater') { const s = 1 + 0.07 * Math.sin(this.anim * 0.8); ctx.scale(s, s); }
       ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
       ctx.restore();
+      ZS.Season.accessory(ctx, this, x, y);
       if (this.boss && this.wind > 0) { ctx.fillStyle = 'rgba(255,50,30,' + (0.18 + 0.15 * Math.sin(performance.now() / 60)) + ')'; ctx.beginPath(); ctx.arc(x, y, this.radius + 5, 0, 6.283); ctx.fill(); }
       if (this.boss && this.enraged) { ctx.strokeStyle = 'rgba(255,60,30,0.7)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, this.radius + 3, 0, 6.283); ctx.stroke(); }
       // Spitter wind-up telegraph and stun marker.
