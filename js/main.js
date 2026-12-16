@@ -24,6 +24,7 @@
           if (Game.mode === 'base' && ZS.Base.onKey(code)) return;
           if (code === 'Escape' || code === 'KeyP') Game.togglePause();
           else if (code === 'KeyR') p.startReload();
+          else if (code === 'KeyB') p.cycleSpecial();
           else if (code === 'KeyG') Game.useGrenade();
           else if (code === 'KeyF') Game.plantMine();
           else if (code === 'KeyQ') p.useAbility(0, Game);

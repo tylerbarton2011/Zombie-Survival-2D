@@ -57,15 +57,15 @@
       },
       // No ammo at all: it builds up heat and locks for a couple of seconds when it overheats.
       minigun: {
-        name: 'Minigun', dmg: 8, interval: 0.05, mag: 1, reload: 0, spread: 0.13, heat: true, heatPerShot: 0.0167,
+        name: 'Minigun', dmg: 8, interval: 0.05, mag: 1, reload: 0, spread: 0.13, heat: true, heatPerShot: 0.0125,
         pellets: 1, speed: 430, life: 0.65, auto: true, price: 1200,
         startReserve: 0, maxReserve: 0, pickup: 0, ammoPrice: 0,
         kick: 2, shake: 0.6, muzzle: 20, color: '#ffe9a0',
       },
       // Burns on fuel (the tank counts down in "mag"). Canisters drop from big zombies and bosses.
       flamethrower: {
-        name: 'Flamethrower', dmg: 3, interval: 0.07, mag: 100, reload: 0, spread: 0.2, flame: true, fuel: 0.7, burnDps: 7, burnTime: 3,
-        pellets: 2, speed: 190, life: 0.4, auto: true, price: 800,
+        name: 'Flamethrower', dmg: 3.6, interval: 0.07, mag: 100, reload: 0, spread: 0.27, flame: true, fuel: 0.7, burnDps: 8.5, burnTime: 3,
+        pellets: 2, speed: 190, life: 0.44, auto: true, price: 800,
         startReserve: 0, maxReserve: 0, pickup: 0, ammoPrice: 60,
         kick: 1, shake: 0.3, muzzle: 14, color: 'flame',
       },
@@ -95,6 +95,14 @@
       boss3: { name: 'The Howler', hp: 4200, speed: 24, dmg: 34, radius: 11, coins: [320, 400], score: 3000, boss: true },
       boss4: { name: 'The Juggernaut', hp: 5600, speed: 17, dmg: 40, radius: 15, coins: [420, 520], score: 4000, boss: true },
       boss5: { name: 'Patient Zero', hp: 8000, speed: 23, dmg: 44, radius: 13, coins: [600, 800], score: 6000, boss: true },
+    },
+
+    // Special rounds: bought in the shop as extra stock, switched with B. One round is used per shot (not for the minigun, flamethrower or rockets).
+    SPECIAL_ORDER: ['inc', 'ap', 'exp'],
+    SPECIAL: {
+      inc: { name: 'Incendiary', n: 30, price: 60, max: 90, color: '#ff8a30', desc: 'Sets zombies on fire' },
+      ap: { name: 'Armour-Piercing', n: 30, price: 80, max: 90, color: '#7fd0ff', desc: 'Passes through 3 zombies, ignores riot armour' },
+      exp: { name: 'Explosive', n: 20, price: 110, max: 60, color: '#ffd040', desc: 'Small blast where it hits' },
     },
 
     // A boss arrives every 10th wave of Survival, up to wave 50. Each has two attacks; every attack shows a warning first.

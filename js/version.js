@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.5.0';
+  ZS.VERSION = '2.6.0';
   ZS.CHANGELOG = [
+    { v: '2.6.0', name: 'Special ammo and gun buffs', notes: [
+      'Three special rounds in the shop: Incendiary (sets zombies on fire), Armour-Piercing (goes through 3 zombies and ignores riot armour) and Explosive (small blast). Press B to switch. One round per shot.',
+      'Flamethrower buffed: wider flame, more damage and stronger burn.',
+      'Minigun buffed: it takes noticeably longer to overheat.',
+    ] },
     { v: '2.5.0', name: 'New enemies and mid-bosses', notes: [
       'Riot zombies (wave 9+): armoured from the front. Shoot them in the back. Explosions and flames ignore the armour.',
       'Leapers (wave 7+): they crouch, then pounce at you. Dodge sideways.',

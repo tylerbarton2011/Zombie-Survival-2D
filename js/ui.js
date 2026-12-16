@@ -338,6 +338,10 @@
 
       const sl = $('shop-supplies'); sl.innerHTML = '';
       sl.appendChild(item('Medical Kit', 'Restore full health (' + Math.ceil(p.hp) + '/' + p.maxHp + ')', C.HEAL_PRICE, 0, p.hp >= p.maxHp, G.coins >= C.HEAL_PRICE, () => G.buy('heal'), 'FULL'));
+      C.SPECIAL_ORDER.forEach((k) => {
+        const s = C.SPECIAL[k];
+        sl.appendChild(item(s.name + ' Rounds', s.desc + ' (' + p.spec[k] + '/' + s.max + '). Press B to switch', s.price, 0, p.spec[k] >= s.max, G.coins >= s.price, () => G.buy('special', k), 'FULL'));
+      });
       C.WEAPON_ORDER.forEach((k) => {
         if (!p.owned[k] || C.WEAPONS[k].heat) return;
         const w = C.WEAPONS[k];
@@ -439,7 +443,9 @@
         set('boss-name', C.ZOMBIES[boss.type].name.toUpperCase() + (boss.enraged ? '  (ENRAGED)' : ''));
         $('boss-fill').style.width = Math.max(0, Math.round(100 * boss.hp / boss.maxHp)) + '%';
       } else bb.classList.remove('show');
-      set('ammo-name', w.name);
+      const sp = p.special && !w.heat && !w.flame && !w.explosive ? p.special : null;
+      set('ammo-name', sp ? w.name + ' - ' + C.SPECIAL[sp].name + ' x' + p.spec[sp] : w.name);
+      $('ammo-name').style.color = sp ? C.SPECIAL[sp].color : '';
       C.WEAPON_ORDER.forEach((id) => {
         const el = $('slot-' + id);
         el.classList.toggle('owned', p.owned[id]);

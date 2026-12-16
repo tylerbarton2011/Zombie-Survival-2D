@@ -150,3 +150,6 @@ Singleplayer only: Play > Sandbox. No waves, score, leaderboard or achievements.
 
 ## New enemies and mid-bosses (v2.5.0)
 Riot (front armour), Leaper (pounce) and Screamer (enrages nearby zombies) join Survival waves; Base Defence is unchanged. Mid-bosses `mb1`-`mb5` arrive on waves 5, 15, 25, 35 and 45 (`C.BOSS_WAVES`). Bosses can use the new `leap` attack.
+
+## Special ammo and buffs (v2.6.0)
+Incendiary, Armour-Piercing and Explosive rounds (`C.SPECIAL`), bought in the shop and switched with B. Flamethrower: wider and stronger. Minigun: heats up about 25% slower.

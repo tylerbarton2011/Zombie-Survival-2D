@@ -277,6 +277,10 @@
           if (!p.owned[id] || p.reserve[id] >= w.maxReserve || p.coins < cost) return false;
           p.reserve[id] = w.maxReserve; ok = true;
         }
+      } else if (kind === 'special') {
+        const s = C.SPECIAL[id]; if (!s) return false; cost = s.price;
+        if (p.spec[id] >= s.max || p.coins < cost) return false;
+        p.spec[id] = Math.min(s.max, p.spec[id] + s.n); ok = true;
       } else if (kind === 'heal') {
         cost = C.HEAL_PRICE;
         if (p.hp >= p.maxHp || p.coins < cost) return false;
@@ -624,10 +628,10 @@
           for (let j = 0; j < zs.length; j++) {
             const z = zs[j];
             if (z.dead || (b.hitSet && b.hitSet.has(z))) continue;
-            const dx = z.x - b.x, dy = z.y - b.y, r = z.radius + 1;
+            const dx = z.x - b.x, dy = z.y - b.y, r = z.radius + (b.flame ? 3 : 1);
             if (dx * dx + dy * dy < r * r) {
               if (b.flame) { z.damage(b.dmg, this, Math.atan2(b.vy, b.vx), { knock: 0, silent: true }); z.burnT = b.burnT; z.burnDps = b.burnDps; }
-              else z.damage(b.dmg, this, Math.atan2(b.vy, b.vx));
+              else { z.damage(b.dmg, this, Math.atan2(b.vy, b.vx), b.ap ? { armorPierce: true } : undefined); if (b.inc) { z.burnT = b.burnT; z.burnDps = b.burnDps; } }
               this.stats.hits++;
               if (b.explosive) { this.explode(b.x, b.y, b.explosive.radius, b.explosive.dmg, { skip: z }); dead = true; break; }
               if (b.pierce > 0) {

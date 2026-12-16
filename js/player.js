@@ -6,6 +6,7 @@
   class Player {
     constructor(x, y, build) {
       this.items = { grenade: 0, mine: 0 };
+      this.spec = { inc: 0, ap: 0, exp: 0 }; this.special = null; // special rounds in stock, and the type loaded now
       this.regenDelay = 0; this.regen = false;
       this.id = ''; this.ctl = null; this.coins = 0; // ctl: remote input source (multiplayer host)
       this.build = build || 'medium';
@@ -126,6 +127,12 @@
       else this.mag[this.cur]--;
       this.cool = w.interval / (1 + 0.1 * this.up.rate) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
       const dmg = w.dmg * (1 + 0.12 * this.up.damage) * this.B.damageMul;
+      // Special rounds: one per shot, for ordinary guns only.
+      let sp = null;
+      if (this.special && !w.heat && !w.flame && !w.explosive) {
+        if (this.spec[this.special] > 0) { sp = this.special; this.spec[sp]--; if (this.spec[sp] <= 0) { this.spec[sp] = 0; this.special = null; if (this === game.player) game.fx.text(this.x, this.y - 12, 'OUT OF ' + C.SPECIAL[sp].name.toUpperCase(), '#ffb060'); } }
+        else this.special = null;
+      }
       const cos = Math.cos(this.angle), sin = Math.sin(this.angle);
       const mo = w.muzzle * this.B.scale;
       const mx = this.x + cos * mo - sin * 0.5, my = this.y + sin * mo + cos * 0.5;
@@ -135,7 +142,7 @@
         const s = w.speed * (0.92 + Math.random() * 0.16);
         game.bullets.push({
           x: mx, y: my, px: mx, py: my, vx: Math.cos(a) * s, vy: Math.sin(a) * s, dmg, life: w.life,
-          color: w.color, pierce: w.flame ? 99 : (w.pierce || 0), explosive: w.explosive || null, hitSet: null, flame: !!w.flame, burnT: w.burnTime || 0, burnDps: w.burnDps || 0,
+          color: sp ? C.SPECIAL[sp].color : w.color, pierce: w.flame ? 99 : sp === 'ap' ? Math.max(3, w.pierce || 0) : (w.pierce || 0), explosive: sp === 'exp' ? { radius: 20, dmg: Math.max(30, dmg * 1.4) } : (w.explosive || null), hitSet: null, flame: !!w.flame, burnT: sp === 'inc' ? 3 : (w.burnTime || 0), burnDps: sp === 'inc' ? 6 : (w.burnDps || 0), ap: sp === 'ap', inc: sp === 'inc',
         });
       }
       this.kx -= cos * w.kick * this.B.knockMul; this.ky -= sin * w.kick * this.B.knockMul;
@@ -181,6 +188,14 @@
       if (order.length < 2) return;
       const i = order.indexOf(this.cur);
       this.setWeapon(order[(i + dir + order.length) % order.length]);
+    }
+
+    // B: cycle through plain rounds and whichever special rounds you have in stock.
+    cycleSpecial() {
+      const opts = [null].concat(C.SPECIAL_ORDER.filter((k) => this.spec[k] > 0));
+      if (opts.length < 2) { if (this === ZS.Game.player) ZS.Audio.play('empty'); return; }
+      this.special = opts[(opts.indexOf(this.special) + 1) % opts.length];
+      if (this === ZS.Game.player) ZS.Audio.play('click');
     }
 
     heal(n) { this.hp = Math.min(this.maxHp, this.hp + n); }
