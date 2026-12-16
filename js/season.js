@@ -75,17 +75,39 @@
       }
     },
 
-    // A small seasonal hat or accessory on some zombies. x, y is the zombie's centre on screen.
+    // A small seasonal hat or accessory on some zombies, drawn pixel by pixel on the head and turned with the zombie.
     accessory(ctx, z, x, y) {
       if (z.boss) return;
+      if (ZS.Settings && ZS.Settings.v.hats === false) return;
       const id = this.id(); if (!id || (Math.imul(z.id | 0, 2654435761) >>> 0) % 3 !== 0) return;
-      const r = Math.max(2.5, z.radius * 0.5);
-      if (id === 'christmas') { ctx.fillStyle = '#b02020'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#f2f2f2'; ctx.fillRect(x - 1, y + r - 1, 3, 2); ctx.beginPath(); ctx.arc(x + 1, y + r + 1, 1.2, 0, 6.283); ctx.fill(); }
-      else if (id === 'winter') { ctx.fillStyle = '#4a78b8'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#e8eef8'; ctx.fillRect(x - 1, y - 1, 2, 2); }
-      else if (id === 'halloween') { ctx.fillStyle = '#e8741a'; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.283); ctx.fill(); ctx.fillStyle = '#1a0e08'; ctx.fillRect(x - 1, y - 1, 1, 1); ctx.fillRect(x + 1, y - 1, 1, 1); ctx.fillStyle = '#3a6a20'; ctx.fillRect(x - 1, y - r - 1, 2, 2); }
-      else if (id === 'spring') { ctx.fillStyle = '#f08ab0'; for (let k = 0; k < 4; k++) ctx.fillRect(x + [-2, 1, -2, 1][k] + 1, y + [-2, -2, 1, 1][k], 2, 2); ctx.fillStyle = '#f8d848'; ctx.fillRect(x, y - 1, 2, 2); }
-      else if (id === 'summer') { ctx.save(); ctx.translate(x, y); ctx.rotate(z.angle); ctx.fillStyle = '#10100c'; ctx.fillRect(r - 1, -r + 1, 2, 2); ctx.fillRect(r - 1, r - 3, 2, 2); ctx.fillRect(r - 1, -r + 2, 1, 2 * r - 4); ctx.restore(); }
-      else if (id === 'autumn') { ctx.fillStyle = '#d0601a'; ctx.fillRect(x - 1, y - 2, 3, 3); ctx.fillStyle = '#a83a14'; ctx.fillRect(x, y - 1, 1, 2); }
+      const R = Math.max(3, Math.round(z.radius * 0.5)), px = (c, a, b, w, h) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+      const disc = (c, cx, cy, r) => { ctx.fillStyle = c; for (let j = -r; j <= r; j++) { const hw = Math.round(Math.sqrt(r * r + 0.5 - j * j)); ctx.fillRect(cx - hw, cy + j, hw * 2 + 1, 1); } };
+      ctx.save(); ctx.translate(x, y); ctx.rotate(z.angle); ctx.translate(1, 0); // origin = head centre, +x = facing
+      if (id === 'winter') { // knitted beanie: stripe, ribbed cuff at the front, white bobble
+        disc('#1f3a64', 0, 0, R + 1); disc('#3f6fb0', 0, 0, R); px('#e8eef8', -1, -R, 2, R * 2 + 1); px('#6a96d0', R - 1, -R + 1, 2, R * 2 - 1);
+        for (let k = -R + 1; k < R; k += 2) px('#2a4c80', R - 1, k, 1, 1);
+        disc('#cfd8e6', -1, 0, 2); px('#ffffff', -2, -1, 2, 2);
+      } else if (id === 'christmas') { // Santa hat: red, thick white trim, pompom
+        disc('#6a1010', 0, 0, R + 1); disc('#c42626', 0, 0, R); px('#e84a3a', -R + 1, -R + 1, 2, 2);
+        for (let k = -R; k <= R; k++) px('#f4f4f4', R - 1, k, 2, 1); px('#d8d8d8', R - 1, -R, 1, 1); px('#d8d8d8', R - 1, R, 1, 1);
+        disc('#f4f4f4', -R, R - 1, 2); px('#bbbbbb', -R + 1, R, 1, 1);
+      } else if (id === 'halloween') { // pumpkin on the head: ridges, stem, a glowing carved face
+        disc('#5a2a06', 0, 0, R + 1); disc('#e8741a', 0, 0, R); for (const k of [-2, 0, 2]) px('#b85a10', -R + 1, k, R * 2 - 1, 1);
+        px('#2f5a1a', -1, -2, 2, 2); px('#4a8a2a', -1, -2, 1, 1);
+        px('#ffd23a', R - 2, -2, 1, 1); px('#ffd23a', R - 2, 1, 1, 1); px('#ffd23a', R - 1, -1, 1, 3);
+      } else if (id === 'spring') { // flower crown
+        const n = R * 3 + 2;
+        for (let k = 0; k < n; k++) { const a = (k / n) * 6.283, fx = Math.round(Math.cos(a) * (R + 0.5)), fy = Math.round(Math.sin(a) * (R + 0.5)); px(k % 3 === 0 ? '#3f8a34' : (k % 3 === 1 ? '#f08ab0' : '#f8f0ff'), fx - 1, fy - 1, 2, 2); }
+        px('#f8d848', R, 0, 1, 1); px('#f8d848', -R - 1, 1, 1, 1); px('#f8d848', 0, -R - 1, 1, 1);
+      } else if (id === 'summer') { // sunglasses
+        px('#0c0c0a', R - 2, -R, 1, R * 2 + 1); px('#0c0c0a', R - 3, -R, 3, 1); px('#0c0c0a', R - 3, R, 3, 1);
+        px('#15151a', R - 1, -R + 1, 2, R - 1); px('#15151a', R - 1, 1, 2, R - 1); px('#6ab0e8', R - 1, -R + 1, 1, 1); px('#6ab0e8', R - 1, 1, 1, 1);
+        px('#0c0c0a', -1, -R, R - 2, 1); px('#0c0c0a', -1, R, R - 2, 1);
+      } else if (id === 'autumn') { // maple leaf cap
+        disc('#5a2a0a', 0, 0, R + 1); disc('#d0601a', 0, 0, R);
+        px('#e8a02a', -2, -2, 5, 5); px('#c0301a', -1, -1, 3, 3); px('#e8a02a', -3, 0, 7, 1); px('#e8a02a', 0, -3, 1, 7); px('#4a2a0a', -R - 1, 0, 2, 1);
+      }
+      ctx.restore();
     },
   };
   ZS.Season = Season;

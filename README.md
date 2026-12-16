@@ -168,3 +168,6 @@ Map polish (clumpy ground, tufts, pebbles, road wear, softer shadows; texture on
 
 ## v2.11.0
 Upgrade limits raised (Vitality 10, Firepower 10, Trigger Finger 8, Quick Hands 7, Fleet Foot 6, Extended Mags 6, Scavenger 4); levels past the old limit give a smaller bonus (`per2`/`soft` in `config.js`). Riot zombies have a full armour sprite and shield sparks.
+
+## v2.11.1
+Seasonal zombie hats redrawn (beanie, Santa hat, pumpkin, flower crown, sunglasses, leaf cap) with a "Zombie hats" Settings toggle. Riot zombie reverted to its original look.
