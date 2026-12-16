@@ -47,6 +47,11 @@ const sgView = (d, key) => ((d && d.items) || []).filter((i) => (i.r || []).leng
   .sort((a, b) => b.votes - a.votes || b.t - a.t).slice(0, 60);
 const SG_STATUS = ['', 'planned', 'done'];
 const adminOk = (k) => { const a = process.env.ADMIN_KEY; return !!a && a.length >= 8 && typeof k === 'string' && same(k, a); };
+// An account is admin only while its saved stamp matches the current ADMIN_KEY, so changing the key in Vercel signs every admin account out.
+const stamp = () => crypto.createHash('sha256').update('zs-admin|' + (process.env.ADMIN_KEY || '')).digest('hex').slice(0, 24);
+const isAdminUser = (u) => !!(u && u.admin && process.env.ADMIN_KEY && typeof u.admin === 'string' && same(u.admin, stamp()));
+const AN = 'zs/announce.json';
+const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const json = (res, code, o) => res.status(code).json(o);
 
 export default async function handler(req, res) {
@@ -73,37 +78,80 @@ export default async function handler(req, res) {
       }
       const u = await findUser(key);
       if (!u || !same(hash(pw, u.salt), u.hash)) return json(res, 401, { ok: false, error: 'Wrong username or password' });
-      return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {} });
+      return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
 
-    // Owner tools for the suggestion box. Protected by the ADMIN_KEY environment variable (set in Vercel, never in the code).
+    if (b.action === 'an_get') { const a = await rd(AN); return json(res, 200, { ok: true, text: (a && a.text) || '' }); }
+
+    // Owner tools. Allowed with the ADMIN_KEY (admin page) or from an account that unlocked admin with that key.
+    // ADMIN_KEY is set in Vercel, never in the code.
     if (typeof b.action === 'string' && b.action.startsWith('ad_')) {
       if (!process.env.ADMIN_KEY || process.env.ADMIN_KEY.length < 8) return json(res, 503, { ok: false, error: 'ADMIN_KEY is not set (needs 8+ characters)' });
-      if (!adminOk(b.key)) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: 'Wrong key' }); }
-      const d = (await rd(SG)) || { items: [] }; d.items = d.items || [];
-      if (b.action === 'ad_list') {
-        return json(res, 200, { ok: true, items: d.items.map((i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, reports: (i.r || []).length, t: i.t, st: i.st || '' })).sort((a, c) => c.t - a.t) });
+      let allowed = adminOk(b.key);
+      if (!allowed && b.token) { const k = verify(b.token), au = k && (await findUser(k)); allowed = isAdminUser(au); }
+      if (!allowed) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: b.token && !b.key ? 'Not an admin account' : 'Wrong key' }); }
+      if (b.action === 'ad_announce') {
+        const text = cleanText(b.text, 140);
+        await wr(AN, { text, t: Date.now() });
+        return json(res, 200, { ok: true, text });
       }
+      if (b.action === 'ad_lb_del') {
+        const map = b.map, who = cleanName(b.name).toLowerCase();
+        if (!isBoard(map) || !validName(cleanName(b.name))) return json(res, 400, { ok: false, error: 'Bad request' });
+        const m = await loadScores(map);
+        if (!m[who]) return json(res, 404, { ok: false, error: 'No score for that player' });
+        delete m[who]; await wr(scorePath(map), m);
+        return json(res, 200, { ok: true, rows: await top(map) });
+      }
+      const d = (await rd(SG)) || { items: [] }; d.items = d.items || [];
+      const adminRow = (i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, reports: (i.r || []).length, t: i.t, st: i.st || '' });
+      if (b.action === 'ad_list') return json(res, 200, { ok: true, items: d.items.map(adminRow).sort((a, c) => c.t - a.t) });
       const it = d.items.find((i) => i.id === b.id);
       if (!it) return json(res, 404, { ok: false, error: 'Idea not found' });
       if (b.action === 'ad_set') { if (!SG_STATUS.includes(b.st)) return json(res, 400, { ok: false, error: 'Bad status' }); it.st = b.st; }
       else if (b.action === 'ad_clear') it.r = [];
       else if (b.action === 'ad_del') d.items = d.items.filter((i) => i !== it);
+      else if (b.action === 'ad_edit') { const t = cleanText(b.text, 240); if (t.length < 3) return json(res, 400, { ok: false, error: 'Text is too short' }); it.text = t; it.ed = Date.now(); }
       else return json(res, 400, { ok: false, error: 'Unknown action' });
       await wr(SG, d);
-      return json(res, 200, { ok: true });
+      return json(res, 200, { ok: true, items: d.items.map(adminRow).sort((a, c) => c.t - a.t) });
     }
 
     if (b.action === 'sg_list') {
-      const k = verify(b.token) || null;
-      return json(res, 200, { ok: true, items: sgView(await rd(SG), k) });
+      const k = verify(b.token) || null, au = k && (await findUser(k)), d = await rd(SG);
+      if (isAdminUser(au)) { // admins see reported ideas too, with their report counts
+        const base = sgView({ items: ((d && d.items) || []).map((i) => Object.assign({}, i, { r: [] })) }, k);
+        const rep = {}; ((d && d.items) || []).forEach((i) => { rep[i.id] = (i.r || []).length; });
+        return json(res, 200, { ok: true, admin: true, items: base.map((i) => Object.assign(i, { rep: rep[i.id] || 0 })) });
+      }
+      return json(res, 200, { ok: true, items: sgView(d, k) });
     }
 
     const key = verify(b.token);
     const u = key && (await findUser(key));
     if (!u) return json(res, 401, { ok: false, error: 'Please log in again' });
 
-    if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {} });
+    if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {}, admin: isAdminUser(u) });
+
+    // Turn this account into an admin account with the secret code (the ADMIN_KEY). Wrong tries are slowed down and locked after 5.
+    if (b.action === 'admin_claim') {
+      const A = process.env.ADMIN_KEY;
+      if (!A || A.length < 8) return json(res, 503, { ok: false, error: 'Admin is not set up on this server yet' });
+      const f = u.af || { n: 0, t: 0 }, now = Date.now();
+      if (f.n >= 5 && now - f.t < 900000) return json(res, 429, { ok: false, error: 'Too many wrong tries. Wait 15 minutes' });
+      if (!adminOk(b.code)) {
+        await new Promise((r) => setTimeout(r, 1000));
+        await wr(userPath(key), Object.assign({}, u, { af: { n: (now - f.t < 900000 ? f.n : 0) + 1, t: now } }));
+        return json(res, 401, { ok: false, error: 'Wrong code' });
+      }
+      const next = Object.assign({}, u, { admin: stamp(), af: { n: 0, t: 0 } });
+      await wr(userPath(key), next);
+      return json(res, 200, { ok: true, admin: true });
+    }
+    if (b.action === 'admin_off') {
+      await wr(userPath(key), Object.assign({}, u, { admin: false }));
+      return json(res, 200, { ok: true, admin: false });
+    }
 
     if (b.action === 'profile') {
       const patch = {};

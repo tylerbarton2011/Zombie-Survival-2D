@@ -159,3 +159,6 @@ Open `/admin` on the site and enter the key from the `ADMIN_KEY` environment var
 
 ## Seasons (v2.8.0)
 `js/season.js` picks a look from the date: Winter Dec-Feb, Spring Mar-May, Summer Jun-Aug, Autumn Sep-Nov, plus Halloween (24-31 Oct) and Christmas (20-27 Dec). Cosmetic only. Add `?season=winter` (or spring, summer, autumn, halloween, christmas) to the address to preview one. Seasons follow the calendar of the Northern Hemisphere. Can be turned off in Settings.
+
+## Admin accounts (v2.9.0)
+Log in, open Log in / Register (your account page) and enter the secret code in "Admin code". The code is the `ADMIN_KEY` environment variable set in Vercel (8+ characters). Admin accounts can edit/mark/delete ideas in the Suggestion Box, see reported ideas, remove leaderboard scores and post a menu announcement. The server checks admin status on every action. Changing `ADMIN_KEY` in Vercel signs out every admin account. 5 wrong codes lock the account's attempts for 15 minutes. `/admin` still works with the code alone.

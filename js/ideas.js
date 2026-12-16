@@ -41,6 +41,18 @@
         const sm = document.createElement('small'); sm.textContent = 'by ' + it.by + ' ';
         if (!it.own) { const rp = document.createElement('button'); rp.className = 'rp'; rp.textContent = 'report'; rp.addEventListener('click', () => { if (confirm('Report this idea as spam or abuse?')) this.act('sg_report', it.id); }); sm.appendChild(rp); }
         tx.appendChild(sm);
+        if (ZS.AdminUI && ZS.AdminUI.isAdmin()) {
+          const bar = document.createElement('div'); bar.className = 'admbar';
+          if (it.rep) { const r = document.createElement('span'); r.className = 'rep'; r.textContent = it.rep + ' report' + (it.rep > 1 ? 's' : ''); bar.appendChild(r); }
+          const btn = (label, fn, on) => { const b = document.createElement('button'); b.textContent = label; if (on) b.className = 'on'; b.addEventListener('click', fn); bar.appendChild(b); };
+          const A = ZS.AdminUI, again = async (ok) => { if (ok) this.open(); };
+          btn('Planned', async () => again(await A.idea('ad_set', it.id, { st: it.st === 'planned' ? '' : 'planned' })), it.st === 'planned');
+          btn('Done', async () => again(await A.idea('ad_set', it.id, { st: it.st === 'done' ? '' : 'done' })), it.st === 'done');
+          btn('Edit', async () => { const t = prompt('Edit this idea:', it.text); if (t !== null && t.trim()) again(await A.idea('ad_edit', it.id, { text: t })); });
+          if (it.rep) btn('Clear reports', async () => again(await A.idea('ad_clear', it.id)));
+          btn('Delete', async () => { if (confirm('Delete this idea for everyone?')) again(await A.idea('ad_del', it.id)); });
+          tx.appendChild(bar);
+        }
         row.appendChild(vt); row.appendChild(tx); box.appendChild(row);
       });
     },

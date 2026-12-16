@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.8.0';
+  ZS.VERSION = '2.9.0';
   ZS.CHANGELOG = [
+    { v: '2.9.0', name: 'Admin accounts', notes: [
+      'Accounts can be unlocked as admin with a secret code (owner only).',
+      'Admins can edit, mark Planned/Done, clear reports on or delete ideas right in the Suggestion Box, and remove scores from the leaderboard.',
+      'Admins can post an announcement that shows on the main menu.',
+    ] },
     { v: '2.8.0', name: 'Seasons', notes: [
       'The game now follows the calendar: Winter (Dec-Feb) has snow, Spring (Mar-May) has petals and showers, Summer (Jun-Aug) has warm light and heat dust, Autumn (Sep-Nov) has falling leaves.',
       'Halloween week (24-31 Oct) and Christmas week (20-27 Dec) get their own look, and some zombies wear seasonal hats.',

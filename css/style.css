@@ -430,4 +430,11 @@ body.sb-open #minimap { display: none; }
 @keyframes kfin { from { transform: translateX(-14px); opacity: 0; } }
 @media (max-height: 640px) { #killfeed { top: 190px; } }
 .idea .st { display: inline-block; font-size: 10px; font-weight: bold; letter-spacing: 1px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; color: #14150f; }
+.idea .admbar { margin-top: 5px; display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.idea .admbar button { font: inherit; font-size: 11px; padding: 2px 7px; background: #2a2c22; color: #d8d2b8; border: 1px solid #55523f; cursor: pointer; }
+.idea .admbar button.on { background: #c8a55c; color: #1a1a12; }
+.idea .admbar .rep { color: #ff8a7a; font-size: 11px; margin-right: 4px; }
+.adm-box { margin: 10px 0; padding: 8px; border: 1px dashed #55523f; }
+#adm-link { display: block; text-align: center; text-decoration: none; margin: 4px 0; }
+.news { margin: 6px 0; padding: 5px 8px; border-left: 3px solid #c8a55c; background: rgba(0,0,0,.45); color: #e6dfc2; font-size: 13px; max-width: 380px; }
 .idea .st-planned { background: #c8a55c; } .idea .st-done { background: #7f9a52; }

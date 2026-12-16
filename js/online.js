@@ -3,6 +3,7 @@
   const ZS = (window.ZS = window.ZS || {});
   const U = ZS.U;
   const Online = {
+    admin: false, // set by the server when this account has unlocked admin
     user: U.store.get('zs2d_user', null), // { name, token }
     profile: U.store.get('zs2d_profile', {}), // progression flags saved to the account (e.g. Base Defence tutorial done)
     async call(method, body, query) {
@@ -29,7 +30,7 @@
     async auth(action, name, password) {
       const j = await this.call('POST', { action, name, password });
       if (j.ok) {
-        this.user = { name: j.name, token: j.token }; U.store.set('zs2d_user', this.user);
+        this.user = { name: j.name, token: j.token }; U.store.set('zs2d_user', this.user); this.admin = !!j.admin;
         this.setProfile(j.profile || {});
         // Progress made as a guest on this device is carried over to the account.
         const g = this.guest(), patch = {};
@@ -44,10 +45,10 @@
     async restore() {
       if (!this.user) return;
       const j = await this.call('POST', { action: 'me', token: this.user.token });
-      if (j.ok) this.setProfile(j.profile);
+      if (j.ok) { this.setProfile(j.profile); this.admin = !!j.admin; }
       else if (/log in again/i.test(j.error || '')) this.logout();
     },
-    logout() { this.user = null; U.store.set('zs2d_user', null); this.setProfile({}); },
+    logout() { this.user = null; this.admin = false; U.store.set('zs2d_user', null); this.setProfile({}); },
     flag(k) { return !!this.data()[k]; },
     setFlag(k) { return this.save({ [k]: true }); },
     top(map) { return this.call('GET', null, '?map=' + encodeURIComponent(map)); },

@@ -104,6 +104,7 @@
       $('acc-in').style.display = O.user ? 'block' : 'none';
       $('acc-title').textContent = O.user ? 'YOUR ACCOUNT' : 'LOG IN';
       if (O.user) $('acc-who').textContent = O.user.name;
+      if (ZS.AdminUI) ZS.AdminUI.refresh();
       $('acc-msg').textContent = '';
       this.show('account');
     },
@@ -120,13 +121,15 @@
       document.querySelectorAll('#board-tabs .tab').forEach((t) => t.classList.toggle('on', t.dataset.map === map));
       const tbl = $('board-table'), msg = $('board-msg');
       tbl.innerHTML = ''; msg.textContent = 'Loading...';
-      const head = '<tr class="hd"><td>#</td><td>Player</td><td>Score</td><td>Wave</td><td>Kills</td><td>Time</td><td>Build</td></tr>';
+      const adm = ZS.AdminUI && ZS.AdminUI.isAdmin(), bmap = map === 'daily' ? ZS.Daily.board() : map;
+      const head = '<tr class="hd"><td>#</td><td>Player</td><td>Score</td><td>Wave</td><td>Kills</td><td>Time</td><td>Build</td>' + (adm ? '<td></td>' : '') + '</tr>';
       this.show('board');
       const j = await ZS.Online.top(map === 'daily' ? ZS.Daily.board() : map);
       if (this.current !== 'board') return;
       if (!j.ok) { msg.textContent = j.error || 'Leaderboard unavailable'; return; }
       const me = ZS.Online.user && ZS.Online.user.name.toLowerCase();
-      tbl.innerHTML = head + j.rows.map((r, i) => '<tr' + (me && r.name.toLowerCase() === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name.replace(/[<>&]/g, '') + '</td><td>' + r.score + '</td><td>' + r.wave + '</td><td>' + r.kills + '</td><td>' + Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0') + '</td><td>' + (r.build ? r.build[0].toUpperCase() + r.build.slice(1) : '-') + '</td></tr>').join('');
+      tbl.innerHTML = head + j.rows.map((r, i) => '<tr' + (me && r.name.toLowerCase() === me ? ' class="me"' : '') + '><td>' + (i + 1) + '</td><td>' + r.name.replace(/[<>&]/g, '') + '</td><td>' + r.score + '</td><td>' + r.wave + '</td><td>' + r.kills + '</td><td>' + Math.floor(r.time / 60) + ':' + String(r.time % 60).padStart(2, '0') + '</td><td>' + (r.build ? r.build[0].toUpperCase() + r.build.slice(1) : '-') + '</td>' + (adm ? '<td><button class="admdel" data-n="' + r.name.replace(/[^A-Za-z0-9_-]/g, '') + '">remove</button></td>' : '') + '</tr>').join('');
+      if (adm) tbl.querySelectorAll('.admdel').forEach((b) => b.addEventListener('click', async () => { if (await ZS.AdminUI.removeScore(bmap, b.dataset.n)) this.showBoard(map); }));
       msg.textContent = j.rows.length ? (ZS.Online.user ? '' : 'Log in from the main menu to post your own scores.') : 'No scores yet. Be the first!';
     },
 
