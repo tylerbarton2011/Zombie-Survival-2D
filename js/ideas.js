@@ -36,6 +36,7 @@
         vb.addEventListener('click', () => this.act('sg_vote', it.id));
         vt.appendChild(vb);
         const tx = document.createElement('div'); tx.className = 'tx';
+        if (it.st) { const bd = document.createElement('span'); bd.className = 'st st-' + it.st; bd.textContent = it.st === 'done' ? 'DONE' : 'PLANNED'; tx.appendChild(bd); }
         tx.appendChild(document.createTextNode(it.text));
         const sm = document.createElement('small'); sm.textContent = 'by ' + it.by + ' ';
         if (!it.own) { const rp = document.createElement('button'); rp.className = 'rp'; rp.textContent = 'report'; rp.addEventListener('click', () => { if (confirm('Report this idea as spam or abuse?')) this.act('sg_report', it.id); }); sm.appendChild(rp); }

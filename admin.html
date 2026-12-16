@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>DEAD SECTOR - Admin</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; background: #0d0f0c; color: #d3c9ac; font: 15px/1.4 "Segoe UI", Roboto, Arial, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 60px; }
+  h1 { font-size: 22px; letter-spacing: 4px; margin: 0 0 4px; } h1 span { color: #a02b25; }
+  .hint { color: #958f77; font-size: 13px; margin: 4px 0 16px; }
+  input[type=password], input[type=text] { background: #0f110d; border: 2px solid #3d3e30; color: #e6dcc0; padding: 8px 10px; font: inherit; min-width: 240px; }
+  button { font: inherit; font-weight: 600; background: #2a2d27; color: #d3c9ac; border: 2px solid #0c0d0a; border-left: 5px solid #5a5a46; padding: 6px 12px; cursor: pointer; }
+  button:hover { border-left-color: #a02b25; } button.on { border-left-color: #7f9a52; background: #34392b; }
+  button.del { border-left-color: #a02b25; }
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 12px 0; }
+  .row { background: #1b1d17; border: 2px solid #34352a; border-left: 5px solid #5a5a46; padding: 10px 12px; margin: 8px 0; }
+  .row.flag { border-left-color: #a02b25; } .row.planned { border-left-color: #c8a55c; } .row.done { border-left-color: #7f9a52; }
+  .txt { white-space: pre-wrap; word-break: break-word; margin-bottom: 6px; }
+  .meta { color: #958f77; font-size: 12px; margin-bottom: 8px; } .meta b { color: #c8a55c; } .meta .rep { color: #e07060; }
+  .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  #msg { min-height: 20px; color: #e07060; }
+</style>
+</head>
+<body>
+<main>
+  <h1><span>DEAD</span> SECTOR &middot; ADMIN</h1>
+  <p class="hint">Suggestion box moderation. The key is the <code>ADMIN_KEY</code> environment variable you set in Vercel. It is only kept in this tab and is never saved.</p>
+  <div id="login" class="bar"><input id="key" type="password" placeholder="Admin key" autocomplete="off"><button id="go">Open</button></div>
+  <div id="msg"></div>
+  <div id="app" hidden>
+    <div class="bar" id="filters"></div>
+    <div id="list"></div>
+  </div>
+</main>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  let key = ''; try { key = sessionStorage.getItem('zs_admin') || ''; } catch (e) {}
+  let items = [], filter = 'all';
+  const msg = (t) => { $('msg').textContent = t || ''; };
+  async function api(body) {
+    const r = await fetch('/api/lb', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ key }, body)) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (!j.ok) throw new Error(j.error || 'Request failed (' + r.status + ')');
+    return j;
+  }
+  async function load() {
+    try { const j = await api({ action: 'ad_list' }); items = j.items; $('login').hidden = true; $('app').hidden = false; msg(''); try { sessionStorage.setItem('zs_admin', key); } catch (e) {} draw(); }
+    catch (e) { $('login').hidden = false; $('app').hidden = true; msg(e.message); key = ''; }
+  }
+  const FILTERS = [['all', 'All'], ['flag', 'Reported'], ['', 'New'], ['planned', 'Planned'], ['done', 'Done']];
+  function draw() {
+    const f = $('filters'); f.textContent = '';
+    FILTERS.forEach(([k, label]) => {
+      const n = items.filter((i) => match(i, k)).length;
+      const b = document.createElement('button'); b.textContent = label + ' (' + n + ')'; if (k === filter) b.className = 'on';
+      b.addEventListener('click', () => { filter = k; draw(); }); f.appendChild(b);
+    });
+    const rf = document.createElement('button'); rf.textContent = 'Refresh'; rf.addEventListener('click', load); f.appendChild(rf);
+    const box = $('list'); box.textContent = '';
+    const list = items.filter((i) => match(i, filter));
+    if (!list.length) { const p = document.createElement('p'); p.className = 'hint'; p.textContent = 'Nothing here.'; box.appendChild(p); }
+    list.forEach((i) => {
+      const row = document.createElement('div'); row.className = 'row' + (i.reports >= 3 ? ' flag' : '') + (i.st ? ' ' + i.st : '');
+      const tx = document.createElement('div'); tx.className = 'txt'; tx.textContent = i.text; row.appendChild(tx);
+      const mt = document.createElement('div'); mt.className = 'meta';
+      mt.append('by ' + i.by + ' · ' + new Date(i.t).toLocaleString() + ' · ');
+      const v = document.createElement('b'); v.textContent = i.votes + ' votes'; mt.appendChild(v);
+      if (i.reports) { const r = document.createElement('span'); r.className = 'rep'; r.textContent = ' · ' + i.reports + ' reports' + (i.reports >= 3 ? ' (hidden from players)' : ''); mt.appendChild(r); }
+      row.appendChild(mt);
+      const ac = document.createElement('div'); ac.className = 'acts';
+      [['', 'New'], ['planned', 'Planned'], ['done', 'Done']].forEach(([st, label]) => { const b = document.createElement('button'); b.textContent = label; if ((i.st || '') === st) b.className = 'on'; b.addEventListener('click', () => act({ action: 'ad_set', id: i.id, st })); ac.appendChild(b); });
+      if (i.reports) { const b = document.createElement('button'); b.textContent = 'Clear reports'; b.addEventListener('click', () => act({ action: 'ad_clear', id: i.id })); ac.appendChild(b); }
+      const d = document.createElement('button'); d.className = 'del'; d.textContent = 'Delete'; d.addEventListener('click', () => { if (confirm('Delete this idea for good?')) act({ action: 'ad_del', id: i.id }); }); ac.appendChild(d);
+      row.appendChild(ac); box.appendChild(row);
+    });
+  }
+  const match = (i, k) => k === 'all' ? true : k === 'flag' ? i.reports > 0 : (i.st || '') === k;
+  async function act(body) { try { await api(body); await load(); } catch (e) { msg(e.message); } }
+  $('go').addEventListener('click', () => { key = $('key').value; load(); });
+  $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') { key = $('key').value; load(); } });
+  if (key) load();
+})();
+</script>
+</body>
+</html>

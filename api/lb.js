@@ -43,8 +43,10 @@ async function top(map) {
 const SG = 'zs/suggestions.json';
 const SG_MAX = 300, SG_HIDE_AT = 3;
 const sgView = (d, key) => ((d && d.items) || []).filter((i) => (i.r || []).length < SG_HIDE_AT)
-  .map((i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, mine: !!(key && (i.v || []).includes(key)), own: !!(key && i.k === key), t: i.t }))
+  .map((i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, mine: !!(key && (i.v || []).includes(key)), own: !!(key && i.k === key), t: i.t, st: i.st || '' }))
   .sort((a, b) => b.votes - a.votes || b.t - a.t).slice(0, 60);
+const SG_STATUS = ['', 'planned', 'done'];
+const adminOk = (k) => { const a = process.env.ADMIN_KEY; return !!a && a.length >= 8 && typeof k === 'string' && same(k, a); };
 const json = (res, code, o) => res.status(code).json(o);
 
 export default async function handler(req, res) {
@@ -72,6 +74,24 @@ export default async function handler(req, res) {
       const u = await findUser(key);
       if (!u || !same(hash(pw, u.salt), u.hash)) return json(res, 401, { ok: false, error: 'Wrong username or password' });
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {} });
+    }
+
+    // Owner tools for the suggestion box. Protected by the ADMIN_KEY environment variable (set in Vercel, never in the code).
+    if (typeof b.action === 'string' && b.action.startsWith('ad_')) {
+      if (!process.env.ADMIN_KEY || process.env.ADMIN_KEY.length < 8) return json(res, 503, { ok: false, error: 'ADMIN_KEY is not set (needs 8+ characters)' });
+      if (!adminOk(b.key)) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: 'Wrong key' }); }
+      const d = (await rd(SG)) || { items: [] }; d.items = d.items || [];
+      if (b.action === 'ad_list') {
+        return json(res, 200, { ok: true, items: d.items.map((i) => ({ id: i.id, text: i.text, by: i.by, votes: (i.v || []).length, reports: (i.r || []).length, t: i.t, st: i.st || '' })).sort((a, c) => c.t - a.t) });
+      }
+      const it = d.items.find((i) => i.id === b.id);
+      if (!it) return json(res, 404, { ok: false, error: 'Idea not found' });
+      if (b.action === 'ad_set') { if (!SG_STATUS.includes(b.st)) return json(res, 400, { ok: false, error: 'Bad status' }); it.st = b.st; }
+      else if (b.action === 'ad_clear') it.r = [];
+      else if (b.action === 'ad_del') d.items = d.items.filter((i) => i !== it);
+      else return json(res, 400, { ok: false, error: 'Unknown action' });
+      await wr(SG, d);
+      return json(res, 200, { ok: true });
     }
 
     if (b.action === 'sg_list') {

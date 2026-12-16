@@ -2,8 +2,11 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.6.0';
+  ZS.VERSION = '2.7.0';
   ZS.CHANGELOG = [
+    { v: '2.7.0', name: 'Ideas get a status', notes: [
+      'Ideas in the suggestion box can now be marked PLANNED or DONE, so you can see what is coming.',
+    ] },
     { v: '2.6.0', name: 'Special ammo and gun buffs', notes: [
       'Three special rounds in the shop: Incendiary (sets zombies on fire), Armour-Piercing (goes through 3 zombies and ignores riot armour) and Explosive (small blast). Press B to switch. One round per shot.',
       'Flamethrower buffed: wider flame, more damage and stronger burn.',

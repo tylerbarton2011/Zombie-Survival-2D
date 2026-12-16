@@ -153,3 +153,6 @@ Riot (front armour), Leaper (pounce) and Screamer (enrages nearby zombies) join 
 
 ## Special ammo and buffs (v2.6.0)
 Incendiary, Armour-Piercing and Explosive rounds (`C.SPECIAL`), bought in the shop and switched with B. Flamethrower: wider and stronger. Minigun: heats up about 25% slower.
+
+## Suggestion box moderation (v2.7.0)
+Open `/admin` on the site and enter the key from the `ADMIN_KEY` environment variable (set it in Vercel, 8+ characters, then redeploy). You can mark ideas New / Planned / Done, clear reports, or delete ideas. Players see Planned and Done badges.

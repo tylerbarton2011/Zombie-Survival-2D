@@ -429,3 +429,5 @@ body.sb-open #minimap { display: none; }
 .kf.out { opacity: 0; }
 @keyframes kfin { from { transform: translateX(-14px); opacity: 0; } }
 @media (max-height: 640px) { #killfeed { top: 190px; } }
+.idea .st { display: inline-block; font-size: 10px; font-weight: bold; letter-spacing: 1px; padding: 1px 6px; margin-right: 6px; vertical-align: 1px; color: #14150f; }
+.idea .st-planned { background: #c8a55c; } .idea .st-done { background: #7f9a52; }
