@@ -52,7 +52,7 @@
       <h1><span>DEAD</span> SECTOR<small>QUARANTINE ZONE 7</small></h1>
       <div class="hazard"></div>
       <p class="tag" id="menu-version"></p>
-      <p id="menu-news" class="news" style="display:none"></p>
+      <div id="menu-news" class="news-wrap"></div>
       <button id="btn-play" class="btn primary">Singleplayer</button>
       <button id="btn-multiplayer" class="btn primary alt">Multiplayer</button>
       <div class="menu-grid">
@@ -178,19 +178,19 @@
       </div>
       <div id="acc-in">
         <p class="tag">Logged in as <b id="acc-who"></b>. Your best score on each map is posted to the leaderboard automatically.</p>
+        <button id="btn-logout" class="btn danger">Log out</button>
         <div id="acc-admin" class="adm-box">
-          <p class="tag" id="adm-state">Have an admin code? Enter it to make this account an admin.</p>
-          <input id="adm-code" class="field" type="password" placeholder="Admin code" maxlength="64" autocomplete="off" spellcheck="false">
-          <button id="btn-adm-claim" class="btn">Unlock admin</button>
+          <p class="tag small" id="adm-state">Have an admin code? Enter it to make this account an admin.</p>
+          <div class="adm-row"><input id="adm-code" class="field" type="password" placeholder="Admin code" maxlength="64" autocomplete="off" spellcheck="false"><button id="btn-adm-claim" class="btn small">Unlock</button></div>
           <div id="adm-on" style="display:none">
-            <input id="adm-news" class="field" type="text" placeholder="Menu announcement (blank clears it)" maxlength="140" autocomplete="off">
-            <button id="btn-adm-news" class="btn">Post announcement</button>
+            <div id="adm-news-list" class="news-list"></div>
+            <input id="adm-news" class="field" type="text" placeholder="New announcement (up to 5 at once)" maxlength="140" autocomplete="off">
+            <button id="btn-adm-news" class="btn">Add announcement</button>
             <a id="adm-link" class="btn" href="admin" target="_blank" rel="noopener">Open admin page</a>
             <button id="btn-adm-off" class="btn">Remove admin from this account</button>
           </div>
           <p id="adm-msg" class="msg"></p>
         </div>
-        <button id="btn-logout" class="btn danger">Log out</button>
       </div>
       <button id="btn-acc-back" class="btn">Back</button>
     </div>

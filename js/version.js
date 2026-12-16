@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.9.0';
+  ZS.VERSION = '2.10.0';
   ZS.CHANGELOG = [
+    { v: '2.10.0', name: 'Map polish', notes: [
+      'Survival maps have richer ground: clumpy grass and dirt, tufts, pebbles, grimy roads with tyre tracks, oil and weeds, and softer shadows.',
+      'Admins can post up to 5 announcements and remove each one.',
+      'Smaller shop buttons, a smaller admin button at the bottom of the account page, and clearer panel borders.',
+    ] },
     { v: '2.9.0', name: 'Admin accounts', notes: [
       'Accounts can be unlocked as admin with a secret code (owner only).',
       'Admins can edit, mark Planned/Done, clear reports on or delete ideas right in the Suggestion Box, and remove scores from the leaderboard.',

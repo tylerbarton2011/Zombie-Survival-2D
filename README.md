@@ -162,3 +162,6 @@ Open `/admin` on the site and enter the key from the `ADMIN_KEY` environment var
 
 ## Admin accounts (v2.9.0)
 Log in, open Log in / Register (your account page) and enter the secret code in "Admin code". The code is the `ADMIN_KEY` environment variable set in Vercel (8+ characters). Admin accounts can edit/mark/delete ideas in the Suggestion Box, see reported ideas, remove leaderboard scores and post a menu announcement. The server checks admin status on every action. Changing `ADMIN_KEY` in Vercel signs out every admin account. 5 wrong codes lock the account's attempts for 15 minutes. `/admin` still works with the code alone.
+
+## v2.10.0
+Map polish (clumpy ground, tufts, pebbles, road wear, softer shadows; texture only, layout unchanged), up to 5 admin announcements with per-item remove, smaller shop buttons, smaller admin button at the bottom of the account page, clearer panel borders.

@@ -50,7 +50,9 @@ const adminOk = (k) => { const a = process.env.ADMIN_KEY; return !!a && a.length
 // An account is admin only while its saved stamp matches the current ADMIN_KEY, so changing the key in Vercel signs every admin account out.
 const stamp = () => crypto.createHash('sha256').update('zs-admin|' + (process.env.ADMIN_KEY || '')).digest('hex').slice(0, 24);
 const isAdminUser = (u) => !!(u && u.admin && process.env.ADMIN_KEY && typeof u.admin === 'string' && same(u.admin, stamp()));
-const AN = 'zs/announce.json';
+const AN = 'zs/announce.json', AN_MAX = 5;
+// Announcements are a list; the old single-message format is read as a list of one.
+const anItems = (d) => (d && Array.isArray(d.items) ? d.items : (d && d.text ? [{ id: 'old', text: d.text, t: d.t || 0 }] : [])).map((i) => ({ id: i.id, text: i.text, t: i.t }));
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const json = (res, code, o) => res.status(code).json(o);
 
@@ -81,7 +83,7 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
 
-    if (b.action === 'an_get') { const a = await rd(AN); return json(res, 200, { ok: true, text: (a && a.text) || '' }); }
+    if (b.action === 'an_get') return json(res, 200, { ok: true, items: anItems(await rd(AN)) });
 
     // Owner tools. Allowed with the ADMIN_KEY (admin page) or from an account that unlocked admin with that key.
     // ADMIN_KEY is set in Vercel, never in the code.
@@ -90,10 +92,17 @@ export default async function handler(req, res) {
       let allowed = adminOk(b.key);
       if (!allowed && b.token) { const k = verify(b.token), au = k && (await findUser(k)); allowed = isAdminUser(au); }
       if (!allowed) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: b.token && !b.key ? 'Not an admin account' : 'Wrong key' }); }
-      if (b.action === 'ad_announce') {
-        const text = cleanText(b.text, 140);
-        await wr(AN, { text, t: Date.now() });
-        return json(res, 200, { ok: true, text });
+      if (b.action === 'ad_announce' || b.action === 'ad_announce_del' || b.action === 'ad_announce_clear') {
+        let items = anItems(await rd(AN));
+        if (b.action === 'ad_announce') {
+          const text = cleanText(b.text, 140);
+          if (text.length < 2) return json(res, 400, { ok: false, error: 'Write a message first' });
+          if (items.length >= AN_MAX) return json(res, 400, { ok: false, error: 'Up to ' + AN_MAX + ' announcements. Remove one first' });
+          items.push({ id: crypto.randomBytes(4).toString('hex'), text, t: Date.now() });
+        } else if (b.action === 'ad_announce_del') items = items.filter((i) => i.id !== b.id);
+        else items = [];
+        await wr(AN, { items });
+        return json(res, 200, { ok: true, items });
       }
       if (b.action === 'ad_lb_del') {
         const map = b.map, who = cleanName(b.name).toLowerCase();

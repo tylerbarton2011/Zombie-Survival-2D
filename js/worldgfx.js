@@ -47,6 +47,80 @@
     return c;
   }
 
+  // ------------------------------------------------------------------ ground polish (texture layers)
+  function ellipse(g, cx, cy, rx, ry, col) {
+    g.fillStyle = col;
+    for (let y = -ry; y <= ry; y++) { const half = Math.round(rx * Math.sqrt(1 - (y * y) / (ry * ry + 0.001))); g.fillRect(Math.round(cx) - half, Math.round(cy) + y, half * 2 + 1, 1); }
+  }
+  // Large soft colour variation, grass tufts / dead twigs and pebbles over the base terrain.
+  Q.polishTerrain = function (g, pr) {
+    const G = this.map.ground, w = this.w, h = this.h, burnt = !!G.soot, id = this.map.id;
+    const dark = burnt ? 'rgba(18,6,0,0.07)' : 'rgba(0,10,0,0.05)', light = burnt ? 'rgba(200,90,30,0.03)' : (id === 'town' ? 'rgba(210,210,170,0.035)' : 'rgba(255,255,190,0.04)');
+    for (let i = 0; i < w * h / 2200; i++) {
+      const x = pr() * w, y = pr() * h, r = 12 + Math.floor(pr() * 22);
+      if (this.inRoad(x, y, r * 0.5)) continue;
+      const col = pr() < 0.55 ? dark : light, ry = 0.55 + pr() * 0.4;
+      for (const k of [1, 0.72, 0.45]) ellipse(g, x, y, Math.round(r * k), Math.max(2, Math.round(r * k * ry)), col);
+    }
+    for (let i = 0; i < w * h / 420; i++) { // tufts / twigs
+      const x = Math.floor(pr() * w), y = Math.floor(pr() * h);
+      if (this.inRoad(x, y, 4) || this.inHouse(x, y, 4)) continue;
+      if (burnt) { g.fillStyle = pr() < 0.5 ? '#2a2018' : '#3a2e22'; g.fillRect(x, y, 3, 1); g.fillRect(x + 2, y - 1, 1, 1); if (pr() < 0.3) g.fillRect(x + 1, y + 1, 2, 1); }
+      else {
+        const a = id === 'town' ? '#4a6a32' : G.blades[0], b = id === 'town' ? '#7f9a50' : G.blades[1];
+        g.fillStyle = 'rgba(0,0,0,0.2)'; g.fillRect(x - 1, y + 1, 3, 1);
+        g.fillStyle = a; g.fillRect(x - 1, y, 1, 1); g.fillRect(x + 1, y, 1, 1); g.fillRect(x, y - 1, 1, 2);
+        g.fillStyle = b; g.fillRect(x, y - 2, 1, 1); if (pr() < 0.4) g.fillRect(x + 1, y - 1, 1, 1);
+      }
+    }
+    for (let i = 0; i < w * h / 1500; i++) { // pebbles
+      const x = Math.floor(pr() * w), y = Math.floor(pr() * h);
+      if (this.inRoad(x, y, 3)) continue;
+      g.fillStyle = 'rgba(0,0,0,0.3)'; g.fillRect(x, y + 1, 3, 1);
+      g.fillStyle = burnt ? '#4a423c' : '#7c7a70'; g.fillRect(x, y, 2, 1); g.fillStyle = burnt ? '#6a625a' : '#a09e92'; g.fillRect(x, y, 1, 1);
+    }
+  };
+  // Grime, tyre tracks, oil, weeds and drifted dirt on the roads.
+  Q.polishRoads = function (g, pr) {
+    const G = this.map.ground, burnt = !!G.soot, id = this.map.id;
+    const crossing = (r, x, y) => this.roads.some((o) => o !== r && o.dir !== r.dir && x > o.x - 2 && x < o.x + o.w + 2 && y > o.y - 2 && y < o.y + o.h + 2);
+    this.roads.forEach((r) => {
+      const horiz = r.dir === 'h', len = horiz ? r.w : r.h, wid = horiz ? r.h : r.w;
+      const at = (a, b, ww, hh, col) => { if (horiz ? crossing(r, r.x + a + ww / 2, r.y + b) : crossing(r, r.x + b, r.y + a + ww / 2)) return; g.fillStyle = col; if (horiz) g.fillRect(r.x + a, r.y + b, ww, hh); else g.fillRect(r.x + b, r.y + a, hh, ww); };
+      at(0, 2, len, 2, 'rgba(0,0,0,0.16)'); at(0, wid - 4, len, 2, 'rgba(0,0,0,0.16)'); // edge grime
+      for (const lane of [wid * 0.28, wid * 0.72]) // tyre tracks
+        for (let a = 0; a < len; a += 6 + Math.floor(pr() * 14)) { const l = 8 + Math.floor(pr() * 30); at(a, Math.floor(lane), l, 2, 'rgba(0,0,0,0.10)'); a += l; }
+      for (let i = 0; i < len / 90; i++) { // oil stains
+        const a = pr() * len, b = 4 + pr() * Math.max(1, wid - 8);
+        ellipse(g, horiz ? r.x + a : r.x + b, horiz ? r.y + b : r.y + a, 3 + Math.floor(pr() * 4), 2 + Math.floor(pr() * 2), burnt ? 'rgba(0,0,0,0.3)' : 'rgba(10,12,25,0.28)');
+      }
+      for (let i = 0; i < len / 28; i++) { // dirt / leaves / ash drifted in from the verge
+        const a = pr() * len, side = pr() < 0.5 ? 2 : wid - 5, b = side + (pr() - 0.2) * 3;
+        const col = burnt ? 'rgba(150,150,145,0.16)' : (id === 'town' ? 'rgba(120,100,60,0.28)' : 'rgba(110,84,50,0.32)');
+        ellipse(g, horiz ? r.x + a : r.x + b, horiz ? r.y + b : r.y + a, 3 + Math.floor(pr() * 5), 1 + Math.floor(pr() * 2), col);
+      }
+      if (!burnt) for (let i = 0; i < len / 20; i++) { // weeds pushing through the kerb
+        const a = Math.floor(pr() * len), b = pr() < 0.5 ? 2 : wid - 3, x = horiz ? r.x + a : r.x + b, y = horiz ? r.y + b : r.y + a;
+        if (crossing(r, x, y)) continue;
+        g.fillStyle = '#3e6a2c'; g.fillRect(x, y - 1, 1, 2); g.fillStyle = '#6a9a46'; g.fillRect(x + 1, y - 2, 1, 1); g.fillStyle = '#3e6a2c'; g.fillRect(x - 1, y, 1, 1);
+      }
+    });
+  };
+  // Ground around a building: contact shadow and (on living maps) weeds creeping up the walls.
+  Q.polishHouse = function (g, hs, pr) {
+    const burnt = !!this.map.ground.soot;
+    g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(hs.x - 3, hs.y - 2, hs.w + 8, hs.h + 8);
+    g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(hs.x - 1, hs.y - 1, hs.w + 5, hs.h + 5);
+    if (burnt) { for (let i = 0; i < 10; i++) ellipse(g, hs.x - 4 + pr() * (hs.w + 8), hs.y - 4 + pr() * (hs.h + 8), 3 + Math.floor(pr() * 4), 2 + Math.floor(pr() * 2), 'rgba(10,6,4,0.3)'); return; }
+    for (let i = 0; i < hs.w / 5 + hs.h / 5; i++) {
+      const edge = Math.floor(pr() * 4), t = pr();
+      const x = edge < 2 ? hs.x + t * hs.w : (edge === 2 ? hs.x - 2 : hs.x + hs.w + 2), y = edge >= 2 ? hs.y + t * hs.h : (edge === 0 ? hs.y - 2 : hs.y + hs.h + 3);
+      if (this.inRoad(x, y, 3)) continue;
+      const bx = Math.round(x), by = Math.round(y);
+      g.fillStyle = '#3a6a30'; g.fillRect(bx - 1, by, 1, 1); g.fillRect(bx + 1, by, 1, 1); g.fillRect(bx, by - 1, 1, 2); g.fillStyle = '#6a9a4a'; g.fillRect(bx, by - 2, 1, 1);
+    }
+  };
+
   // ------------------------------------------------------------------ ground
   Q.renderGround = function (rng) {
     const G = this.map.ground, w = this.w, h = this.h;
@@ -54,12 +128,18 @@
     const fill = (col, x, y, ww, hh) => { g.fillStyle = col; g.fillRect(x, y, ww, hh); };
 
     // Base terrain
-    for (let y = 0; y < h; y += 8) {
-      for (let x = 0; x < w; x += 8) fill(G.tiles[Math.floor(rng() * G.tiles.length)], x, y, 8, 8);
+    const NS = 40, gw = Math.ceil(w / NS) + 2, gh = Math.ceil(h / NS) + 2, nz = [];
+    for (let i = 0; i < gw * gh; i++) nz.push(rng());
+    const noise = (x, y) => { const fx = x / NS, fy = y / NS, ix = Math.floor(fx), iy = Math.floor(fy), tx = fx - ix, ty = fy - iy, sx = tx * tx * (3 - 2 * tx), sy = ty * ty * (3 - 2 * ty), a = nz[iy * gw + ix], b = nz[iy * gw + ix + 1], c2 = nz[(iy + 1) * gw + ix], d = nz[(iy + 1) * gw + ix + 1]; return (a + (b - a) * sx) * (1 - sy) + (c2 + (d - c2) * sx) * sy; };
+    const nt = G.tiles.length;
+    for (let y = 0; y < h; y += 4) {
+      for (let x = 0; x < w; x += 4) fill(G.tiles[Math.max(0, Math.min(nt - 1, Math.floor(noise(x, y) * nt * 0.999 + (rng() - 0.5) * 1.1)))], x, y, 4, 4);
     }
     for (let i = 0; i < w * h / G.bladeDensity; i++) {
       fill(rng() < 0.5 ? G.blades[0] : G.blades[1], Math.floor(rng() * w), Math.floor(rng() * h), 1, rng() < 0.3 ? 2 : 1);
     }
+    const pr = U.mulberry32((this.map.seed | 0) + 4242); // own random stream: texture only, never changes the layout
+    this.polishTerrain(g, pr);
     // Dirt / ash patches
     if (G.patches) {
       for (let i = 0; i < G.patches.count; i++) {
@@ -96,8 +176,7 @@
       else { fill('#2a6a2a', x, y, 7, 4); fill('#358035', x + 1, y, 4, 2); fill('#4a9a3f', x + 2, y, 1, 1); }
     }
     // Tree shadows
-    g.fillStyle = 'rgba(0,0,0,' + G.shadow + ')';
-    this.trees.forEach((t) => { g.fillRect(t.x - 8, t.y - 1, 16, 4); g.fillRect(t.x - 6, t.y - 3, 12, 8); });
+    this.trees.forEach((t) => { ellipse(g, t.x + 2, t.y + 2, 11, 5, 'rgba(0,0,0,' + (G.shadow * 0.55).toFixed(3) + ')'); ellipse(g, t.x + 1, t.y + 1, 8, 4, 'rgba(0,0,0,' + (G.shadow * 0.65).toFixed(3) + ')'); });
 
     // Dirt paths from doors
     this.houses.forEach((hs) => {
@@ -141,6 +220,8 @@
       disc(g, x, y, rad + 1, G.roadLight); disc(g, x, y, rad, G.roadDark);
     }
 
+    this.polishRoads(g, pr);
+    this.houses.forEach((hs) => this.polishHouse(g, hs, pr));
     this.drawProps(g, rng);
     if (this.map.base && this.drawCamp) this.drawCamp(g, rng);
 

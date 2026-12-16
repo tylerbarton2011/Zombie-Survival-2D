@@ -10,7 +10,7 @@
     refresh() {
       const on = this.isAdmin();
       $('acc-admin').style.display = ZS.Online.user ? 'block' : 'none';
-      $('adm-code').style.display = $('btn-adm-claim').style.display = on ? 'none' : '';
+      document.querySelector('#acc-admin .adm-row').style.display = on ? 'none' : 'flex';
       $('adm-on').style.display = on ? 'block' : 'none';
       $('adm-state').textContent = on ? 'ADMIN account. You can edit ideas, remove leaderboard scores and post an announcement.' : 'Have an admin code? Enter it to make this account an admin.';
       this.msg('');
@@ -23,12 +23,27 @@
       if (j.ok) { ZS.Online.admin = true; this.refresh(); this.msg('You are now an admin.'); } else this.msg(j.error || 'Could not unlock', true);
     },
     async off() { const j = await this.call('admin_off'); if (j.ok) { ZS.Online.admin = false; this.refresh(); this.msg('Admin removed from this account.'); } else this.msg(j.error || 'Failed', true); },
+    items: [],
     async news() {
-      const j = await this.call('ad_announce', { text: $('adm-news').value });
-      if (j.ok) { this.msg(j.text ? 'Announcement posted.' : 'Announcement cleared.'); this.showNews(j.text); $('adm-news').value = ''; } else this.msg(j.error || 'Failed', true);
+      const text = $('adm-news').value.trim(); if (!text) return;
+      const j = await this.call('ad_announce', { text });
+      if (j.ok) { $('adm-news').value = ''; this.showNews(j.items); this.msg('Announcement added.'); } else this.msg(j.error || 'Failed', true);
     },
-    showNews(t) { const n = $('menu-news'); if (!n) return; n.textContent = t || ''; n.style.display = t ? 'block' : 'none'; },
-    async loadNews() { const j = await ZS.Online.call('POST', { action: 'an_get' }); if (j && j.ok) this.showNews(j.text); },
+    async newsDel(id) { const j = await this.call(id === 'all' ? 'ad_announce_clear' : 'ad_announce_del', { id }); if (j.ok) { this.showNews(j.items); this.msg('Removed.'); } else this.msg(j.error || 'Failed', true); },
+    // Menu banner list for everyone, plus (for admins) the list with a remove button on each one in the account page.
+    showNews(items) {
+      this.items = items || [];
+      const w = $('menu-news'); if (w) { w.textContent = ''; this.items.forEach((i) => { const n = document.createElement('p'); n.className = 'news'; n.textContent = i.text; w.appendChild(n); }); }
+      const l = $('adm-news-list'); if (!l) return; l.textContent = '';
+      this.items.forEach((i) => {
+        const r = document.createElement('div'); r.className = 'news-row';
+        const t = document.createElement('span'); t.textContent = i.text;
+        const x = document.createElement('button'); x.className = 'news-x'; x.textContent = '\u2715'; x.title = 'Remove this announcement'; x.addEventListener('click', () => this.newsDel(i.id));
+        r.appendChild(t); r.appendChild(x); l.appendChild(r);
+      });
+      if (this.items.length > 1) { const c = document.createElement('button'); c.className = 'btn small'; c.textContent = 'Remove all'; c.addEventListener('click', () => this.newsDel('all')); l.appendChild(c); }
+    },
+    async loadNews() { const j = await ZS.Online.call('POST', { action: 'an_get' }); if (j && j.ok) this.showNews(j.items); },
     // helpers used by the idea list and leaderboard
     async idea(action, id, extra) {
       const j = await this.call(action, Object.assign({ id }, extra || {}));

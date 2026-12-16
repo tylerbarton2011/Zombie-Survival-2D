@@ -165,3 +165,19 @@ body.bg-on #menu { background: linear-gradient(90deg, rgba(4,5,3,.82) 0%, rgba(4
 #set-volume::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 22px; background: linear-gradient(#8a8870, #4a4a3a); border: 2px solid #0b0c09; cursor: pointer; }
 #set-volume::-moz-range-thumb { width: 14px; height: 20px; background: #6a6a55; border: 2px solid #0b0c09; border-radius: 0; cursor: pointer; }
 #set-volume:focus-visible { outline: 2px solid var(--gold); }
+
+/* ---------- v2.10 polish: smaller admin button at the bottom, compact shop buttons, clearer borders ---------- */
+.adm-box { margin: 14px 0 8px; padding: 6px 8px; opacity: .92; }
+.adm-box .tag.small { font-size: 11px; margin: 0 0 5px; }
+.adm-row { display: flex; gap: 6px; align-items: stretch; }
+.adm-row .field { flex: 1; min-width: 0; margin: 0; padding: 4px 8px; font-size: 12px; }
+.btn.small { width: auto; font-size: 12px; padding: 4px 10px; letter-spacing: 1px; text-align: center; transform: none; }
+.btn.small:hover { transform: none; }
+#adm-on .btn { font-size: 12px; padding: 5px 10px; }
+.item { padding: 6px 9px; margin-bottom: 6px; }
+.buy { min-width: 52px; padding: 4px 8px; font-size: 13px; line-height: 1.1; box-shadow: 0 2px 0 #5e4a1d; }
+.buy:active:not(:disabled) { box-shadow: 0 1px 0 #5e4a1d; }
+.panel { border-color: #000; outline: 2px solid #7d7b62; outline-offset: -7px; box-shadow: 0 14px 30px rgba(0,0,0,.6), inset 0 0 40px rgba(0,0,0,.45), 0 0 0 1px #5d5b47; }
+.mode-card { outline-color: #7d7b62; }
+.build-card, .op-card { outline-color: #67654f; }
+.frow, .item, .ach, .idea { border-color: #4a4b3a; }
