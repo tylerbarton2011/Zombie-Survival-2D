@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.21.0';
+  ZS.VERSION = '2.22.0';
   ZS.CHANGELOG = [
+    { v: '2.22.0', name: 'Spectate', notes: ['In co-op, when you are down you spectate a teammate. Press the left / right arrow keys to switch who you watch.'] },
     { v: '2.21.0', name: 'Daily goals', notes: ['The Daily Challenge now explains itself on the mode screen: today\'s map, both twists and three goals.','Each day has 3 goals (reach a wave, kill zombies, score, kill map zombies, survive minutes, accuracy). They are checked at the end of your run, with a streak for days you complete all 3.'] },
     { v: '2.20.0', name: 'Map zombies', notes: ['Every survival map now has its own special zombie: Mossy (Pine Hollow), Toxic (Ashbury), Charred (Ground Zero), Scarecrow (Sunset Farm), Frozen (Frostbite Yard), Shade (The Undercity). They show as tinted zombies and appear more often in later waves. Listed on the map cards.'] },
     { v: '2.19.0', name: 'Perks', notes: ['After every wave pick 1 of 3 free perks (Bloodthirst, Hollow Points, Trigger Happy, Quick Fingers, Light Feet, Thick Skin, Treasure Hunter, Tough Guy, Last Stand). Perks last for the run and stack. New Perks page in the shop. Works in co-op.'] },

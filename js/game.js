@@ -727,9 +727,18 @@
     updateHost(dt) { ZS.MP.updateHost(dt); },
     updateClient(dt) { ZS.MP.updateClient(dt); },
 
+    // Spectating: while you are down in co-op, ← / → pick which living teammate the camera follows.
+    specTargets() { return this.players.filter((q) => q !== this.player && !q.dead); },
+    specTarget() { const t = this.specTargets(); return t.length ? t[((this.specSel || 0) % t.length + t.length) % t.length] : null; },
+    spectateKey(code) {
+      if (!this.mp || !this.player.dead || (code !== 'ArrowLeft' && code !== 'ArrowRight')) return false;
+      if (this.specTargets().length < 2) return true;
+      this.specSel = (this.specSel || 0) + (code === 'ArrowRight' ? 1 : -1); ZS.Audio.play('click'); return true;
+    },
+
     updateCamera(dt) {
       const m = ZS.Input.mouse;
-      const p = this.player.dead ? (this.players.find((q) => !q.dead) || this.player) : this.player;
+      const p = this.player.dead ? (this.specTarget() || this.player) : this.player;
       const tx = p.x + (m.x - this.vw / 2) * 0.18 - this.vw / 2;
       const ty = p.y + (m.y - this.vh / 2) * 0.18 - this.vh / 2;
       const k = Math.min(1, dt * 8);

@@ -458,7 +458,7 @@
       const visible = !!p && G.state !== 'menu' && G.state !== 'gameover' && G.state !== 'replay';
       if (c.visible !== visible) { $('hud').style.display = visible ? 'block' : 'none'; c.visible = visible; }
       $('hurt').style.opacity = G.hurtFlash;
-      if (!visible) return;
+      if (!visible) { if (c.spec) { c.spec = ''; $('spec').style.display = 'none'; } return; }
 
       const set = (id, v) => { if (c[id] !== v) { $(id).textContent = v; c[id] = v; } };
       const hpPct = Math.round((p.hp / p.maxHp) * 100);
@@ -471,6 +471,9 @@
       $('hp-fill').classList.toggle('regen', !!p.regen && !p.dead);
       set('hp-text', Math.ceil(p.hp) + ' / ' + p.maxHp + (p.regen && !p.dead ? '  +' : ''));
       this.updateBaseHUD();
+      { const t = G.mp && p.dead && G.state === 'playing' ? G.specTarget() : null, sp = $('spec'), show = !!t;
+        if (c.spec !== (show ? t.name || 'Teammate' : '')) { c.spec = show ? t.name || 'Teammate' : ''; sp.style.display = show ? 'block' : 'none'; $('spec-name').textContent = c.spec; }
+        $('spec-keys').style.display = show && G.specTargets().length > 1 ? '' : 'none'; }
       set('stat-wave', G.sandbox ? 'SANDBOX' : 'WAVE ' + G.wave);
       set('stat-score', G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
       set('stat-coins', G.sandbox ? '$ UNLIMITED' : '$ ' + G.coins);
