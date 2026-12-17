@@ -384,6 +384,7 @@
       $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
       $('go-online').textContent = '';
       this.show('gameover');
+      $('btn-killcam').style.display = G.canReplay() ? '' : 'none';
       const on = $('go-online'), O = ZS.Online;
       if (bdm) on.textContent = 'Base Defence runs are not posted to the leaderboard.';
       else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
@@ -400,7 +401,7 @@
     // ---------- HUD ----------
     updateHUD() {
       const G = ZS.Game, p = G.player, c = this.cache;
-      const visible = !!p && G.state !== 'menu' && G.state !== 'gameover';
+      const visible = !!p && G.state !== 'menu' && G.state !== 'gameover' && G.state !== 'replay';
       if (c.visible !== visible) { $('hud').style.display = visible ? 'block' : 'none'; c.visible = visible; }
       $('hurt').style.opacity = G.hurtFlash;
       if (!visible) return;

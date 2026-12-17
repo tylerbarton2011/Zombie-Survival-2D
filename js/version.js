@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.13.0';
+  ZS.VERSION = '2.14.0';
   ZS.CHANGELOG = [
+    { v: '2.14.0', name: 'Killcam', notes: ['After you die, press Watch killcam on the game over screen to replay your last 6 seconds, in slow motion for the final moments. Space or a click skips it.'] },
     { v: '2.13.0', name: 'Profiles and filters', notes: [
       'Player profiles: games, kills, play time, bosses, accuracy, achievements and your best score and rank on each map. Open yours from your account, or click any name on the leaderboard.',
       'Leaderboard filters by build (light, medium, heavy) and by period (today, this week, this month, all time).',

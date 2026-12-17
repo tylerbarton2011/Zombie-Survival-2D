@@ -177,3 +177,6 @@ Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire B
 
 ## v2.13.0 Profiles and leaderboard filters
 `profile_get` (public) and `stats_add` (login, capped per call) in `api/lb.js`; `js/profile.js` screen; leaderboard `?build=&period=` filters. Lifetime stats count from games finished after this version.
+
+## v2.14.0 Killcam
+`js/killcam.js` records the last 6 seconds near you at 10 frames a second and replays them from the game over screen (`Game.state === 'replay'`). Nothing is sent to the server.

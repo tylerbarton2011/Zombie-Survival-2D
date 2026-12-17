@@ -102,7 +102,7 @@
       if (this.daily) ZS.Daily.afterPlayer(this);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
       this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
@@ -297,6 +297,8 @@
 
     // ---------- Update ----------
     update(dt) {
+      if (this.state === 'replay') { this.updateReplay(dt); return; }
+      if (this.state === 'playing' || this.state === 'dying') this.recordReplay(dt);
       if (this.sandbox && ZS.Sandbox.slow) dt *= 0.3;
       this.hurtFlash = Math.max(0, this.hurtFlash - dt * 1.5);
       this.shake = Math.max(0, this.shake - dt * 14);
