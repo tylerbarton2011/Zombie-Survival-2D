@@ -346,11 +346,18 @@
         <h2 id="shop-title">WAVE 1 CLEARED</h2>
         <div class="coins">$ <span id="shop-coins">0</span></div>
       </div>
-      <div class="shop-cols">
-        <section><h3>Weapons</h3><div id="shop-weapons"></div></section>
-        <section><h3>Upgrades</h3><div id="shop-upgrades"></div></section>
-        <section><h3>Supplies</h3><div id="shop-supplies"></div></section>
+      <div id="shop-tabs" class="shop-tabs">
+        <button data-page="guns" class="on">Guns</button>
+        <button data-page="upgrades">Upgrades</button>
+        <button data-page="supplies">Ammo &amp; Traps</button>
       </div>
+      <div class="shop-cols" id="shop-pages">
+        <section data-page="guns"><h3>Weapons</h3><div id="shop-weapons" class="two"></div></section>
+        <section data-page="upgrades"><h3>Upgrades</h3><div id="shop-upgrades" class="two"></div></section>
+        <section data-page="supplies"><h3>Health &amp; ammo</h3><div id="shop-supplies"></div></section>
+        <section data-page="supplies" id="shop-traps-sec"><h3>Traps</h3><div id="shop-traps"></div></section>
+      </div>
+      <p class="hint shop-keys">Switch page: click a tab or press <b>&larr;</b> / <b>&rarr;</b></p>
       <p id="shop-wait" class="hint"></p>
       <button id="btn-next-wave" class="btn primary">Start next wave</button>
     </div>

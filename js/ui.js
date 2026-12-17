@@ -301,8 +301,23 @@
       this.show('shop');
     },
 
+    setShopPage(pg) {
+      this.shopPage = pg;
+      document.querySelectorAll('#shop-tabs button').forEach((b) => b.classList.toggle('on', b.dataset.page === pg));
+      document.querySelectorAll('#shop-pages section').forEach((s) => { s.hidden = s.dataset.page !== pg || (s.id === 'shop-traps-sec' && !$('shop-traps').children.length); });
+    },
+
     renderShop() {
       const G = ZS.Game, p = G.player;
+      if (!this._shopTabs) {
+        this._shopTabs = true;
+        document.querySelectorAll('#shop-tabs button').forEach((b) => b.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.setShopPage(b.dataset.page); }));
+        window.addEventListener('keydown', (e) => {
+          if (this.current !== 'shop' || (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight')) return;
+          const ids = ['guns', 'upgrades', 'supplies'], i = ids.indexOf(this.shopPage || 'guns');
+          this.setShopPage(ids[(i + (e.code === 'ArrowRight' ? 1 : 2)) % 3]); e.preventDefault();
+        });
+      }
       const bd = G.mode === 'base';
       $('shop-title').textContent = bd ? 'ARMOURY' : 'WAVE ' + G.wave + ' CLEARED';
       $('shop-coins').textContent = G.coins;
@@ -346,9 +361,10 @@
 
       const sl = $('shop-supplies'); sl.innerHTML = '';
       sl.appendChild(item('Medical Kit', 'Restore full health (' + Math.ceil(p.hp) + '/' + p.maxHp + ')', C.HEAL_PRICE, 0, p.hp >= p.maxHp, G.coins >= C.HEAL_PRICE, () => G.buy('heal'), 'FULL'));
+      const tl = $('shop-traps'); tl.innerHTML = '';
       if (G.mode !== 'base') C.TRAP_ORDER.forEach((k) => {
         const d = C.TRAPS[k];
-        sl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press V to place, N to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
+        tl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press V to place, N to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
       });
       C.SPECIAL_ORDER.forEach((k) => {
         const s = C.SPECIAL[k];
@@ -361,6 +377,7 @@
         const full = p.reserve[k] >= w.maxReserve;
         sl.appendChild(item(w.name + ' Ammo', 'Refill reserve (' + p.reserve[k] + '/' + w.maxReserve + ')', w.ammoPrice, 0, full, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL'));
       });
+      this.setShopPage(this.shopPage || 'guns');
     },
 
     // ---------- Game over ----------

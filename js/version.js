@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.17.1';
+  ZS.VERSION = '2.18.0';
   ZS.CHANGELOG = [
+    { v: '2.18.0', name: 'Shop pages', notes: ['The shop is split into pages: Guns, Upgrades, and Ammo & Traps. Click a tab or use the left/right arrow keys. Prices and buying are unchanged.'] },
     { v: '2.17.1', name: 'Base key hints', notes: ['Base Defence now always shows its keys: N Shop (Armoury), B Build, Enter Start wave, H Help.'] },
     { v: '2.17.0', name: 'Two new maps', notes: [
       'Sunset Farm: a new easy map (golden hour, fields and barns). Achievement: Harvest Home.',
