@@ -21,7 +21,7 @@
         this.mag[k] = C.WEAPONS[k].mag;
         this.reserve[k] = C.WEAPONS[k].startReserve;
       });
-      this.cur = 'pistol'; this.perks = {}; this.perkWave = 0; this.lsUsed = false;
+      this.cur = 'pistol'; this.perks = {}; this.role = ''; this.perkWave = 0; this.lsUsed = false;
       this.slowT = 0; this.heat = 0; this.overheat = false; this.heatHold = 0; this.spin = 0; // minigun
       this.cool = 0; this.reloadT = 0; this.reloadDur = 0; this.dryT = 0;
       this.invuln = 0; this.anim = 0; this.moving = false; this.flashT = 0; this.muzzleT = 0;
@@ -37,9 +37,9 @@
     // Total bonus of an upgrade: full value per level up to 'soft', a smaller value for levels beyond it.
     upBonus(id) { const u = C.UPGRADES.find((x) => x.id === id), n = this.up[id] || 0; return u.per * Math.min(n, u.soft) + u.per2 * Math.max(0, n - u.soft); }
     magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + this.upBonus('mag'))); }
-    pickupRange() { return 34 * (1 + this.upBonus('magnet')); }
+    pickupRange() { return 34 * (1 + this.upBonus('magnet')) * (this.role === 'scout' ? 1.3 : 1); }
     moveSpeed() {
-      return C.PLAYER.speed * (1 + this.upBonus('speed')) * (1 + 0.07 * ZS.Perks.n(this, 'feet')) * this.B.speedMul *
+      return C.PLAYER.speed * (1 + this.upBonus('speed')) * (1 + 0.07 * ZS.Perks.n(this, 'feet')) * (this.role === 'scout' ? 1.1 : 1) * this.B.speedMul *
         (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1) * (this.slowT > 0 ? 0.55 : 1);
     }
 

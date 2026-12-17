@@ -265,8 +265,8 @@
         ok = true;
       } else if (kind === 'trap') {
         const d = C.TRAPS[id]; if (!d || this.mode === 'base') return false;
-        cost = d.price;
-        if (p.items[id] >= d.max || p.coins < cost) return false;
+        cost = ZS.Roles.trapPrice(p, id);
+        if (p.items[id] >= ZS.Roles.trapMax(p, id) || p.coins < cost) return false;
         p.items[id]++; ok = true;
       } else if (kind === 'weapon') {
         const w = C.WEAPONS[id]; cost = w.price;
@@ -324,7 +324,7 @@
 
       this.stats.time += dt;
       for (let i = 0; i < this.players.length; i++) { if (!this.players[i].dead) this.players[i].update(dt, this); }
-      if (this.mp) ZS.Coop.updateRevive(this, dt);
+      if (this.mp) { ZS.Coop.updateRevive(this, dt); ZS.Roles.update(this, dt); }
       World.updateRoofs(p.x, p.y, dt);
       if (this.sandbox) ZS.Sandbox.update(this); else if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
@@ -680,7 +680,7 @@
         let best = null, bd = Infinity;
         for (let k = 0; k < ps.length; k++) {
           const p = ps[k];
-          const canTake = o.type === 'coin' || (IT && p.items[o.type] < IT.max) ||
+          const canTake = o.type === 'coin' || (IT && p.items[o.type] < (C.TRAPS[o.type] ? ZS.Roles.trapMax(p, o.type) : IT.max)) ||
             (o.type === 'ammo' && p.owned[o.w] && p.reserve[o.w] < w.maxReserve) ||
             (o.type === 'fuel' && p.owned.flamethrower && p.mag.flamethrower < p.magSize('flamethrower') - 0.5) ||
             (o.type === 'health' && p.hp < p.maxHp);

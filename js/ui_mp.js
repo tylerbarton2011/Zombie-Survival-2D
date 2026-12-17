@@ -67,6 +67,13 @@
         b.addEventListener('click', () => { ZS.Audio.play('click'); this.selectBuild(id); if (Net.st.lobby) Net.setLobbyOpts({ build: id }); });
         $('lb-builds').appendChild(b);
       });
+      ZS.UI.paintRole = function () { document.querySelectorAll('#lb-roles .tab').forEach((t) => t.classList.toggle('on', t.dataset.role === (this.myRole || ''))); const r = ZS.Roles.DEFS[this.myRole]; $('lb-role-desc').textContent = r ? r.desc : 'No role: just your build.'; };
+      [''].concat(ZS.Roles.ORDER).forEach((id) => {
+        const b = document.createElement('button');
+        b.className = 'tab'; b.dataset.role = id; b.textContent = id ? ZS.Roles.DEFS[id].name : 'None';
+        b.addEventListener('click', () => { ZS.Audio.play('click'); this.myRole = id; if (Net.st.lobby) Net.setLobbyOpts({ role: id }); this.paintRole(); });
+        $('lb-roles').appendChild(b);
+      });
       ZS.MAP_ORDER.forEach((id) => {
         const b = document.createElement('button');
         b.className = 'tab'; b.dataset.map = id; b.textContent = ZS.MAPS[id].name;
@@ -166,11 +173,12 @@
           const ready = isHost || me ? true : MP.ready(m.k);
           const d = document.createElement('div'); d.className = 'frow member b-' + m.build;
           const status = isHost ? 'Host' : me ? (MP.ready(L.host) ? 'Connected' : 'Connecting...') : (host ? (ready ? 'Connected' : 'Connecting...') : 'Player');
-          d.innerHTML = '<i class="dot' + (ready && (isHost || me ? (host || MP.ready(L.host)) : true) ? ' on' : '') + '"></i><span class="fname">' + esc(m.d) + (me ? ' (you)' : '') + '</span><small>' + esc(m.build) + ' - ' + status + '</small>';
+          d.innerHTML = '<i class="dot' + (ready && (isHost || me ? (host || MP.ready(L.host)) : true) ? ' on' : '') + '"></i><span class="fname">' + esc(m.d) + (me ? ' (you)' : '') + '</span><small>' + esc(m.build) + (m.role ? ' / ' + esc(m.role) : '') + ' - ' + status + '</small>';
           ml.appendChild(d);
         });
         for (let i = L.members.length; i < 4; i++) { const d = document.createElement('div'); d.className = 'frow empty'; d.textContent = 'Waiting for player...'; ml.appendChild(d); }
         const mine = L.members.find((m) => m.k === Net.me);
+        if (mine) { this.myRole = mine.role || ''; this.paintRole(); }
         document.querySelectorAll('#lb-builds .tab').forEach((t) => t.classList.toggle('on', mine && t.dataset.build === mine.build));
         document.querySelectorAll('#lb-maps .tab').forEach((t) => { t.classList.toggle('on', t.dataset.map === L.map); t.disabled = !host; });
         const il = $('lb-invites'); il.innerHTML = '';

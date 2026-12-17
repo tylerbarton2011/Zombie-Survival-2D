@@ -25,7 +25,7 @@
         }
         if (by) {
           d.revT = (d.revT || 0) + dt;
-          if (d.revT >= REVIVE_TIME) {
+          if (d.revT >= REVIVE_TIME * (by.role === 'medic' ? 0.5 : 1)) {
             d.dead = false; d.hp = Math.max(1, Math.ceil(d.maxHp * 0.45)); d.invuln = 2.5; d.regenDelay = 3; d.revT = 0; d.respawnT = 0;
             g.fx.ring(d.x, d.y, 18, '#6aff9a'); g.fx.burst(d.x, d.y, 8, '#6aff9a'); ZS.Audio.play('ready');
             g.fx.text(d.x, d.y - 14, (d.name || 'Player') + ' revived!', '#6aff9a');

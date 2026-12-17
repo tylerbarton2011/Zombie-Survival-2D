@@ -146,7 +146,7 @@ export default async function handler(req, res) {
 
       // ---------------------------------------------------------------- lobbies
       case 'lobby_create': {
-        const build = BUILDS.includes(b.build) ? b.build : 'medium', map = MAPS.includes(b.map) ? b.map : 'forest';
+        const role = ['medic', 'engineer', 'scout'].includes(b.role) ? b.role : '', build = BUILDS.includes(b.build) ? b.build : 'medium', map = MAPS.includes(b.map) ? b.map : 'forest';
         let code = '';
         for (let i = 0; i < 8; i++) {
           const c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
@@ -154,7 +154,7 @@ export default async function handler(req, res) {
           if (!ex || now() - ex.t > 3600000) { code = c; break; }
         }
         if (!code) return fail(res, 500, 'Could not create a lobby, try again');
-        const l = { code, host: me, map, status: 'lobby', seed: 0, rev: 1, t: now(), members: [{ k: me, d: myName, build }] };
+        const l = { code, host: me, map, status: 'lobby', seed: 0, rev: 1, t: now(), members: [{ k: me, d: myName, build, role }] };
         await wr(P.lob(code), l);
         return ok(res, { lobby: lobbyView(l) });
       }
@@ -167,7 +167,7 @@ export default async function handler(req, res) {
           if (c.members.some((m) => m.k === me)) return c;
           if (c.status !== 'lobby') { err = 'That game has already started'; return false; }
           if (c.members.length >= MAX_PLAYERS) { err = 'That lobby is full (4/4)'; return false; }
-          c.members.push({ k: me, d: myName, build }); c.rev++; return c;
+          c.members.push({ k: me, d: myName, build, role: ['medic', 'engineer', 'scout'].includes(b.role) ? b.role : '' }); c.rev++; return c;
         }, (c) => c.members.some((m) => m.k === me));
         if (err) return fail(res, err === 'Lobby not found' ? 404 : 409, err);
         if (!l) return fail(res, 409, 'Could not join, try again');
@@ -187,6 +187,7 @@ export default async function handler(req, res) {
           const m = c.members.find((x) => x.k === me);
           if (!m) return false;
           if (BUILDS.includes(b.build) && c.status === 'lobby') m.build = b.build;
+          if (typeof b.role === 'string' && ['', 'medic', 'engineer', 'scout'].includes(b.role) && c.status === 'lobby') m.role = b.role;
           if (MAPS.includes(b.map) && c.host === me && c.status === 'lobby') c.map = b.map;
           c.rev++; return c;
         });

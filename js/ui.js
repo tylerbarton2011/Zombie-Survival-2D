@@ -371,7 +371,7 @@
       const tl = $('shop-traps'); tl.innerHTML = '';
       if (G.mode !== 'base') C.TRAP_ORDER.forEach((k) => {
         const d = C.TRAPS[k];
-        tl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + d.max + '). Press V to place, N to switch', d.price, 0, (p.items[k] || 0) >= d.max, G.coins >= d.price, () => G.buy('trap', k), 'FULL'));
+        tl.appendChild(item(d.name, d.desc + ' (' + (p.items[k] || 0) + '/' + ZS.Roles.trapMax(p, k) + '). Press V to place, N to switch', ZS.Roles.trapPrice(p, k), 0, (p.items[k] || 0) >= ZS.Roles.trapMax(p, k), G.coins >= ZS.Roles.trapPrice(p, k), () => G.buy('trap', k), 'FULL'));
       });
       C.SPECIAL_ORDER.forEach((k) => {
         const s = C.SPECIAL[k];

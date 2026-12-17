@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.22.0';
+  ZS.VERSION = '2.23.0';
   ZS.CHANGELOG = [
+    { v: '2.23.0', name: 'Co-op roles', notes: ['Pick a role in the co-op lobby: Medic (2x faster revives, heals nearby teammates), Engineer (traps 25% cheaper, +1 capacity), Scout (+10% speed, bigger pickup range). Roles are optional and stack with your build.'] },
     { v: '2.22.0', name: 'Spectate', notes: ['In co-op, when you are down you spectate a teammate. Press the left / right arrow keys to switch who you watch.'] },
     { v: '2.21.0', name: 'Daily goals', notes: ['The Daily Challenge now explains itself on the mode screen: today\'s map, both twists and three goals.','Each day has 3 goals (reach a wave, kill zombies, score, kill map zombies, survive minutes, accuracy). They are checked at the end of your run, with a streak for days you complete all 3.'] },
     { v: '2.20.0', name: 'Map zombies', notes: ['Every survival map now has its own special zombie: Mossy (Pine Hollow), Toxic (Ashbury), Charred (Ground Zero), Scarecrow (Sunset Farm), Frozen (Frostbite Yard), Shade (The Undercity). They show as tinted zombies and appear more often in later waves. Listed on the map cards.'] },

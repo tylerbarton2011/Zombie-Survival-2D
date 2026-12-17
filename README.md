@@ -201,3 +201,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.22.0 Spectate
 `Game.specTargets/specTarget/spectateKey`, `#spec` overlay; camera follows the chosen living teammate while you are down in MP.
+
+## v2.23.0 Co-op roles
+`js/roles.js` (`ZS.Roles`); role stored per lobby member (`api/mp.js` `role`), set on `Player.role` at match start on host and clients.

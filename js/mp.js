@@ -275,7 +275,7 @@
         return { ok: false, error: 'Still connecting to ' + late.map((m) => m.d).join(', ') };
       }
       Net.st.lobby = j.lobby;
-      const members = j.lobby.members.map((m) => ({ k: m.k, d: m.d, build: m.build }));
+      const members = j.lobby.members.map((m) => ({ k: m.k, d: m.d, build: m.build, role: ZS.Roles.valid(m.role) }));
       const msg = { t: 'start', map: j.lobby.map, members, diff: ZS.Events.diff };
       this.broadcastR(msg);
       Game.build = (members.find((m) => m.k === Net.me) || {}).build || 'medium';
@@ -298,7 +298,7 @@
       members.forEach((m, i) => {
         const sp = spawnAt(i);
         const p = m.k === me ? g.player : new ZS.Player(sp.x, sp.y, m.build);
-        p.id = m.k; p.name = m.d;
+        p.id = m.k; p.name = m.d; p.role = ZS.Roles.valid(m.role);
         if (m.k === me) { p.x = sp.x; p.y = sp.y; }
         if (mp.role === 'host' && m.k !== me) {
           p.ctl = { x: 0, y: 0, ax: sp.x, ay: sp.y, lc: 0, mouse: { down: false, pressT: 0 }, axis() { return { x: this.x, y: this.y }; } };
