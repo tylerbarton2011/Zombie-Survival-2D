@@ -195,3 +195,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.20.0 Map zombies
 `js/variants.js` (`ZS.Variants`): per-map variant applied at spawn, tinted sprite cache, hit/death hooks, synced in the MP zombie row (index 9).
+
+## v2.21.0 Daily goals
+`ZS.Daily.goals/check/record/status` in `js/daily.js`; goals picked from the date, saved locally (`zs2d_daily`), shown on the mode screen and game over.

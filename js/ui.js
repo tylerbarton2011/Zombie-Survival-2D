@@ -78,7 +78,13 @@
       this.modeCtx = ctx; this.baseFlow = false; this.sandboxFlow = false; ZS.Game.daily = null;
       $('mode-sandbox').style.display = ctx === 'sp' ? '' : 'none'; $('mode-sandbox-sub').style.display = ctx === 'sp' ? '' : 'none';
       $('mode-daily').style.display = ctx === 'sp' ? '' : 'none';
-      { const d = ZS.Daily.today(); $('mode-daily-sub').textContent = ctx === 'sp' ? 'Today: ' + ZS.MAPS[d.map].name + ' - ' + d.muts.map((k) => ZS.Daily.MUTS[k].n).join(' + ') : ''; }
+      { const d = ZS.Daily.today(), D = ZS.Daily, st = D.status(), ex = $('daily-explain');
+        $('mode-daily-sub').textContent = ctx === 'sp' ? 'Today: ' + ZS.MAPS[d.map].name + ' - ' + d.muts.map((k) => D.MUTS[k].n).join(' + ') : '';
+        ex.style.display = ctx === 'sp' ? '' : 'none';
+        ex.innerHTML = '<h4>Daily Challenge</h4><p>One shared run per day. Everyone gets the same map and the same two twists, and your score goes on a leaderboard that resets at midnight (UTC). Log in to post your score.</p>' +
+          '<p><b>Today\'s twists</b></p><ul>' + d.muts.map((k) => '<li><b>' + D.MUTS[k].n + '</b>: ' + D.MUTS[k].d + '</li>').join('') + '</ul>' +
+          '<p><b>Today\'s goals</b> (checked when your run ends)</p><ul>' + D.goals().map((g) => '<li>' + D.goalText(g) + '</li>').join('') + '</ul>' +
+          '<p>Goals done today: <b>' + st.done + ' / 3</b> &nbsp; Streak (all 3 goals): <b>' + st.streak + ' day' + (st.streak === 1 ? '' : 's') + '</b></p>'; }
       $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER';
       $('mode-survival-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, UP TO 4 PLAYERS' : 'SOLO RUN';
       $('mode-base-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, SHARED BASE, UP TO 4 PLAYERS' : 'SOLO. YOUR BASE, YOUR RULES';
@@ -228,7 +234,7 @@
       $('builds-title').textContent = this.baseFlow ? 'CHOOSE YOUR BUILD - BASE DEFENCE' : dl ? 'DAILY CHALLENGE ' + dl.date : 'CHOOSE YOUR BUILD';
       let di = $('daily-info'); if (!di) { di = document.createElement('p'); di.id = 'daily-info'; di.className = 'hint'; $('builds-title').after(di); }
       di.style.display = dl && !this.baseFlow ? 'block' : 'none';
-      if (dl) di.textContent = ZS.MAPS[dl.map].name + '  -  ' + ZS.Daily.describe(dl);
+      if (dl) di.textContent = ZS.MAPS[dl.map].name + '  -  ' + ZS.Daily.describe(dl) + '  |  Goals: ' + ZS.Daily.goals().map((g) => ZS.Daily.goalText(g)).join('; ');
       ZS.Events.mount($('builds').querySelector('.builds-wrap'), $('build-cards'));
       document.querySelector('#builds .diff-mount').style.display = this.baseFlow ? 'block' : 'none';
       this.show('builds');
@@ -425,6 +431,12 @@
       $('btn-again').textContent = G.mp ? 'Back to lobby' : 'Play again';
       $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
       $('go-online').textContent = '';
+      const gg = $('go-goals');
+      if (G.daily && !bdm) {
+        const res = ZS.Daily.check({ wave: G.wave, kills: s.kills, score: G.score, special: s.special || 0, time: s.time, shots: s.shots, hits: s.hits }), v = ZS.Daily.record(res);
+        gg.style.display = '';
+        gg.innerHTML = '<div><b>Daily goals</b> (' + res.filter((x) => x.done).length + ' / 3)</div>' + res.map((x) => '<div class="' + (x.done ? 'ok' : '') + '">' + (x.done ? '&#10003; ' : '&#10007; ') + x.text + (x.done ? '' : ' (' + x.p + ' / ' + x.t + ')') + '</div>').join('') + (v.streak ? '<div>Streak: ' + v.streak + ' day' + (v.streak === 1 ? '' : 's') + '</div>' : '');
+      } else gg.style.display = 'none';
       this.show('gameover');
       $('btn-killcam').style.display = G.canReplay() ? '' : 'none';
       const on = $('go-online'), O = ZS.Online;

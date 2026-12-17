@@ -40,7 +40,7 @@
 
     resetStats() {
       const byType = {}; Object.keys(C.ZOMBIES).forEach((k) => (byType[k] = 0));
-      this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType, bosses: 0 };
+      this.stats = { kills: 0, shots: 0, hits: 0, coinsEarned: 0, time: 0, byType, bosses: 0, special: 0 };
     },
 
     // All players in the match (just the local one in single player).
@@ -438,7 +438,7 @@
     killZombie(z) {
       const d = C.ZOMBIES[z.type], p = this.nearestPlayer(z.x, z.y);
       this.stats.kills++; this.stats.byType[z.type]++;
-      if (z.variant) ZS.Variants.onDeath(z, this);
+      if (z.variant) { ZS.Variants.onDeath(z, this); this.stats.special++; }
       if (p && !p.dead && !z.minion && ZS.Perks.n(p, 'bloodthirst')) p.heal(ZS.Perks.n(p, 'bloodthirst'));
       ZS.UI.feed(z.boss ? d.name + ' defeated' : ZS.Variants.name(z) + d.name, z.boss ? 'boss' : z.minion ? 'minion' : '', Math.round((d.score + this.wave) * this.mods.score));
       this.score += Math.round((d.score + this.wave) * this.mods.score);

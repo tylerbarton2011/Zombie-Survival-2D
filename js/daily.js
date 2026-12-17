@@ -15,8 +15,41 @@
   const dayStr = (d) => d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
+  // Goals: three things to do in today's run, picked from the date. Checked when the run ends.
+  const GOAL_KINDS = {
+    wave:  { make: (r) => ({ n: 6 + r(5) }), text: (g) => 'Reach wave ' + g.n, prog: (g, s) => s.wave, target: (g) => g.n },
+    kills: { make: (r) => ({ n: 80 + r(10) * 20 }), text: (g) => 'Kill ' + g.n + ' zombies', prog: (g, s) => s.kills, target: (g) => g.n },
+    score: { make: (r) => ({ n: 3000 + r(10) * 500 }), text: (g) => 'Score ' + g.n + ' points', prog: (g, s) => s.score, target: (g) => g.n },
+    special: { make: (r) => ({ n: 8 + r(8) }), text: (g) => 'Kill ' + g.n + ' special map zombies', prog: (g, s) => s.special, target: (g) => g.n },
+    time:  { make: (r) => ({ n: 4 + r(5) }), text: (g) => 'Survive ' + g.n + ' minutes', prog: (g, s) => Math.floor(s.time / 60), target: (g) => g.n },
+    acc:   { make: (r) => ({ n: 40 + r(5) * 5 }), text: (g) => 'Finish with ' + g.n + '% accuracy or better (50+ shots)', prog: (g, s) => (s.shots >= 50 ? s.acc : 0), target: (g) => g.n },
+  };
+  const GK = Object.keys(GOAL_KINDS);
   const Daily = {
-    MUTS,
+    MUTS, GOAL_KINDS,
+    goals(date) {
+      let h = hash('goals-' + (date || this.date()));
+      const r = (m) => { h = Math.imul(h ^ (h >>> 15), 2246822507) >>> 0; return h % m; };
+      const pool = GK.slice(), out = [];
+      for (let i = 0; i < 3; i++) { const k = pool.splice(r(pool.length), 1)[0]; out.push(Object.assign({ k }, GOAL_KINDS[k].make(r))); }
+      return out;
+    },
+    goalText(g) { return GOAL_KINDS[g.k].text(g); },
+    // s: { wave, kills, score, special, time, shots, hits }
+    check(s) {
+      const st = Object.assign({}, s, { acc: s.shots ? Math.round(100 * s.hits / s.shots) : 0 });
+      return this.goals().map((g) => { const K = GOAL_KINDS[g.k], p = K.prog(g, st), t = K.target(g); return { text: K.text(g), done: p >= t, p: Math.min(p, t), t }; });
+    },
+    saved() { const v = U.store.get('zs2d_daily', null); return v && typeof v === 'object' ? v : { date: '', done: 0, streak: 0, last: '' }; },
+    // Remember the best goal count today and keep a streak of days where all three were completed.
+    record(res) {
+      const v = this.saved(), d = this.date(), n = res.filter((x) => x.done).length;
+      if (v.date !== d) { v.date = d; v.done = 0; }
+      v.done = Math.max(v.done, n);
+      if (n === 3 && v.last !== d) { const y = dayStr(new Date(Date.now() - 864e5)); v.streak = v.last === y ? v.streak + 1 : 1; v.last = d; }
+      U.store.set('zs2d_daily', v); return v;
+    },
+    status() { const v = this.saved(), d = this.date(), y = dayStr(new Date(Date.now() - 864e5)); return { done: v.date === d ? v.done : 0, streak: v.last === d || v.last === y ? v.streak : 0 }; },
     date() { return dayStr(new Date()); },
     board() { return 'daily-' + this.date(); },
     today() {

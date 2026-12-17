@@ -79,6 +79,10 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
 .shop-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
 .shop-head h2 { margin: 0; color: var(--green); }
 .coins { font-size: 28px; font-weight: bold; color: var(--gold); text-shadow: 3px 3px 0 #000; }
+.daily-explain { text-align: left; max-width: 620px; margin: 10px auto 0; background: #161a14; border: 2px solid #34352a; padding: 10px 14px; font-size: 13px; }
+.daily-explain h4 { margin: 0 0 4px; color: var(--gold); letter-spacing: 2px; text-transform: uppercase; }
+.daily-explain p { margin: 4px 0; color: var(--dim); } .daily-explain ul { margin: 4px 0 4px 18px; padding: 0; } .daily-explain li { margin: 2px 0; }
+.daily-explain .ok, .go-goals .ok { color: #7fd36a; } .go-goals { text-align: left; margin: 8px 0; background: #161a14; border: 2px solid #34352a; padding: 8px 12px; font-size: 13px; } .go-goals div { margin: 3px 0; }
 .shop-tabs { display: flex; gap: 6px; margin: 4px 0 10px; }
 .shop-tabs button { flex: 1; font: bold 13px var(--font); letter-spacing: 1px; text-transform: uppercase; color: var(--dim); background: #161a14; border: 2px solid #34352a; padding: 8px 6px; cursor: pointer; }
 .shop-tabs button.on { color: #fff; background: #2a3a22; border-color: var(--gold); }
