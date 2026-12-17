@@ -470,6 +470,7 @@
         sp: g.spits.map((s) => [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy)]),
         gr: g.grenades.map((o) => [r1(o.x), r1(o.y), r1(o.h || 0)]),
         mn: g.mines.map((o) => [r1(o.x), r1(o.y), o.armed ? 1 : 0]),
+        wz: g.mode === 'base' ? null : ZS.Weather.pack(),
         tp: g.traps.map((o) => [o.k, r1(o.x), r1(o.y), r2(o.aim || 0), o.k === 'turret' ? o.ammo : o.k === 'wire' ? Math.round(o.hp) : o.k === 'spike' ? o.uses : Math.round(o.burning * 10), o.recoil > 0 ? 1 : 0]),
       };
     },
@@ -539,6 +540,7 @@
       g.spits = s.sp.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3] }));
       g.grenades = s.gr.map((r) => ({ x: r[0], y: r[1], h: r[2] }));
       g.traps = (s.tp || []).map((r) => ({ k: r[0], x: r[1], y: r[2], aim: r[3], ammo: r[4], hp: r[4], uses: r[4], burning: r[0] === 'barrel' ? r[4] / 10 : 0, recoil: r[5] ? 0.05 : 0 }));
+      if (s.wz) ZS.Weather.applyNet(s.wz);
       g.mines = s.mn.map((r) => ({ x: r[0], y: r[1], armed: !!r[2], blink: performance.now() / 1000 }));
       const pseen = {};
       s.pk.forEach((r) => {
@@ -564,6 +566,7 @@
     },
     updateClient(dt) {
       const g = Game, mp = g.mp, p = g.player, I = ZS.Input;
+      ZS.Weather.update(g, dt);
       if (mp.lastSnap && Date.now() - mp.lastSnap > 12000) { ZS.UI.toast('Lost connection to the host'); this.leaveMatch(true); return; }
       // smooth everything the host owns
       const k = Math.min(1, dt * 16);

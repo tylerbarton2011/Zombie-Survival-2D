@@ -180,3 +180,6 @@ Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire B
 
 ## v2.14.0 Killcam
 `js/killcam.js` records the last 6 seconds near you at 10 frames a second and replays them from the game over screen (`Game.state === 'replay'`). Nothing is sent to the server.
+
+## v2.15.0 Frostbite Yard and weather
+New snowy 4th map (`frost`) and cosmetic survival weather (`js/weather.js`: rain, storm, fog; synced to co-op clients). Fixed seasonal overlay not drawing in-game.

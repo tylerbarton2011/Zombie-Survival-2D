@@ -145,7 +145,7 @@
         const m = ZS.MAPS[id];
         const el = document.createElement('div');
         el.className = 'build-card map-card ' + m.bodyClass; el.dataset.map = id;
-        const stars = '<span class="stars">' + '\u2605'.repeat(m.level) + '<i>' + '\u2605'.repeat(3 - m.level) + '</i></span>';
+        const stars = '<span class="stars">' + '\u2605'.repeat(Math.min(3, m.level)) + '<i>' + '\u2605'.repeat(Math.max(0, 3 - m.level)) + '</i></span>';
         el.innerHTML = '<div class="bc-title">' + m.name + '</div>' +
           '<div class="bc-fig map-fig"></div>' +
           '<div class="bc-body"><p class="bc-tag">' + m.diffLabel + ' ' + stars + '</p><p class="map-tag">' + m.tagline + '</p>' +

@@ -2,8 +2,13 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.14.0';
+  ZS.VERSION = '2.15.0';
   ZS.CHANGELOG = [
+    { v: '2.15.0', name: 'Frostbite Yard and weather', notes: [
+      'New 4th map: Frostbite Yard, a snowy freight yard (harder than Town, easier than Ground Zero) with its own achievement, Cold Snap.',
+      'Survival weather from wave 2: rain, thunderstorms with lightning, and fog. Cosmetic only; shown in the wave banner. Sandbox has a Weather button.',
+      'Fix: the seasonal look (snow, leaves, tint) was only showing in the menu and now shows in the game too.',
+    ] },
     { v: '2.14.0', name: 'Killcam', notes: ['After you die, press Watch killcam on the game over screen to replay your last 6 seconds, in slow motion for the final moments. Space or a click skips it.'] },
     { v: '2.13.0', name: 'Profiles and filters', notes: [
       'Player profiles: games, kills, play time, bosses, accuracy, achievements and your best score and rank on each map. Open yours from your account, or click any name on the leaderboard.',

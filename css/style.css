@@ -153,6 +153,8 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
 .item-box span { color: #fff; font-weight: bold; margin-left: 4px; }
 .item-box.has { border-color: #7ea65a; color: var(--text); }
 body.map-town #vignette { background: radial-gradient(ellipse at center, transparent 50%, rgba(40,25,0,0.6) 100%); }
+body.map-frost #vignette { background: radial-gradient(ellipse at center, transparent 45%, rgba(20,40,80,0.55) 100%); }
+body.map-frost .panel, body.map-frost .build-card.map-card { outline-color: #7da0c8; }
 body.map-waste #vignette { background: radial-gradient(ellipse at center, transparent 40%, rgba(60,8,0,0.7) 100%); }
 body.map-waste.low-hp #vignette, body.map-town.low-hp #vignette { background: radial-gradient(ellipse at center, transparent 45%, rgba(150,0,0,0.6) 100%); }
 body.map-waste .panel, body.map-waste .build-card.map-card { outline-color: #a03a22; }

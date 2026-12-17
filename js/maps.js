@@ -104,6 +104,35 @@
       notes: ['+60% zombie health, faster zombies', '+60% zombies per wave, spawn quicker', '+60% coins, x2 score'],
     },
 
+    // ---------------------------------------------------------------- 4
+    frost: {
+      id: 'frost', name: 'Frostbite Yard', level: 2, diffLabel: 'Hard',
+      tagline: 'A frozen freight yard. Deep snow, icy roads and zombies that hit fast.',
+      seed: 1224018, bodyClass: 'map-frost',
+      roads: [
+        { x: 0, y: 300, w: 1600, h: 28, dir: 'h' },
+        { x: 0, y: 880, w: 1600, h: 28, dir: 'h' },
+        { x: 520, y: 0, w: 28, h: 1200, dir: 'v' },
+        { x: 1060, y: 0, w: 28, h: 1200, dir: 'v' },
+        { x: 0, y: 590, w: 520, h: 20, dir: 'h' },
+        { x: 1088, y: 590, w: 512, h: 20, dir: 'h' },
+      ],
+      houses: { scatter: 18, ruin: 0.3 },
+      trees: { count: 170, clumps: 6, border: true, variants: [1, 3, 3, 1], burnChance: 0 },
+      props: { cars: 16, barrels: 12, barriers: 12, rubble: 22, bones: 8, craters: 0, blood: 22, fireChance: 0.12, fires: 2 },
+      ground: {
+        tiles: ['#dde5ed', '#d4dde7', '#cdd7e2', '#e4ebf2'], blades: ['#aebfd0', '#f2f7fb'], bladeDensity: 20,
+        flowers: false, rocks: true, shadow: 0.2, patches: { col: '#9aa8b8', alt: '#bcc7d4', count: 52, size: 20 },
+        road: '#4a4f58', roadDark: '#40454e', roadLight: '#5b616b', curb: '#aeb8c4', dash: '#c9b94a', cracks: 90, potholes: 8,
+        floor: '#8a8a86', plank: '#6c6a66', wall: '#656b75', wallHi: '#868e9a', wallLo: '#444a54', soot: 0,
+      },
+      roofCols: ['#59646f', '#7a838d', '#48515b', '#6d7985'],
+      ambient: { tint: 'rgba(140,185,240,0.13)', ash: 80, embers: 0, snow: true },
+      mini: { grass: '#c0ccd8', tree: '#2a4a3a', road: '#7a808a', house: '#8a909a' },
+      mods: { hp: 1.2, speed: 1.08, dmg: 1.15, count: 1.25, interval: 0.85, alive: 3, coins: 1.25, score: 1.4 },
+      notes: ['+20% zombie health, slightly faster', '+25% zombies per wave', '+25% coins, x1.4 score'],
+    },
+
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)
     base: {
       id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,
@@ -131,5 +160,5 @@
   };
 
   ZS.MAPS = MAPS;
-  ZS.MAP_ORDER = ['forest', 'town', 'waste'];
+  ZS.MAP_ORDER = ['forest', 'town', 'waste', 'frost'];
 })();

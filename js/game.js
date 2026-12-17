@@ -84,7 +84,7 @@
       if (id !== 'base') { this.surMap = id; U.store.set('zs2d_map', id); }
       World.use(id);
       this.mods = Object.assign({ hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 }, World.map.mods);
-      document.body.classList.remove('map-forest', 'map-town', 'map-waste');
+      document.body.classList.remove('map-forest', 'map-town', 'map-waste', 'map-frost');
       document.body.classList.add(World.map.bodyClass);
     },
 
@@ -102,7 +102,7 @@
       if (this.daily) ZS.Daily.afterPlayer(this);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); ZS.Weather.reset(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
       this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
@@ -148,7 +148,8 @@
       this.spawnFloorItems();
       const bossName = this.bossType ? C.ZOMBIES[this.bossType].name : '';
       const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range', 7: 'Leapers appear - they pounce, dodge sideways', 9: 'Riot zombies appear - shoot them in the back', 12: 'Screamers appear - kill them first' };
-      ZS.UI.banner('WAVE ' + n, this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching'));
+      const wxLine = ZS.Weather.roll(this, n);
+      ZS.UI.banner('WAVE ' + n, (this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching')) + (wxLine ? ' - ' + wxLine : ''));
       ZS.Audio.play('wave');
     },
 
@@ -330,6 +331,7 @@
       this.updateProjectiles(dt);
       this.updateMines(dt);
       this.updateTraps(dt);
+      ZS.Weather.update(this, dt);
       this.updatePickups(dt);
       this.fx.update(dt);
       this.updateCamera(dt);
@@ -351,7 +353,7 @@
           this.spawnTimer = this.spawnInterval * U.rand(0.7, 1.3);
         }
         if (!this.spawnQueue.length && !this.zombies.length && !this.bossType) {
-          this.waveState = 'clear'; this.clearT = 1.8;
+          this.waveState = 'clear'; this.clearT = 1.8; ZS.Weather.type = 'none';
           const bonus = Math.round((10 + this.wave * 5) * this.mods.coins);
           this.players.forEach((q) => { q.coins += bonus; }); this.stats.coinsEarned += bonus; this.score += Math.round(this.wave * 50 * this.mods.score);
           ZS.UI.banner('WAVE ' + this.wave + ' CLEARED', '+' + bonus + ' coins bonus');

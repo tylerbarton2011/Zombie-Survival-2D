@@ -46,7 +46,7 @@
             else if (code === 'Enter') { Audio.init(); UI.startFromBuilds(); }
             else if (code === 'Escape') UI.buildBack();
           } else if (UI.current === 'maps') {
-            if (/^Digit[1-3]$/.test(code)) UI.selectMap(ZS.MAP_ORDER[Number(code.slice(5)) - 1]);
+            if (/^Digit[1-4]$/.test(code)) UI.selectMap(ZS.MAP_ORDER[Number(code.slice(5)) - 1]);
             else if (code === 'Enter') { Audio.init(); Game.setMap(UI.selectedMap); Game.openBuildSelect(); }
             else if (code === 'Escape') UI.showModes('sp');
           } else if (UI.current === 'modes' && code === 'Escape') UI.show('menu');

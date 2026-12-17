@@ -55,7 +55,7 @@
   // Large soft colour variation, grass tufts / dead twigs and pebbles over the base terrain.
   Q.polishTerrain = function (g, pr) {
     const G = this.map.ground, w = this.w, h = this.h, burnt = !!G.soot, id = this.map.id;
-    const dark = burnt ? 'rgba(18,6,0,0.07)' : 'rgba(0,10,0,0.05)', light = burnt ? 'rgba(200,90,30,0.03)' : (id === 'town' ? 'rgba(210,210,170,0.035)' : 'rgba(255,255,190,0.04)');
+    const dark = burnt ? 'rgba(18,6,0,0.07)' : id === 'frost' ? 'rgba(30,55,95,0.07)' : 'rgba(0,10,0,0.05)', light = burnt ? 'rgba(200,90,30,0.03)' : id === 'frost' ? 'rgba(255,255,255,0.12)' : (id === 'town' ? 'rgba(210,210,170,0.035)' : 'rgba(255,255,190,0.04)');
     for (let i = 0; i < w * h / 2200; i++) {
       const x = pr() * w, y = pr() * h, r = 12 + Math.floor(pr() * 22);
       if (this.inRoad(x, y, r * 0.5)) continue;
@@ -99,7 +99,7 @@
         const col = burnt ? 'rgba(150,150,145,0.16)' : (id === 'town' ? 'rgba(120,100,60,0.28)' : 'rgba(110,84,50,0.32)');
         ellipse(g, horiz ? r.x + a : r.x + b, horiz ? r.y + b : r.y + a, 3 + Math.floor(pr() * 5), 1 + Math.floor(pr() * 2), col);
       }
-      if (!burnt) for (let i = 0; i < len / 20; i++) { // weeds pushing through the kerb
+      if (!burnt && id !== 'frost') for (let i = 0; i < len / 20; i++) { // weeds pushing through the kerb
         const a = Math.floor(pr() * len), b = pr() < 0.5 ? 2 : wid - 3, x = horiz ? r.x + a : r.x + b, y = horiz ? r.y + b : r.y + a;
         if (crossing(r, x, y)) continue;
         g.fillStyle = '#3e6a2c'; g.fillRect(x, y - 1, 1, 2); g.fillStyle = '#6a9a46'; g.fillRect(x + 1, y - 2, 1, 1); g.fillStyle = '#3e6a2c'; g.fillRect(x - 1, y, 1, 1);
@@ -111,6 +111,7 @@
     const burnt = !!this.map.ground.soot;
     g.fillStyle = 'rgba(0,0,0,0.12)'; g.fillRect(hs.x - 3, hs.y - 2, hs.w + 8, hs.h + 8);
     g.fillStyle = 'rgba(0,0,0,0.16)'; g.fillRect(hs.x - 1, hs.y - 1, hs.w + 5, hs.h + 5);
+    if (this.map.id === 'frost') { for (let i = 0; i < 8; i++) ellipse(g, hs.x - 3 + pr() * (hs.w + 6), hs.y + hs.h + pr() * 4, 3 + Math.floor(pr() * 5), 1 + Math.floor(pr() * 2), 'rgba(255,255,255,0.55)'); return; }
     if (burnt) { for (let i = 0; i < 10; i++) ellipse(g, hs.x - 4 + pr() * (hs.w + 8), hs.y - 4 + pr() * (hs.h + 8), 3 + Math.floor(pr() * 4), 2 + Math.floor(pr() * 2), 'rgba(10,6,4,0.3)'); return; }
     for (let i = 0; i < hs.w / 5 + hs.h / 5; i++) {
       const edge = Math.floor(pr() * 4), t = pr();

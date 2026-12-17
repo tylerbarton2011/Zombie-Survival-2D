@@ -4,7 +4,7 @@ import { rd, rdLegacy, wr, rm, verify, USERS, userPath, StorageError, cors } fro
 
 const ONLINE_MS = 120000;
 const MAX_PLAYERS = 4;
-const MAPS = ['forest', 'town', 'waste', 'base'];
+const MAPS = ['forest', 'town', 'waste', 'frost', 'base'];
 const BUILDS = ['light', 'medium', 'heavy'];
 const P = {
   pres: (u) => `zs/pres/${u}.json`, fr: (u) => `zs/fr/${u}.json`, inv: (u) => `zs/inv/${u}.json`,

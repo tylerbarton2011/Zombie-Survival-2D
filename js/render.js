@@ -61,6 +61,8 @@
 
     if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
     this.drawAtmosphere(ctx);
+    ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1); // seasonal tint and particles (cosmetic)
+    if (this.mode !== 'base') ZS.Weather.draw(ctx, vw, vh, performance.now() / 1000);
 
     // Wave-based dusk tint.
     const dusk = this.mode === 'base' ? 0 : Math.min(0.32, 0.035 * (this.wave - 1));
@@ -177,7 +179,7 @@
       const sp = 6 + (i * 37 % 11), seed = i * 91.7;
       const x = ((seed * 3.1 + t * sp * 0.9) % (vw + 10) + vw + 10) % (vw + 10) - 5;
       const y = ((seed * 1.7 + t * (sp * 0.5 + 4)) % (vh + 10) + vh + 10) % (vh + 10) - 5;
-      ctx.fillStyle = i % 3 === 0 ? 'rgba(210,205,195,0.55)' : 'rgba(90,85,80,0.6)';
+      ctx.fillStyle = A.snow ? (i % 3 === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(215,230,246,0.75)') : (i % 3 === 0 ? 'rgba(210,205,195,0.55)' : 'rgba(90,85,80,0.6)');
       ctx.fillRect(Math.round(x), Math.round(y), i % 4 === 0 ? 2 : 1, 1);
     }
     for (let i = 0; i < (A.embers || 0); i++) {
