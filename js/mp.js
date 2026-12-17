@@ -464,7 +464,7 @@
         t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length + (g.bossType ? 1 : 0), sh: Math.max(0, Math.ceil(g.shopT)),
         stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType, bs: g.stats.bosses || 0 }, nb: !!g.newBest,
         pl: g.players.map((p) => [p.id, r1(p.x), r1(p.y), r2(p.angle), Math.ceil(p.hp), p.maxHp, p.cur, flags(p), r1(p.anim), r2(p.revT || 0)]),
-        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0) | (z.burnT > 0 ? 8 : 0) | (z.enraged ? 16 : 0)]),
+        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0) | (z.burnT > 0 ? 8 : 0) | (z.enraged ? 16 : 0), z.variant || '']),
         b: g.bullets.map((b) => [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.color]),
         pk: g.pickups.map((o) => [o.id, o.type, r1(o.x), r1(o.y), o.w, o.v]),
         sp: g.spits.map((s) => [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy)]),
@@ -530,7 +530,7 @@
         if (!fresh && z.hp > r[5] && ZS.Settings.v.dmgNums) z.accD = (z.accD || 0) + (z.hp - r[5]);
         if (z.accD >= 1) { g.fx.dmgNum(z.x, z.y - z.radius, z.accD, z.id); z.accD = 0; }
         z.tx = r[2]; z.ty = r[3]; z.angle = r[4]; z.hp = r[5]; z.maxHp = r[6]; z.anim = r[7];
-        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16);
+        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16); z.variant = r[9] || undefined;
         seen[r[0]] = 1;
       });
       Object.keys(mp.zmap).forEach((id) => { if (!seen[id]) { const z = mp.zmap[id]; ZS.UI.feed(z.boss ? C_NAME(z) + ' defeated' : C_NAME(z), z.boss ? 'boss' : '', null); delete mp.zmap[id]; } });

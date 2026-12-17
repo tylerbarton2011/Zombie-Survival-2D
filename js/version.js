@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.19.0';
+  ZS.VERSION = '2.20.0';
   ZS.CHANGELOG = [
+    { v: '2.20.0', name: 'Map zombies', notes: ['Every survival map now has its own special zombie: Mossy (Pine Hollow), Toxic (Ashbury), Charred (Ground Zero), Scarecrow (Sunset Farm), Frozen (Frostbite Yard), Shade (The Undercity). They show as tinted zombies and appear more often in later waves. Listed on the map cards.'] },
     { v: '2.19.0', name: 'Perks', notes: ['After every wave pick 1 of 3 free perks (Bloodthirst, Hollow Points, Trigger Happy, Quick Fingers, Light Feet, Thick Skin, Treasure Hunter, Tough Guy, Last Stand). Perks last for the run and stack. New Perks page in the shop. Works in co-op.'] },
     { v: '2.18.0', name: 'Shop pages', notes: ['The shop is split into pages: Guns, Upgrades, and Ammo & Traps. Click a tab or use the left/right arrow keys. Prices and buying are unchanged.'] },
     { v: '2.17.1', name: 'Base key hints', notes: ['Base Defence now always shows its keys: N Shop (Armoury), B Build, Enter Start wave, H Help.'] },

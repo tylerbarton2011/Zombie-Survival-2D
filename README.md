@@ -192,3 +192,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.19.0 Perks
 `js/perks.js` (`ZS.Perks`): free pick-1-of-3 after each wave, seeded offers, stored on `p.perks`/`p.perkWave`, synced in the MP `meBlock`; buy kind `'perk'`.
+
+## v2.20.0 Map zombies
+`js/variants.js` (`ZS.Variants`): per-map variant applied at spawn, tinted sprite cache, hit/death hooks, synced in the MP zombie row (index 9).

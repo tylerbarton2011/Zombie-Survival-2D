@@ -139,6 +139,7 @@
         this.attackCd = 1.0;
         this.lunge = 0.15;
         p.hurt(this.dmg, game, this.x, this.y);
+        if (this.variant) ZS.Variants.onHit(this, p);
       }
 
       this.groanT -= dt;
@@ -305,11 +306,13 @@
     draw(ctx, camX, camY) {
       const S = ZS.S;
       const frame = 1 + (Math.floor(this.anim) % 2);
-      const spr = this.flashT > 0 ? S.zombieFlash[this.type][frame] : S.zombie[this.type][frame];
+      let spr = this.flashT > 0 ? S.zombieFlash[this.type][frame] : S.zombie[this.type][frame];
+      if (this.variant && this.flashT <= 0) spr = ZS.Variants.sprite(this, spr, frame);
       const x = Math.round(this.x - camX), y = Math.round(this.y - camY);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.angle);
+      if (this.variant) ctx.globalAlpha = ZS.Variants.alpha(this, ZS.Game);
       if (this.type === 'bloater') { const s = 1 + 0.07 * Math.sin(this.anim * 0.8); ctx.scale(s, s); }
       ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
       ctx.restore();
