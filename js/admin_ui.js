@@ -26,24 +26,25 @@
     items: [],
     async news() {
       const text = $('adm-news').value.trim(); if (!text) return;
-      const j = await this.call('ad_announce', { text });
-      if (j.ok) { $('adm-news').value = ''; this.showNews(j.items); this.msg('Announcement added.'); } else this.msg(j.error || 'Failed', true);
+      const j = await this.call('ad_announce', { text, from: $('adm-from').value, until: $('adm-until').value });
+      if (j.ok) { $('adm-news').value = ''; $('adm-from').value = ''; $('adm-until').value = ''; this.showNews(j.items); this.msg('Announcement added.'); } else this.msg(j.error || 'Failed', true);
     },
     async newsDel(id) { const j = await this.call(id === 'all' ? 'ad_announce_clear' : 'ad_announce_del', { id }); if (j.ok) { this.showNews(j.items); this.msg('Removed.'); } else this.msg(j.error || 'Failed', true); },
     // Menu banner list for everyone, plus (for admins) the list with a remove button on each one in the account page.
     showNews(items) {
       this.items = items || [];
-      const w = $('menu-news'); if (w) { w.textContent = ''; this.items.forEach((i) => { const n = document.createElement('p'); n.className = 'news'; n.textContent = i.text; w.appendChild(n); }); }
+      const today = new Date().toISOString().slice(0, 10), live = (i) => (!i.from || i.from <= today) && (!i.until || i.until >= today);
+      const w = $('menu-news'); if (w) { w.textContent = ''; this.items.filter(live).forEach((i) => { const n = document.createElement('p'); n.className = 'news'; n.textContent = i.text; w.appendChild(n); }); }
       const l = $('adm-news-list'); if (!l) return; l.textContent = '';
       this.items.forEach((i) => {
         const r = document.createElement('div'); r.className = 'news-row';
-        const t = document.createElement('span'); t.textContent = i.text;
+        const t = document.createElement('span'); t.textContent = i.text + (i.from || i.until ? '  [' + (live(i) ? 'live' : (i.from && i.from > today ? 'scheduled' : 'ended')) + ': ' + (i.from || 'now') + ' to ' + (i.until || 'no end') + ']' : '');
         const x = document.createElement('button'); x.className = 'news-x'; x.textContent = '\u2715'; x.title = 'Remove this announcement'; x.addEventListener('click', () => this.newsDel(i.id));
         r.appendChild(t); r.appendChild(x); l.appendChild(r);
       });
       if (this.items.length > 1) { const c = document.createElement('button'); c.className = 'btn small'; c.textContent = 'Remove all'; c.addEventListener('click', () => this.newsDel('all')); l.appendChild(c); }
     },
-    async loadNews() { const j = await ZS.Online.call('POST', { action: 'an_get' }); if (j && j.ok) this.showNews(j.items); },
+    async loadNews() { const j = this.isAdmin() ? await this.call('ad_announce_list') : await ZS.Online.call('POST', { action: 'an_get' }); if (j && j.ok) this.showNews(j.items); },
     // helpers used by the idea list and leaderboard
     async idea(action, id, extra) {
       const j = await this.call(action, Object.assign({ id }, extra || {}));

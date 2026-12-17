@@ -58,7 +58,9 @@ async function bump(fn) { try { const m = (await rd(META)) || {}; m.days = m.day
 const dayOf = (m, d) => (m.days[d] = m.days[d] || { games: 0, players: [], regs: 0 });
 const AN = 'zs/announce.json', AN_MAX = 5;
 // Announcements are a list; the old single-message format is read as a list of one.
-const anItems = (d) => (d && Array.isArray(d.items) ? d.items : (d && d.text ? [{ id: 'old', text: d.text, t: d.t || 0 }] : [])).map((i) => ({ id: i.id, text: i.text, t: i.t }));
+const anItems = (d) => (d && Array.isArray(d.items) ? d.items : (d && d.text ? [{ id: 'old', text: d.text, t: d.t || 0 }] : [])).map((i) => ({ id: i.id, text: i.text, t: i.t, from: i.from || '', until: i.until || '' }));
+const dOk = (s) => (/^\d{4}-\d{2}-\d{2}$/.test(String(s || '')) ? String(s) : '');
+const anActive = (i) => { const d = new Date().toISOString().slice(0, 10); return (!i.from || i.from <= d) && (!i.until || i.until >= d); };
 const cleanText = (s, max) => String(s || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
 const json = (res, code, o) => res.status(code).json(o);
 
@@ -105,7 +107,7 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true, name: pu.display, since: pu.created || 0, admin: isAdminUser(pu), kills: pr.kills || 0, ach: Object.keys(pr.ach || {}).length, achTotal: ACH_IDS.length,
         stats: { games: st.games || 0, time: st.time || 0, bosses: st.bosses || 0, shots: st.shots || 0, hits: st.hits || 0 }, best });
     }
-    if (b.action === 'an_get') return json(res, 200, { ok: true, items: anItems(await rd(AN)) });
+    if (b.action === 'an_get') return json(res, 200, { ok: true, items: anItems(await rd(AN)).filter(anActive) });
 
     // Owner tools. Allowed with the ADMIN_KEY (admin page) or from an account that unlocked admin with that key.
     // ADMIN_KEY is set in Vercel, never in the code.
@@ -114,23 +116,32 @@ export default async function handler(req, res) {
       let allowed = adminOk(b.key);
       if (!allowed && b.token) { const k = verify(b.token), au = k && (await findUser(k)); allowed = isAdminUser(au); }
       if (!allowed) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: b.token && !b.key ? 'Not an admin account' : 'Wrong key' }); }
+      if (b.action === 'ad_announce_list') return json(res, 200, { ok: true, items: anItems(await rd(AN)) });
       if (b.action === 'ad_announce' || b.action === 'ad_announce_del' || b.action === 'ad_announce_clear') {
         let items = anItems(await rd(AN));
         if (b.action === 'ad_announce') {
           const text = cleanText(b.text, 140);
           if (text.length < 2) return json(res, 400, { ok: false, error: 'Write a message first' });
           if (items.length >= AN_MAX) return json(res, 400, { ok: false, error: 'Up to ' + AN_MAX + ' announcements. Remove one first' });
-          items.push({ id: crypto.randomBytes(4).toString('hex'), text, t: Date.now() });
+          const from = dOk(b.from), until = dOk(b.until);
+          if (from && until && until < from) return json(res, 400, { ok: false, error: 'The end date is before the start date' });
+          items.push({ id: crypto.randomBytes(4).toString('hex'), text, t: Date.now(), from, until });
         } else if (b.action === 'ad_announce_del') items = items.filter((i) => i.id !== b.id);
         else items = [];
-        await wr(AN, { items });
+        await wr(AN, { items: items.filter((i) => !i.until || i.until >= new Date(Date.now() - 864e5 * 30).toISOString().slice(0, 10)) });
         return json(res, 200, { ok: true, items });
       }
       if (b.action === 'ad_stats') {
         const m = (await rd(META)) || {}, days = [];
-        for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), x = (m.days || {})[d] || {}; days.push({ d, games: x.games || 0, players: (x.players || []).length, regs: x.regs || 0 }); }
+        for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), x = (m.days || {})[d] || {}; days.push({ d, maps: x.maps || {}, games: x.games || 0, players: (x.players || []).length, regs: x.regs || 0 }); }
         const bn = (await rd(BANS)) || {};
         return json(res, 200, { ok: true, players: m.players || 0, since: m.since || 0, days, maps: m.maps || {}, banned: Object.keys(bn.banned || {}).length, muted: Object.keys(bn.muted || {}).length });
+      }
+      if (b.action === 'ad_find') {
+        const nm = cleanName(b.name); if (!validName(nm)) return json(res, 400, { ok: false, error: 'Bad name' });
+        const pu = await rd(userPath(nm.toLowerCase())); if (!pu) return json(res, 404, { ok: false, error: 'No such player' });
+        const bn = (await rd(BANS)) || {}, k = nm.toLowerCase(), st = pu.stats || {};
+        return json(res, 200, { ok: true, name: pu.display, created: pu.created || 0, admin: isAdminUser(pu), banned: !!(bn.banned || {})[k], muted: !!(bn.muted || {})[k], games: st.games || 0, kills: (pu.profile || {}).kills || 0, time: st.time || 0, bosses: st.bosses || 0, ach: Object.keys((pu.profile || {}).ach || {}).length });
       }
       if (b.action === 'ad_bans') { const bn = (await rd(BANS)) || {}; return json(res, 200, { ok: true, banned: bn.banned || {}, muted: bn.muted || {} }); }
       if (b.action === 'ad_ban') {
@@ -210,7 +221,7 @@ export default async function handler(req, res) {
       const CAP = { games: 1, time: 7200, bosses: 10, shots: 30000, hits: 30000 }, st = Object.assign({ games: 0, time: 0, bosses: 0, shots: 0, hits: 0 }, u.stats || {});
       for (const k of Object.keys(CAP)) { const v = Math.floor(Number(b.add && b.add[k])); if (v > 0) st[k] = (st[k] || 0) + Math.min(v, CAP[k]); }
       st.hits = Math.min(st.hits, st.shots);
-      if (Number(b.add && b.add.games) > 0) { const mp = MAPS.includes(b.map) ? b.map : ''; await bump((m) => { m.since = m.since || Date.now(); if (mp) m.maps[mp] = (m.maps[mp] || 0) + 1; const x = dayOf(m, DAY()); x.games++; if (!x.players.includes(key) && x.players.length < 500) x.players.push(key); }); }
+      if (Number(b.add && b.add.games) > 0) { const mp = MAPS.includes(b.map) ? b.map : ''; await bump((m) => { m.since = m.since || Date.now(); if (mp) m.maps[mp] = (m.maps[mp] || 0) + 1; const x = dayOf(m, DAY()); x.games++; if (mp) { x.maps = x.maps || {}; x.maps[mp] = (x.maps[mp] || 0) + 1; } if (!x.players.includes(key) && x.players.length < 500) x.players.push(key); }); }
       await wr(userPath(key), Object.assign({}, u, { stats: st }));
       return json(res, 200, { ok: true });
     }

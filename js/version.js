@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.23.0';
+  ZS.VERSION = '2.24.0';
   ZS.CHANGELOG = [
+    { v: '2.24.0', name: 'Admin tools', notes: ['Admin dashboard: games per map over the last 14 days (chart) and a player look-up.','Announcements can be scheduled with a start and end date (UTC). Scheduled ones show as scheduled in the admin list and appear on the menu only while live.'] },
     { v: '2.23.0', name: 'Co-op roles', notes: ['Pick a role in the co-op lobby: Medic (2x faster revives, heals nearby teammates), Engineer (traps 25% cheaper, +1 capacity), Scout (+10% speed, bigger pickup range). Roles are optional and stack with your build.'] },
     { v: '2.22.0', name: 'Spectate', notes: ['In co-op, when you are down you spectate a teammate. Press the left / right arrow keys to switch who you watch.'] },
     { v: '2.21.0', name: 'Daily goals', notes: ['The Daily Challenge now explains itself on the mode screen: today\'s map, both twists and three goals.','Each day has 3 goals (reach a wave, kill zombies, score, kill map zombies, survive minutes, accuracy). They are checked at the end of your run, with a streak for days you complete all 3.'] },

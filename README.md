@@ -204,3 +204,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.23.0 Co-op roles
 `js/roles.js` (`ZS.Roles`); role stored per lobby member (`api/mp.js` `role`), set on `Player.role` at match start on host and clients.
+
+## v2.24.0 Admin tools
+`ad_find`, `ad_announce_list`; per-day map counts in `zs/meta.json`; announcements take `from`/`until` (YYYY-MM-DD, UTC).
