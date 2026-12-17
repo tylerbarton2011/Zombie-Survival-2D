@@ -189,3 +189,6 @@ New snowy 4th map (`frost`) and cosmetic survival weather (`js/weather.js`: rain
 
 ## v2.17.0 Two new maps
 Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Settings.v.dark`). World-locked particles, visible map border (`Game.drawBounds`), weather exclusivity (`ZS.Weather.shown`).
+
+## v2.19.0 Perks
+`js/perks.js` (`ZS.Perks`): free pick-1-of-3 after each wave, seeded offers, stored on `p.perks`/`p.perkWave`, synced in the MP `meBlock`; buy kind `'perk'`.

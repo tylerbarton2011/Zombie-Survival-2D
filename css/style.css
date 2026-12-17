@@ -86,6 +86,16 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
 .shop-cols section[hidden] { display: none; }
 #shop-pages { grid-template-columns: 1fr 1fr; }
 #shop-pages section[data-page=guns], #shop-pages section[data-page=upgrades] { grid-column: 1 / -1; }
+#shop-pages section[data-page=perks] { grid-column: 1 / -1; }
+.perk-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+.perk-card { background: #1b1d17; border: 2px solid #34352a; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.perk-card.pick { border-color: var(--gold); }
+.perk-card b { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; }
+.perk-card span { font-size: 12px; color: var(--dim); flex: 1; }
+.perk-card .lv { color: var(--gold); font-size: 11px; }
+.perk-have { display: flex; flex-wrap: wrap; gap: 6px; }
+.perk-have i { font-style: normal; font-size: 12px; border: 1px solid #4d7a5a; padding: 2px 8px; background: #1a2a20; }
+.shop-tabs button.new::after { content: ' !'; color: var(--gold); }
 #shop-pages .two { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; }
 .shop-keys { margin: 6px 0 0; text-align: center; }
 .shop-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; max-height: 58vh; overflow-y: auto; padding-right: 4px; }
@@ -103,6 +113,7 @@ ul { margin: 0; padding-left: 18px; font-size: 14px; line-height: 1.6; }
 @media (max-width: 860px) {
   .shop-cols, #shop-pages { grid-template-columns: 1fr; max-height: 55vh; }
   #shop-pages .two { grid-template-columns: 1fr; }
+  .perk-row { grid-template-columns: 1fr; }
   .cols { grid-template-columns: 1fr; }
   h1 { font-size: 32px; }
   #hud-left { width: 190px; }

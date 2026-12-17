@@ -297,6 +297,7 @@
 
     // ---------- Shop ----------
     showShop() {
+      const G = ZS.Game; if (G.mode !== 'base' && G.player && ZS.Perks.canPick(G.player, G.wave) && ZS.Perks.offer(G.player, G.wave).length) this.shopPage = 'perks'; // open on the new perk choice
       this.renderShop();
       this.show('shop');
     },
@@ -314,8 +315,8 @@
         document.querySelectorAll('#shop-tabs button').forEach((b) => b.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.setShopPage(b.dataset.page); }));
         window.addEventListener('keydown', (e) => {
           if (this.current !== 'shop' || (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight')) return;
-          const ids = ['guns', 'upgrades', 'supplies'], i = ids.indexOf(this.shopPage || 'guns');
-          this.setShopPage(ids[(i + (e.code === 'ArrowRight' ? 1 : 2)) % 3]); e.preventDefault();
+          const ids = G.mode === 'base' ? ['guns', 'upgrades', 'supplies'] : ['guns', 'upgrades', 'supplies', 'perks'], i = Math.max(0, ids.indexOf(this.shopPage || 'guns'));
+          this.setShopPage(ids[(i + (e.code === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]); e.preventDefault();
         });
       }
       const bd = G.mode === 'base';
@@ -377,6 +378,30 @@
         const full = p.reserve[k] >= w.maxReserve;
         sl.appendChild(item(w.name + ' Ammo', 'Refill reserve (' + p.reserve[k] + '/' + w.maxReserve + ')', w.ammoPrice, 0, full, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL'));
       });
+      // Perks page (survival only): pick 1 of 3 free perks after each wave.
+      const PK = ZS.Perks, pl = $('shop-perks'); pl.innerHTML = '';
+      const canPick = !bd && PK.canPick(p, G.wave), offer = canPick ? PK.offer(p, G.wave) : [];
+      $('shop-tab-perks').style.display = bd ? 'none' : '';
+      $('shop-tab-perks').classList.toggle('new', canPick && offer.length > 0);
+      if (!bd) {
+        $('shop-perks-h').textContent = canPick && offer.length ? 'Pick one perk (free)' : 'Perk chosen. Another one after the next wave';
+        if (canPick && offer.length) {
+          const row = document.createElement('div'); row.className = 'perk-row';
+          offer.forEach((id) => {
+            const d = PK.DEFS[id], c = document.createElement('div'); c.className = 'perk-card pick';
+            c.innerHTML = '<b>' + d.name + '</b><span>' + d.desc + '</span><div class="lv">Level ' + (PK.n(p, id) + 1) + ' / ' + d.max + '</div>';
+            const b = document.createElement('button'); b.className = 'buy'; b.textContent = 'TAKE';
+            b.addEventListener('click', () => { ZS.Audio.init(); if (G.buy('perk', id)) this.renderShop(); else ZS.Audio.play('deny'); });
+            c.appendChild(b); row.appendChild(c);
+          });
+          pl.appendChild(row);
+        }
+        const have = PK.ORDER.filter((id) => PK.n(p, id) > 0);
+        const hv = document.createElement('div'); hv.className = 'perk-have';
+        hv.innerHTML = have.length ? have.map((id) => '<i>' + PK.DEFS[id].name + (PK.DEFS[id].max > 1 ? ' ' + PK.n(p, id) : '') + '</i>').join('') : '<span class="hint">No perks yet.</span>';
+        pl.appendChild(hv);
+      }
+      if (bd && this.shopPage === 'perks') this.shopPage = 'guns';
       this.setShopPage(this.shopPage || 'guns');
     },
 
