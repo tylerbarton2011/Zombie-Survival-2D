@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.17.0';
+  ZS.VERSION = '2.17.1';
   ZS.CHANGELOG = [
+    { v: '2.17.1', name: 'Base key hints', notes: ['Base Defence now always shows its keys: N Shop (Armoury), B Build, Enter Start wave, H Help.'] },
     { v: '2.17.0', name: 'Two new maps', notes: [
       'Sunset Farm: a new easy map (golden hour, fields and barns). Achievement: Harvest Home.',
       'The Undercity: a new nightmare map of dark flooded tunnels with a small light radius (switch it off in Settings > Dark maps). Achievement: Rock Bottom.',

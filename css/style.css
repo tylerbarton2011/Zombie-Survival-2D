@@ -296,7 +296,9 @@ h1 small { font-size: 13px; letter-spacing: 7px; }
 .mode-pill.surv { background: #7a2020; color: #fff; } .mode-pill.base { background: var(--gold); color: #111; }
 
 /* ---------- Base Defence HUD ---------- */
-#bd-top, #bd-bar, #bd-down { display: none; }
+#bd-top, #bd-bar, #bd-down, #bd-keys { display: none; }
+body.mode-base #bd-keys { display: flex; position: absolute; top: 96px; left: 50%; transform: translateX(-50%); gap: 14px; background: rgba(10,16,12,.8); border: 2px solid var(--edge); padding: 4px 12px; font: bold 11px var(--font); color: #cfe3c8; letter-spacing: 1px; pointer-events: none; white-space: nowrap; }
+#bd-keys b { color: var(--gold); background: #1a2a20; border: 1px solid #4d7a5a; padding: 1px 5px; margin-right: 4px; }
 body.mode-base #bd-top { display: flex; position: absolute; top: 10px; left: 50%; transform: translateX(-50%); gap: 12px; align-items: center; background: rgba(10,16,12,.85); border: 2px solid var(--edge); padding: 5px 12px; pointer-events: auto; }
 .bd-core { display: flex; align-items: center; gap: 8px; font-size: 11px; letter-spacing: 1px; color: var(--dim); }
 .bd-bar { position: relative; width: 170px; height: 16px; background: #000; border: 2px solid #444; }

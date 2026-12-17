@@ -17,6 +17,7 @@
     const bar = document.createElement('div'); bar.id = 'bd-bar';
     bar.innerHTML = '<div id="bd-modes"></div><div id="bd-items"></div><div id="sv-panel"></div><div id="bd-info"></div>';
     hud.appendChild(bar);
+    const ks = document.createElement('div'); ks.id = 'bd-keys'; ks.innerHTML = '<span><b>N</b> Shop (Armoury)</span><span><b>B</b> Build</span><span><b>Enter</b> Start wave</span><span><b>H</b> Help</span>'; hud.appendChild(ks);
     const tip = document.createElement('div'); tip.id = 'bd-tip'; document.body.appendChild(tip);
     const dn = document.createElement('div'); dn.id = 'bd-down'; hud.appendChild(dn);
 
@@ -28,7 +29,7 @@
     });
     const ra = document.createElement('button'); ra.className = 'bd-mode act'; ra.id = 'bd-repall'; ra.addEventListener('click', () => { Base.request(Game, { op: 'repairAll' }); });
     modes.appendChild(ra);
-    const ar = document.createElement('button'); ar.className = 'bd-mode act'; ar.id = 'bd-armoury'; ar.innerHTML = 'ARMOURY <em>N</em>'; ar.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); UI.openArmoury(); });
+    const ar = document.createElement('button'); ar.className = 'bd-mode act'; ar.id = 'bd-armoury'; ar.innerHTML = 'SHOP / ARMOURY <em>[N]</em>'; ar.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); UI.openArmoury(); });
     modes.appendChild(ar);
     const hp = document.createElement('button'); hp.className = 'bd-mode act'; hp.id = 'bd-help'; hp.innerHTML = 'HELP <em>H</em>'; hp.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); ZS.Tutorial.start(true); });
     modes.appendChild(hp);
