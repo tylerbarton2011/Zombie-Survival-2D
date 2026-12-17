@@ -52,6 +52,10 @@ const adminOk = (k) => { const a = process.env.ADMIN_KEY; return !!a && a.length
 // An account is admin only while its saved stamp matches the current ADMIN_KEY, so changing the key in Vercel signs every admin account out.
 const stamp = () => crypto.createHash('sha256').update('zs-admin|' + (process.env.ADMIN_KEY || '')).digest('hex').slice(0, 24);
 const isAdminUser = (u) => !!(u && u.admin && process.env.ADMIN_KEY && typeof u.admin === 'string' && same(u.admin, stamp()));
+// Owner dashboard data: counters (players, games per day, games per map) and the ban / mute list.
+const META = 'zs/meta.json', BANS = 'zs/bans.json', DAY = () => new Date().toISOString().slice(0, 10);
+async function bump(fn) { try { const m = (await rd(META)) || {}; m.days = m.days || {}; m.maps = m.maps || {}; fn(m); const ks = Object.keys(m.days).sort(); while (ks.length > 45) delete m.days[ks.shift()]; await wr(META, m); } catch (e) { /* counters are best effort */ } }
+const dayOf = (m, d) => (m.days[d] = m.days[d] || { games: 0, players: [], regs: 0 });
 const AN = 'zs/announce.json', AN_MAX = 5;
 // Announcements are a list; the old single-message format is read as a list of one.
 const anItems = (d) => (d && Array.isArray(d.items) ? d.items : (d && d.text ? [{ id: 'old', text: d.text, t: d.t || 0 }] : [])).map((i) => ({ id: i.id, text: i.text, t: i.t }));
@@ -78,10 +82,12 @@ export default async function handler(req, res) {
         const salt = crypto.randomBytes(16).toString('hex');
         const rec = { display: name, salt, hash: hash(pw, salt), created: Date.now(), profile: {} };
         if (!(await create(userPath(key), rec))) return json(res, 409, { ok: false, error: 'That username is taken' });
+        await bump((m) => { m.players = (m.players || 0) + 1; dayOf(m, DAY()).regs++; });
         return json(res, 200, { ok: true, name, token: sign(key), profile: {} });
       }
       const u = await findUser(key);
       if (!u || !same(hash(pw, u.salt), u.hash)) return json(res, 401, { ok: false, error: 'Wrong username or password' });
+      if (((await rd(BANS)) || {}).banned?.[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
 
@@ -120,6 +126,25 @@ export default async function handler(req, res) {
         await wr(AN, { items });
         return json(res, 200, { ok: true, items });
       }
+      if (b.action === 'ad_stats') {
+        const m = (await rd(META)) || {}, days = [];
+        for (let i = 13; i >= 0; i--) { const d = new Date(Date.now() - i * 864e5).toISOString().slice(0, 10), x = (m.days || {})[d] || {}; days.push({ d, games: x.games || 0, players: (x.players || []).length, regs: x.regs || 0 }); }
+        const bn = (await rd(BANS)) || {};
+        return json(res, 200, { ok: true, players: m.players || 0, since: m.since || 0, days, maps: m.maps || {}, banned: Object.keys(bn.banned || {}).length, muted: Object.keys(bn.muted || {}).length });
+      }
+      if (b.action === 'ad_bans') { const bn = (await rd(BANS)) || {}; return json(res, 200, { ok: true, banned: bn.banned || {}, muted: bn.muted || {} }); }
+      if (b.action === 'ad_ban') {
+        const nm = cleanName(b.name), who = nm.toLowerCase(), mode = b.mode;
+        if (!validName(nm) || !['ban', 'mute', 'clear'].includes(mode)) return json(res, 400, { ok: false, error: 'Bad request' });
+        const pu = await rd(userPath(who));
+        if (!pu) return json(res, 404, { ok: false, error: 'No such player' });
+        if (isAdminUser(pu)) return json(res, 400, { ok: false, error: 'That account is an admin. Remove its admin first' });
+        const bn = (await rd(BANS)) || {}; bn.banned = bn.banned || {}; bn.muted = bn.muted || {};
+        const rec = { name: pu.display, t: Date.now(), why: cleanText(b.why, 80) };
+        if (mode === 'ban') bn.banned[who] = rec; else if (mode === 'mute') bn.muted[who] = rec; else { delete bn.banned[who]; delete bn.muted[who]; }
+        await wr(BANS, bn);
+        return json(res, 200, { ok: true, banned: bn.banned, muted: bn.muted });
+      }
       if (b.action === 'ad_lb_del') {
         const map = b.map, who = cleanName(b.name).toLowerCase();
         if (!isBoard(map) || !validName(cleanName(b.name))) return json(res, 400, { ok: false, error: 'Bad request' });
@@ -156,6 +181,8 @@ export default async function handler(req, res) {
     const u = key && (await findUser(key));
     if (!u) return json(res, 401, { ok: false, error: 'Please log in again' });
 
+    const bans = (await rd(BANS)) || {};
+    if (bans.banned && bans.banned[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
     if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {}, admin: isAdminUser(u) });
 
     // Turn this account into an admin account with the secret code (the ADMIN_KEY). Wrong tries are slowed down and locked after 5.
@@ -183,6 +210,7 @@ export default async function handler(req, res) {
       const CAP = { games: 1, time: 7200, bosses: 10, shots: 30000, hits: 30000 }, st = Object.assign({ games: 0, time: 0, bosses: 0, shots: 0, hits: 0 }, u.stats || {});
       for (const k of Object.keys(CAP)) { const v = Math.floor(Number(b.add && b.add[k])); if (v > 0) st[k] = (st[k] || 0) + Math.min(v, CAP[k]); }
       st.hits = Math.min(st.hits, st.shots);
+      if (Number(b.add && b.add.games) > 0) { const mp = MAPS.includes(b.map) ? b.map : ''; await bump((m) => { m.since = m.since || Date.now(); if (mp) m.maps[mp] = (m.maps[mp] || 0) + 1; const x = dayOf(m, DAY()); x.games++; if (!x.players.includes(key) && x.players.length < 500) x.players.push(key); }); }
       await wr(userPath(key), Object.assign({}, u, { stats: st }));
       return json(res, 200, { ok: true });
     }
@@ -202,6 +230,7 @@ export default async function handler(req, res) {
       const d = (await rd(SG)) || { items: [] };
       d.items = d.items || [];
       if (b.action === 'sg_add') {
+        if (bans.muted && bans.muted[key]) return json(res, 403, { ok: false, error: 'You are muted and cannot post ideas' });
         const text = String(b.text || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
         if (text.length < 8 || text.length > 240) return json(res, 400, { ok: false, error: 'Ideas must be 8 to 240 characters' });
         const now = Date.now(), mineRecent = d.items.filter((i) => i.k === key && now - i.t < 86400000);

@@ -21,6 +21,8 @@
   .txt { white-space: pre-wrap; word-break: break-word; margin-bottom: 6px; }
   .meta { color: #958f77; font-size: 12px; margin-bottom: 8px; } .meta b { color: #c8a55c; } .meta .rep { color: #e07060; }
   .acts { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tabs { display: flex; gap: 8px; margin: 8px 0; } .tiles { display: flex; gap: 8px; flex-wrap: wrap; } .tile { background: #1b1d17; border: 2px solid #34352a; padding: 8px 14px; min-width: 110px; } .tile b { display: block; font-size: 22px; color: #c8a55c; } .tile span { font-size: 12px; color: #958f77; }
+  table { border-collapse: collapse; width: 100%; margin: 8px 0; } td, th { border-bottom: 1px solid #34352a; padding: 4px 8px; text-align: left; font-size: 13px; } .bar2 { display: inline-block; height: 10px; background: #7f9a52; vertical-align: middle; }
   #msg { min-height: 20px; color: #e07060; }
 </style>
 </head>
@@ -31,8 +33,12 @@
   <div id="login" class="bar"><input id="key" type="password" placeholder="Admin key" autocomplete="off"><button id="go">Open</button></div>
   <div id="msg"></div>
   <div id="app" hidden>
+    <div class="tabs"><button id="t-ideas" class="on">Suggestions</button><button id="t-dash">Dashboard</button></div>
+    <div id="dash" hidden></div>
+    <div id="ideas">
     <div class="bar" id="filters"></div>
     <div id="list"></div>
+    </div>
   </div>
 </main>
 <script>
@@ -80,6 +86,30 @@
   }
   const match = (i, k) => k === 'all' ? true : k === 'flag' ? i.reports > 0 : (i.st || '') === k;
   async function act(body) { try { await api(body); await load(); } catch (e) { msg(e.message); } }
+  const el = (t, txt, cls) => { const e = document.createElement(t); if (txt != null) e.textContent = txt; if (cls) e.className = cls; return e; };
+  async function dash() {
+    const box = $('dash'); box.textContent = 'Loading...';
+    try {
+      const [s, bn] = await Promise.all([api({ action: 'ad_stats' }), api({ action: 'ad_bans' })]); box.textContent = '';
+      const tl = el('div', null, 'tiles'); const tile = (n, l) => { const t = el('div', null, 'tile'); t.append(el('b', String(n)), el('span', l)); tl.appendChild(t); };
+      const today = s.days[s.days.length - 1], wk = s.days.slice(-7);
+      tile(s.players, 'accounts registered' + (s.since ? '' : '')); tile(today.games, 'games today'); tile(today.players, 'players today'); tile(wk.reduce((a, d) => a + d.games, 0), 'games, last 7 days'); tile(s.banned, 'banned'); tile(s.muted, 'muted');
+      box.appendChild(tl);
+      box.appendChild(el('p', 'Counters start from the day this dashboard was released, so older accounts and games are not included.', 'hint'));
+      const mx = Math.max(1, ...s.days.map((d) => d.games)), t1 = el('table'); t1.appendChild(el('tr')).append(el('th', 'Day'), el('th', 'Games'), el('th', 'Players'), el('th', 'New accounts'), el('th', ''));
+      s.days.slice().reverse().forEach((d) => { const r = el('tr'); const bar = el('span', '', 'bar2'); bar.style.width = Math.round(d.games / mx * 120) + 'px'; const c = el('td'); c.appendChild(bar); r.append(el('td', d.d), el('td', d.games), el('td', d.players), el('td', d.regs), c); t1.appendChild(r); }); box.appendChild(t1);
+      const NAMES = { forest: 'Dead Woods', town: 'Ruined Town', waste: 'Ground Zero', frost: 'Frostbite Yard' }, tot = Object.values(s.maps).reduce((a, b) => a + b, 0) || 1, t2 = el('table'); t2.appendChild(el('tr')).append(el('th', 'Map'), el('th', 'Games'), el('th', 'Share'));
+      Object.keys(s.maps).sort((a, b) => s.maps[b] - s.maps[a]).forEach((k) => { const r = el('tr'); r.append(el('td', NAMES[k] || k), el('td', s.maps[k]), el('td', Math.round(s.maps[k] / tot * 100) + '%')); t2.appendChild(r); }); box.appendChild(t2);
+      box.appendChild(el('h3', 'Ban / mute a player'));
+      const f = el('div', null, 'bar'), nm = el('input'); nm.type = 'text'; nm.placeholder = 'Username'; const why = el('input'); why.type = 'text'; why.placeholder = 'Reason (optional)'; f.append(nm, why);
+      [['ban', 'Ban'], ['mute', 'Mute (no ideas)'], ['clear', 'Clear']].forEach(([m, l]) => { const b = el('button', l, m === 'ban' ? 'del' : ''); b.addEventListener('click', async () => { try { await api({ action: 'ad_ban', name: nm.value, mode: m, why: why.value }); msg(''); dash(); } catch (e) { msg(e.message); } }); f.appendChild(b); });
+      box.appendChild(f);
+      box.appendChild(el('p', 'Banned players cannot log in, post scores or use their account. Muted players cannot post ideas.', 'hint'));
+      [['banned', 'Banned'], ['muted', 'Muted']].forEach(([k, l]) => { Object.keys(bn[k]).forEach((u) => { const r = el('div', null, 'row flag'); r.append(el('b', l + ': ' + bn[k][u].name), el('span', bn[k][u].why ? ' - ' + bn[k][u].why : '', 'meta')); const c = el('button', 'Clear'); c.addEventListener('click', async () => { try { await api({ action: 'ad_ban', name: bn[k][u].name, mode: 'clear' }); dash(); } catch (e) { msg(e.message); } }); r.appendChild(c); box.appendChild(r); }); });
+    } catch (e) { box.textContent = ''; msg(e.message); }
+  }
+  $('t-ideas').addEventListener('click', () => { $('ideas').hidden = false; $('dash').hidden = true; $('t-ideas').className = 'on'; $('t-dash').className = ''; });
+  $('t-dash').addEventListener('click', () => { $('ideas').hidden = true; $('dash').hidden = false; $('t-dash').className = 'on'; $('t-ideas').className = ''; dash(); });
   $('go').addEventListener('click', () => { key = $('key').value; load(); });
   $('key').addEventListener('keydown', (e) => { if (e.key === 'Enter') { key = $('key').value; load(); } });
   if (key) load();

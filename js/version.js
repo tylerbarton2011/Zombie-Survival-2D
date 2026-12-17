@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.15.0';
+  ZS.VERSION = '2.16.0';
   ZS.CHANGELOG = [
+    { v: '2.16.0', name: 'Admin dashboard', notes: ['Owner-only dashboard on the admin page: players, games per day, most played maps, and ban / mute tools.'] },
     { v: '2.15.0', name: 'Frostbite Yard and weather', notes: [
       'New 4th map: Frostbite Yard, a snowy freight yard (harder than Town, easier than Ground Zero) with its own achievement, Cold Snap.',
       'Survival weather from wave 2: rain, thunderstorms with lightning, and fog. Cosmetic only; shown in the wave banner. Sandbox has a Weather button.',

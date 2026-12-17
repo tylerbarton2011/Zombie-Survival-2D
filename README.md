@@ -183,3 +183,6 @@ Shop items for normal survival (`js/traps.js`): Barbed Wire, Spike Strip, Fire B
 
 ## v2.15.0 Frostbite Yard and weather
 New snowy 4th map (`frost`) and cosmetic survival weather (`js/weather.js`: rain, storm, fog; synced to co-op clients). Fixed seasonal overlay not drawing in-game.
+
+## v2.16.0 Admin dashboard
+`/admin` has a Dashboard tab (admin key only): accounts, games per day/map and ban/mute list. Banned accounts cannot log in or post scores; muted accounts cannot post ideas. Counters start at release.

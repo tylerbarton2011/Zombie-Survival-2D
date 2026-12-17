@@ -390,7 +390,7 @@
       else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
       else {
         on.textContent = 'Posting score...';
-        O.addStats({ games: 1, time: Math.floor(s.time), bosses: s.bosses || 0, shots: s.shots || 0, hits: s.hits || 0 });
+        O.addStats({ map: ZS.Game.mapId, games: 1, time: Math.floor(s.time), bosses: s.bosses || 0, shots: s.shots || 0, hits: s.hits || 0 });
         O.submit(G.daily ? ZS.Daily.board() : G.mapId, G.score, G.wave, { kills: s.kills, time: Math.floor(s.time), build: G.build }).then((j) => {
           on.innerHTML = j.ok ? 'Score posted to the leaderboard as ' + O.user.name + '. <a href="#" id="go-lb" style="color:#f1c40f">View</a>' : 'Could not post score: ' + (j.error || 'error');
           const a = $('go-lb'); if (a) a.addEventListener('click', (e) => { e.preventDefault(); this.showBoard(G.daily ? 'daily' : G.mapId); });
