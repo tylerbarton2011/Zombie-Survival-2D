@@ -2,8 +2,16 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.16.0';
+  ZS.VERSION = '2.17.0';
   ZS.CHANGELOG = [
+    { v: '2.17.0', name: 'Two new maps', notes: [
+      'Sunset Farm: a new easy map (golden hour, fields and barns). Achievement: Harvest Home.',
+      'The Undercity: a new nightmare map of dark flooded tunnels with a small light radius (switch it off in Settings > Dark maps). Achievement: Rock Bottom.',
+      'Map select is now a 3x2 grid with the new maps along the bottom.',
+      'Snow, leaves and dust are now tied to the map instead of moving with the screen.',
+      'The map edge now has a red warning band and hazard stripes, glowing when you get close.',
+      'Only one kind of weather at a time: snow, leaves and ash pause while rain, storm or fog is on.',
+    ] },
     { v: '2.16.0', name: 'Admin dashboard', notes: ['Owner-only dashboard on the admin page: players, games per day, most played maps, and ban / mute tools.'] },
     { v: '2.15.0', name: 'Frostbite Yard and weather', notes: [
       'New 4th map: Frostbite Yard, a snowy freight yard (harder than Town, easier than Ground Zero) with its own achievement, Cold Snap.',

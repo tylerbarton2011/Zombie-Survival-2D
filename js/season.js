@@ -42,34 +42,34 @@
       ctx.fillStyle = rgba(L.tint); ctx.fillRect(0, 0, vw, vh);
       const g = ctx.createRadialGradient(vw / 2, vh / 2, Math.min(vw, vh) * 0.45, vw / 2, vh / 2, Math.max(vw, vh) * 0.75);
       g.addColorStop(0, rgba(L.edge, 0)); g.addColorStop(1, rgba(L.edge)); ctx.fillStyle = g; ctx.fillRect(0, 0, vw, vh);
-      const n = L.n;
+      const n = ZS.Weather && ZS.Weather.shown ? 0 : L.n, V = ZS.View || { x: 0, y: 0 }, W = (v, m) => ((v % m) + m) % m;
       if (id === 'winter' || id === 'christmas') {
         ctx.fillStyle = 'rgba(245,250,255,0.85)';
         for (let i = 0; i < n; i++) {
-          const sp = 14 + (i % 5) * 6, x = ((i * 97.3 + t * 7 + Math.sin(t * 0.8 + i) * 9) % (vw + 12) + vw + 12) % (vw + 12) - 6, y = (i * 53.7 + t * sp) % (vh + 8) - 4;
+          const sp = 14 + (i % 5) * 6, x = W(i * 97.3 + t * 7 + Math.sin(t * 0.8 + i) * 9 - V.x, vw + 12) - 6, y = W(i * 53.7 + t * sp - V.y, vh + 8) - 4;
           const s = (i % 4 === 0 ? 2 : 1) * k; ctx.fillRect(x | 0, y | 0, s, s);
         }
       } else if (id === 'spring') {
-        const ph = t % 100, shower = ph < 26 ? Math.min(1, ph / 3, (26 - ph) / 3) : 0; // a shower for 26 s of every 100 s
+        const ph = t % 100, shower = !(ZS.Weather && ZS.Weather.shown) && ph < 26 ? Math.min(1, ph / 3, (26 - ph) / 3) : 0; // a shower for 26 s of every 100 s
         if (shower > 0) {
           ctx.strokeStyle = 'rgba(175,200,225,' + (0.4 * shower) + ')'; ctx.lineWidth = k; ctx.beginPath();
           for (let i = 0; i < 80; i++) { const sp = 170 + (i % 7) * 16, x = ((i * 97.3 + t * 30) % (vw + 30)) - 15, y = ((i * 53.7 + t * sp) % (vh + 16)) - 8; ctx.moveTo(x, y); ctx.lineTo(x - 1.5 * k, y + 5 * k); }
           ctx.stroke(); ctx.fillStyle = 'rgba(30,50,70,' + (0.07 * shower) + ')'; ctx.fillRect(0, 0, vw, vh);
         }
         for (let i = 0; i < n; i++) { // petals
-          const x = ((i * 83.1 + t * 9 + Math.sin(t * 0.9 + i * 2) * 12) % (vw + 12) + vw + 12) % (vw + 12) - 6, y = (i * 47.3 + t * (9 + (i % 4) * 3)) % (vh + 8) - 4;
+          const x = W(i * 83.1 + t * 9 + Math.sin(t * 0.9 + i * 2) * 12 - V.x, vw + 12) - 6, y = W(i * 47.3 + t * (9 + (i % 4) * 3) - V.y, vh + 8) - 4;
           ctx.fillStyle = i % 3 === 0 ? '#f4c6d4' : i % 3 === 1 ? '#f8f0d8' : '#fff'; ctx.fillRect(x | 0, y | 0, 2 * k, 1 * k + 1);
         }
       } else if (id === 'summer') {
         const gl = ctx.createRadialGradient(vw * 0.9, vh * 0.05, 4, vw * 0.9, vh * 0.05, Math.max(vw, vh) * 0.6); gl.addColorStop(0, 'rgba(255,235,170,0.22)'); gl.addColorStop(1, 'rgba(255,235,170,0)'); ctx.fillStyle = gl; ctx.fillRect(0, 0, vw, vh);
         for (let i = 0; i < n; i++) { // warm dust and pollen rising in the heat
-          const x = (i * 71.9 + Math.sin(t * 0.5 + i) * 14 + vw * 4) % vw, y = vh - ((i * 41.3 + t * (6 + (i % 4) * 3)) % vh);
+          const x = W(i * 71.9 + Math.sin(t * 0.5 + i) * 14 - V.x, vw), y = W(-(i * 41.3 + t * (6 + (i % 4) * 3)) - V.y, vh);
           ctx.fillStyle = 'rgba(255,235,160,' + (0.25 + 0.3 * Math.abs(Math.sin(t * 1.3 + i))) + ')'; ctx.fillRect(x | 0, y | 0, k, k);
         }
       } else { // autumn / halloween: falling leaves
         const cols = id === 'halloween' ? HLEAF : LEAF;
         for (let i = 0; i < n; i++) {
-          const x = ((i * 89.7 + t * 12 + Math.sin(t * 1.1 + i * 1.7) * 16) % (vw + 16) + vw + 16) % (vw + 16) - 8, y = (i * 49.1 + t * (16 + (i % 5) * 4)) % (vh + 8) - 4;
+          const x = W(i * 89.7 + t * 12 + Math.sin(t * 1.1 + i * 1.7) * 16 - V.x, vw + 16) - 8, y = W(i * 49.1 + t * (16 + (i % 5) * 4) - V.y, vh + 8) - 4;
           ctx.fillStyle = cols[i % cols.length]; ctx.fillRect(x | 0, y | 0, (2 + (i % 2)) * k, 2 * k - (i % 2 ? 1 : 0));
         }
       }

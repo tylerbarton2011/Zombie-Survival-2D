@@ -10,6 +10,8 @@
     { id: 'survivor5', n: 'Still Standing', d: 'Reach wave 5 in Survival.' },
     { id: 'survivor10', n: 'Veteran', d: 'Reach wave 10 in Survival.' },
     { id: 'wasteland8', n: 'Ground Zero', d: 'Reach wave 8 on Ground Zero.' },
+    { id: 'farm8', n: 'Harvest Home', d: 'Reach wave 8 on Sunset Farm.' },
+    { id: 'metro8', n: 'Rock Bottom', d: 'Reach wave 8 on The Undercity.' },
     { id: 'frost8', n: 'Cold Snap', d: 'Reach wave 8 on Frostbite Yard.' },
     { id: 'bd5', n: 'Hold the Line', d: 'Reach wave 5 in Base Defence.' },
     { id: 'bd_hard8', n: 'Hard Core', d: 'Reach wave 8 in Base Defence on Hard or Nightmare.' },
@@ -68,6 +70,8 @@
         this.prevBosses = bk;
         if (g.mapId === 'waste' && w >= 8) this.unlock('wasteland8');
         if (g.mapId === 'frost' && w >= 8) this.unlock('frost8');
+        if (g.mapId === 'farm' && w >= 8) this.unlock('farm8');
+        if (g.mapId === 'metro' && w >= 8) this.unlock('metro8');
         if (g.daily && w >= 3) this.unlock('daily3');
       } else if (g.mode === 'base') {
         if (w >= 5) this.unlock('bd5');

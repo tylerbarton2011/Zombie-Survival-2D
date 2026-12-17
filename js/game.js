@@ -84,7 +84,7 @@
       if (id !== 'base') { this.surMap = id; U.store.set('zs2d_map', id); }
       World.use(id);
       this.mods = Object.assign({ hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 }, World.map.mods);
-      document.body.classList.remove('map-forest', 'map-town', 'map-waste', 'map-frost');
+      document.body.classList.remove('map-forest', 'map-town', 'map-waste', 'map-frost', 'map-farm', 'map-metro');
       document.body.classList.add(World.map.bodyClass);
     },
 

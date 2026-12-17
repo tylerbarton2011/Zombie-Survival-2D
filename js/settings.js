@@ -2,7 +2,7 @@
 (function () {
   const ZS = (window.ZS = window.ZS || {});
   const $ = (id) => document.getElementById(id);
-  const DEF = { volume: 100, shake: 100, dmgNums: true, killFeed: true, season: true, hats: true };
+  const DEF = { volume: 100, shake: 100, dmgNums: true, killFeed: true, season: true, hats: true, dark: true };
   const S = {
     v: Object.assign({}, DEF, ZS.U.store.get('zs2d_settings', {})),
     save() { ZS.U.store.set('zs2d_settings', this.v); },
@@ -18,6 +18,7 @@
       on('set-dmg', () => this.set('dmgNums', !this.v.dmgNums));
       on('set-feed', () => this.set('killFeed', !this.v.killFeed));
       on('set-hats', () => this.set('hats', this.v.hats === false));
+      on('set-dark', () => this.set('dark', this.v.dark === false));
       on('set-season', () => this.set('season', this.v.season === false));
       on('btn-set-back', () => ZS.UI.show('menu'));
       on('set-reset', () => { this.v = Object.assign({}, DEF); this.save(); this.apply(); this.render(); });
@@ -30,6 +31,7 @@
       $('set-shake').textContent = v.shake === 100 ? 'Full' : v.shake === 50 ? 'Low' : 'Off';
       $('set-dmg').textContent = v.dmgNums ? 'On' : 'Off';
       $('set-hats').textContent = v.hats === false ? 'Off' : 'On';
+      $('set-dark').textContent = v.dark === false ? 'Off' : 'On';
       $('set-feed').textContent = v.killFeed ? 'On' : 'Off';
       $('set-season').textContent = v.season === false ? 'Off' : (ZS.Season && ZS.Season.name() ? 'Auto: ' + ZS.Season.name() : 'Auto');
     },

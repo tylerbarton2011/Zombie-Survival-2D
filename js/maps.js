@@ -133,6 +133,59 @@
       notes: ['+20% zombie health, slightly faster', '+25% zombies per wave', '+25% coins, x1.4 score'],
     },
 
+    // ---------------------------------------------------------------- 5
+    farm: {
+      id: 'farm', name: 'Sunset Farm', level: 1, diffLabel: 'Easy',
+      tagline: 'A quiet farm at golden hour. Open fields, barns and plenty of room to run.',
+      seed: 5150911, bodyClass: 'map-farm',
+      roads: [
+        { x: 0, y: 600, w: 1600, h: 30, dir: 'h' },
+        { x: 800, y: 0, w: 30, h: 1200, dir: 'v' },
+        { x: 200, y: 200, w: 600, h: 20, dir: 'h' },
+        { x: 830, y: 950, w: 600, h: 20, dir: 'h' },
+      ],
+      houses: { scatter: 10, ruin: 0 },
+      trees: { count: 110, clumps: 7, border: true, variants: [0, 1, 2], burnChance: 0 },
+      props: { cars: 5, barrels: 8, barriers: 14, rubble: 4, bones: 4, craters: 0, blood: 8, fireChance: 0, fires: 0 },
+      ground: {
+        tiles: ['#9ca64a', '#a5ad4f', '#94a044', '#aab456'], blades: ['#c9a83a', '#7f9a3a'], bladeDensity: 34,
+        flowers: true, rocks: true, shadow: 0.26, patches: { col: '#c8a23c', alt: '#7a9a3a', count: 70, size: 26 },
+        road: '#8a6a44', roadDark: '#7a5c3a', roadLight: '#9a7a52', curb: '#6e5434', dash: '#8a6a44', cracks: 0, potholes: 0,
+        floor: '#b08850', plank: '#8e6a3a', wall: '#8a3a2a', wallHi: '#a85a44', wallLo: '#5e2a1e', soot: 0,
+      },
+      roofCols: ['#9a3a2a', '#7a4a32', '#b0603a', '#6e5a3a'],
+      ambient: { tint: 'rgba(255,170,70,0.14)', ash: 26, embers: 0, motes: true },
+      mini: { grass: '#8c9a40', tree: '#4a6a2a', road: '#a08460', house: '#b0603a' },
+      mods: { hp: 0.85, speed: 0.97, dmg: 0.9, count: 0.85, interval: 1.15, alive: -2, coins: 0.9, score: 0.8 },
+      notes: ['-15% zombie health, fewer zombies', 'Slower waves, a good first map', '-10% coins, x0.8 score'],
+    },
+    // ---------------------------------------------------------------- 6
+    metro: {
+      id: 'metro', name: 'The Undercity', level: 4, diffLabel: 'Nightmare',
+      tagline: 'Flooded metro tunnels in the dark. Tight corridors and nowhere to hide.',
+      seed: 1313666, bodyClass: 'map-metro',
+      roads: [
+        { x: 0, y: 380, w: 1600, h: 40, dir: 'h' },
+        { x: 0, y: 800, w: 1600, h: 40, dir: 'h' },
+        { x: 400, y: 0, w: 28, h: 1200, dir: 'v' },
+        { x: 1180, y: 0, w: 28, h: 1200, dir: 'v' },
+      ],
+      houses: { scatter: 26, ruin: 0.15 },
+      trees: { count: 0, clumps: 1, border: true, variants: [5], burnChance: 0 },
+      props: { cars: 8, barrels: 18, barriers: 22, rubble: 40, bones: 24, craters: 0, blood: 60, fireChance: 0.05, fires: 2 },
+      ground: {
+        tiles: ['#2c3236', '#292f33', '#30373b', '#262b2f'], blades: ['#1c2124', '#3c464b'], bladeDensity: 12,
+        flowers: false, rocks: true, shadow: 0.35, patches: { col: '#161a1d', alt: '#2c4a4a', count: 60, size: 24 },
+        road: '#202428', roadDark: '#181b1e', roadLight: '#2c3136', curb: '#4a5258', dash: '#8a7a2a', cracks: 200, potholes: 20,
+        floor: '#3a3f42', plank: '#2e3235', wall: '#40464a', wallHi: '#5a6268', wallLo: '#22262a', soot: 0,
+      },
+      roofCols: ['#30363a', '#3a4146', '#262b2f', '#343c40'],
+      ambient: { tint: 'rgba(20,50,60,0.22)', ash: 20, embers: 0, dark: 120 },
+      mini: { grass: '#262b2f', tree: '#161a1d', road: '#4a5258', house: '#5a6268' },
+      mods: { hp: 1.7, speed: 1.12, dmg: 1.3, count: 1.7, interval: 0.65, alive: 12, coins: 1.6, score: 2.5 },
+      notes: ['+70% zombie health, much faster', '+70% zombies, spawn very quickly', 'Dark: a small light radius (can be turned off in Settings)', '+60% coins, x2.5 score'],
+    },
+
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)
     base: {
       id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,
@@ -160,5 +213,5 @@
   };
 
   ZS.MAPS = MAPS;
-  ZS.MAP_ORDER = ['forest', 'town', 'waste', 'frost'];
+  ZS.MAP_ORDER = ['forest', 'town', 'waste', 'farm', 'frost', 'metro'];
 })();

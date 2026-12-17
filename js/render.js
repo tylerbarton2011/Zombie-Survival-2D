@@ -26,8 +26,9 @@
       this.drawScenery(ctx, camX, camY, null);
       World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
       World.drawRoofs(ctx, camX, camY, vw, vh);
+      ZS.View = { x: camX, y: camY }; ZS.Weather.shown = false;
       this.drawAtmosphere(ctx);
-    ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1);
+      ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1);
       return;
     }
 
@@ -60,6 +61,10 @@
     if (this.mp) ZS.Coop.drawPings(ctx, camX, camY, this);
 
     if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
+    this.drawBounds(ctx, camX, camY, vw, vh);
+    ZS.View = { x: camX, y: camY };
+    // Only one kind of falling weather at a time: seasonal / map particles pause while rain, storm or fog is on.
+    ZS.Weather.shown = this.mode === 'base' ? (ZS.Events.cond === 'fog' || ZS.Events.weather !== 'none') : ZS.Weather.now() !== 'none';
     this.drawAtmosphere(ctx);
     ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1); // seasonal tint and particles (cosmetic)
     if (this.mode !== 'base') ZS.Weather.draw(ctx, vw, vh, performance.now() / 1000);
@@ -169,17 +174,50 @@
     }
   };
 
+  // A clear edge to the map: a red warning band with hazard stripes, stronger as you get close, so you never walk into the border unaware.
+  Game.drawBounds = function (ctx, camX, camY, vw, vh) {
+    const W = World.w, H = World.h, B = 26, p = this.player;
+    const near = p ? Math.min(p.x, p.y, W - p.x, H - p.y) : 999, pulse = near < 70 ? 0.55 + 0.3 * Math.sin(performance.now() / 120) : 0;
+    const edge = (x, y, w, h, grad) => { // grad: 0 left, 1 right, 2 top, 3 bottom (where the edge is)
+      const X = Math.round(x - camX), Y = Math.round(y - camY);
+      if (X > vw || Y > vh || X + w < 0 || Y + h < 0) return;
+      const g = grad < 2 ? ctx.createLinearGradient(X, 0, X + w, 0) : ctx.createLinearGradient(0, Y, 0, Y + h);
+      const a = 0.38 + pulse * 0.3, rev = grad === 1 || grad === 3;
+      g.addColorStop(rev ? 1 : 0, 'rgba(190,30,20,' + a + ')'); g.addColorStop(rev ? 0 : 1, 'rgba(190,30,20,0)');
+      ctx.fillStyle = g; ctx.fillRect(X, Y, w, h);
+    };
+    edge(0, 0, B, H, 0); edge(W - B, 0, B, H, 1); edge(0, 0, W, B, 2); edge(0, H - B, W, B, 3);
+    // hazard stripes along the very edge
+    const stripe = (x, y, w, h, horiz) => {
+      const X0 = Math.round(x - camX), Y0 = Math.round(y - camY);
+      if (X0 > vw || Y0 > vh || X0 + w < 0 || Y0 + h < 0) return;
+      const n = Math.ceil((horiz ? w : h) / 8);
+      for (let i = 0; i < n; i++) {
+        if (horiz) { const sx = X0 + i * 8; if (sx > vw || sx + 8 < 0) continue; ctx.fillStyle = i % 2 ? '#1a1a1a' : '#e0b020'; ctx.fillRect(sx, Y0, 8, h); }
+        else { const sy = Y0 + i * 8; if (sy > vh || sy + 8 < 0) continue; ctx.fillStyle = i % 2 ? '#1a1a1a' : '#e0b020'; ctx.fillRect(X0, sy, w, 8); }
+      }
+    };
+    stripe(0, 0, 4, H, false); stripe(W - 4, 0, 4, H, false); stripe(0, 0, W, 4, true); stripe(0, H - 4, W, 4, true);
+  };
+
   // Map tint, drifting ash and rising embers (screen space).
   Game.drawAtmosphere = function (ctx) {
     const A = World.map && World.map.ambient;
     if (!A) return;
     const vw = this.vw, vh = this.vh, t = performance.now() / 1000;
     if (A.tint) { ctx.fillStyle = A.tint; ctx.fillRect(0, 0, vw, vh); }
-    for (let i = 0; i < (A.ash || 0); i++) {
+    if (A.dark && ZS.Settings.v.dark !== false && this.player && this.cam && (this.state === 'playing' || this.state === 'dying' || this.state === 'shop')) {
+      const px = this.player.x - this.cam.x, py = this.player.y - this.cam.y, fl = 1 + (Math.sin(t * 9) * 0.02 + (Math.sin(t * 23.7) > 0.96 ? -0.12 : 0)), r = A.dark * fl;
+      const gr = ctx.createRadialGradient(px, py, r * 0.25, px, py, r * 1.35);
+      gr.addColorStop(0, 'rgba(0,4,8,0)'); gr.addColorStop(0.55, 'rgba(0,4,8,0.55)'); gr.addColorStop(1, 'rgba(0,3,6,0.93)');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, vw, vh);
+    }
+    const V = ZS.View || { x: 0, y: 0 };
+    for (let i = 0; i < (ZS.Weather.shown ? 0 : (A.ash || 0)); i++) {
       const sp = 6 + (i * 37 % 11), seed = i * 91.7;
-      const x = ((seed * 3.1 + t * sp * 0.9) % (vw + 10) + vw + 10) % (vw + 10) - 5;
-      const y = ((seed * 1.7 + t * (sp * 0.5 + 4)) % (vh + 10) + vh + 10) % (vh + 10) - 5;
-      ctx.fillStyle = A.snow ? (i % 3 === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(215,230,246,0.75)') : (i % 3 === 0 ? 'rgba(210,205,195,0.55)' : 'rgba(90,85,80,0.6)');
+      const x = ((seed * 3.1 + t * sp * 0.9 - V.x) % (vw + 10) + vw + 10) % (vw + 10) - 5; // tied to the map, not the screen
+      const y = ((seed * 1.7 + t * (sp * 0.5 + 4) - V.y) % (vh + 10) + vh + 10) % (vh + 10) - 5;
+      ctx.fillStyle = A.motes ? (i % 2 ? 'rgba(255,225,150,0.7)' : 'rgba(255,190,90,0.6)') : A.snow ? (i % 3 === 0 ? 'rgba(255,255,255,0.9)' : 'rgba(215,230,246,0.75)') : (i % 3 === 0 ? 'rgba(210,205,195,0.55)' : 'rgba(90,85,80,0.6)');
       ctx.fillRect(Math.round(x), Math.round(y), i % 4 === 0 ? 2 : 1, 1);
     }
     for (let i = 0; i < (A.embers || 0); i++) {

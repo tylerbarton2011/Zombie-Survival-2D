@@ -186,3 +186,6 @@ New snowy 4th map (`frost`) and cosmetic survival weather (`js/weather.js`: rain
 
 ## v2.16.0 Admin dashboard
 `/admin` has a Dashboard tab (admin key only): accounts, games per day/map and ban/mute list. Banned accounts cannot log in or post scores; muted accounts cannot post ideas. Counters start at release.
+
+## v2.17.0 Two new maps
+Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Settings.v.dark`). World-locked particles, visible map border (`Game.drawBounds`), weather exclusivity (`ZS.Weather.shown`).
