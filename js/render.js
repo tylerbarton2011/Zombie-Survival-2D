@@ -61,6 +61,7 @@
     if (this.mp) ZS.Coop.drawPings(ctx, camX, camY, this);
 
     if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
+    ZS.WaveEvents.drawWorld(ctx, camX, camY);
     this.drawBounds(ctx, camX, camY, vw, vh);
     ZS.View = { x: camX, y: camY };
     // Only one kind of falling weather at a time: seasonal / map particles pause while rain, storm or fog is on.
@@ -68,6 +69,7 @@
     this.drawAtmosphere(ctx);
     ZS.Season.draw(ctx, vw, vh, performance.now() / 1000, 1); // seasonal tint and particles (cosmetic)
     if (this.mode !== 'base') ZS.Weather.draw(ctx, vw, vh, performance.now() / 1000);
+    ZS.WaveEvents.drawScreen(ctx, vw, vh);
 
     // Wave-based dusk tint.
     const dusk = this.mode === 'base' ? 0 : Math.min(0.32, 0.035 * (this.wave - 1));

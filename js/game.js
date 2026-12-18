@@ -100,10 +100,11 @@
       if (this.mode === 'base') ZS.Events.applyDiff(this);
       this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
       if (this.daily) ZS.Daily.afterPlayer(this);
+      this.ldStart = ''; ZS.Loadout.applyStart(this, this.player);
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
       this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); ZS.Weather.reset(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
-      this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
+      ZS.WaveEvents.reset(this); this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
       if (this.mode === 'base') { if (this.mp && this.mp.role === 'client') { ZS.Base.clear(); ZS.Base.active = true; } else ZS.Base.begin(this); } else ZS.Base.clear();
@@ -149,7 +150,8 @@
       const bossName = this.bossType ? C.ZOMBIES[this.bossType].name : '';
       const intro = { 2: 'Runners appear - fast but fragile', 3: 'Crawlers appear - small and quick', 4: 'Bloaters appear - they explode when killed', 5: 'Spitters appear - they spit acid from range', 7: 'Leapers appear - they pounce, dodge sideways', 9: 'Riot zombies appear - shoot them in the back', 12: 'Screamers appear - kill them first' };
       const wxLine = ZS.Weather.roll(this, n);
-      ZS.UI.banner('WAVE ' + n, (this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching')) + (wxLine ? ' - ' + wxLine : ''));
+      const evLine = ZS.WaveEvents.roll(this, n);
+      ZS.UI.banner(evLine ? 'WAVE ' + n + ' - ' + evLine.split(':')[0] : 'WAVE ' + n, evLine ? evLine.split(': ')[1] : (this.bossType ? 'BOSS WAVE: ' + bossName.toUpperCase() + ' is coming' : n % 5 === 0 ? 'Brutes incoming!' : (intro[n] || total + ' zombies approaching')) + (wxLine ? ' - ' + wxLine : ''));
       ZS.Audio.play('wave');
     },
 
@@ -198,7 +200,7 @@
 
     randomOwnedWeapon() {
       const src = this.players[Math.floor(Math.random() * this.players.length)] || this.player;
-      const owned = C.WEAPON_ORDER.filter((k) => src.owned[k] && !C.WEAPONS[k].heat && !C.WEAPONS[k].flame);
+      const owned = src.weaponList().filter((k) => src.owned[k] && !C.WEAPONS[k].heat && !C.WEAPONS[k].flame);
       return U.pick(owned);
     },
 
@@ -334,6 +336,7 @@
       this.updateMines(dt);
       this.updateTraps(dt);
       ZS.Weather.update(this, dt);
+      ZS.WaveEvents.update(this, dt);
       this.updatePickups(dt);
       this.fx.update(dt);
       this.updateCamera(dt);
@@ -355,7 +358,7 @@
           this.spawnTimer = this.spawnInterval * U.rand(0.7, 1.3);
         }
         if (!this.spawnQueue.length && !this.zombies.length && !this.bossType) {
-          this.waveState = 'clear'; this.clearT = 1.8; ZS.Weather.type = 'none';
+          this.waveState = 'clear'; this.clearT = 1.8; ZS.Weather.type = 'none'; ZS.WaveEvents.end(this);
           const bonus = Math.round((10 + this.wave * 5) * this.mods.coins);
           this.players.forEach((q) => { q.coins += bonus; }); this.stats.coinsEarned += bonus; this.score += Math.round(this.wave * 50 * this.mods.score);
           ZS.UI.banner('WAVE ' + this.wave + ' CLEARED', '+' + bonus + ' coins bonus');
@@ -478,7 +481,7 @@
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
       }
       // Ammo / health drops
-      const totalAmmo = C.WEAPON_ORDER.reduce((s, k) => s + (p.owned[k] ? p.reserve[k] + p.mag[k] : 0), 0);
+      const totalAmmo = p.weaponList().reduce((s, k) => s + (p.owned[k] ? p.reserve[k] + p.mag[k] : 0), 0);
       const ammoOnGround = this.pickups.some((pk) => pk.type === 'ammo');
       if (Math.random() < 0.18 || (totalAmmo <= 0 && !ammoOnGround)) {
         this.addPickup('ammo', z.x, z.y, { w: totalAmmo <= 0 ? 'pistol' : this.randomOwnedWeapon() });

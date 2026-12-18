@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'loadout', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -31,6 +31,8 @@
       on('btn-login', () => this.doAuth('login'));
       on('btn-register', () => this.doAuth('register'));
       on('btn-logout', async () => { const L = ZS.Net.st.lobby; if (L && !(ZS.Game.mp)) await ZS.Net.api('lobby_leave', { code: L.code }); ZS.Online.logout(); ZS.Net.reset(); this.showAccount(); });
+      on('btn-loadout', () => ZS.Loadout.open());
+      on('btn-loadout-back', () => this.show('menu'));
       on('btn-board', () => this.showBoard(ZS.Game.mapId));
       on('btn-my-profile', () => { if (ZS.Online.user) ZS.Profile.show(ZS.Online.user.name, 'account'); });
       on('btn-board-back', () => this.show(this.boardFrom || 'menu'));
@@ -67,6 +69,7 @@
         d.innerHTML = '<b>' + (i + 1) + '</b><span>' + C.WEAPONS[k].name + '</span>';
         wrap.appendChild(d);
       });
+      { const d = document.createElement('div'); d.className = 'slot'; d.id = 'slot-extra'; d.style.display = 'none'; wrap.appendChild(d); }
 
       this.mapCards();
       this.buildCards();
@@ -306,7 +309,7 @@
 
     // ---------- Shop ----------
     showShop() {
-      const G = ZS.Game; if (G.mode !== 'base' && G.player && ZS.Perks.canPick(G.player, G.wave) && ZS.Perks.offer(G.player, G.wave).length) this.shopPage = 'perks'; // open on the new perk choice
+      this.shopPage = 'upgrades'; // the shop always opens on the Upgrades page
       this.renderShop();
       this.show('shop');
     },
@@ -324,7 +327,7 @@
         document.querySelectorAll('#shop-tabs button').forEach((b) => b.addEventListener('click', () => { ZS.Audio.init(); ZS.Audio.play('click'); this.setShopPage(b.dataset.page); }));
         window.addEventListener('keydown', (e) => {
           if (this.current !== 'shop' || (e.code !== 'ArrowLeft' && e.code !== 'ArrowRight')) return;
-          const ids = G.mode === 'base' ? ['guns', 'upgrades', 'supplies'] : ['guns', 'upgrades', 'supplies', 'perks'], i = Math.max(0, ids.indexOf(this.shopPage || 'guns'));
+          const ids = G.mode === 'base' ? ['guns', 'upgrades', 'supplies'] : ['guns', 'upgrades', 'supplies'], i = Math.max(0, ids.indexOf(this.shopPage || 'guns'));
           this.setShopPage(ids[(i + (e.code === 'ArrowRight' ? 1 : ids.length - 1)) % ids.length]); e.preventDefault();
         });
       }
@@ -380,37 +383,13 @@
         const s = C.SPECIAL[k];
         sl.appendChild(item(s.name + ' Rounds', s.desc + ' (' + p.spec[k] + '/' + s.max + '). Press B to switch', s.price, 0, p.spec[k] >= s.max, G.coins >= s.price, () => G.buy('special', k), 'FULL'));
       });
-      C.WEAPON_ORDER.forEach((k) => {
+      p.weaponList().forEach((k) => {
         if (!p.owned[k] || C.WEAPONS[k].heat) return;
         const w = C.WEAPONS[k];
         if (w.flame) { const fullF = p.mag[k] >= p.magSize(k) - 0.5; sl.appendChild(item('Flamethrower Fuel', 'Refill the tank (' + Math.ceil(p.mag[k]) + '/' + p.magSize(k) + ')', w.ammoPrice, 0, fullF, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL')); return; }
         const full = p.reserve[k] >= w.maxReserve;
         sl.appendChild(item(w.name + ' Ammo', 'Refill reserve (' + p.reserve[k] + '/' + w.maxReserve + ')', w.ammoPrice, 0, full, G.coins >= w.ammoPrice, () => G.buy('ammo', k), 'FULL'));
       });
-      // Perks page (survival only): pick 1 of 3 free perks after each wave.
-      const PK = ZS.Perks, pl = $('shop-perks'); pl.innerHTML = '';
-      const canPick = !bd && PK.canPick(p, G.wave), offer = canPick ? PK.offer(p, G.wave) : [];
-      $('shop-tab-perks').style.display = bd ? 'none' : '';
-      $('shop-tab-perks').classList.toggle('new', canPick && offer.length > 0);
-      if (!bd) {
-        $('shop-perks-h').textContent = canPick && offer.length ? 'Pick one perk (free)' : 'Perk chosen. Another one after the next wave';
-        if (canPick && offer.length) {
-          const row = document.createElement('div'); row.className = 'perk-row';
-          offer.forEach((id) => {
-            const d = PK.DEFS[id], c = document.createElement('div'); c.className = 'perk-card pick';
-            c.innerHTML = '<b>' + d.name + '</b><span>' + d.desc + '</span><div class="lv">Level ' + (PK.n(p, id) + 1) + ' / ' + d.max + '</div>';
-            const b = document.createElement('button'); b.className = 'buy'; b.textContent = 'TAKE';
-            b.addEventListener('click', () => { ZS.Audio.init(); if (G.buy('perk', id)) this.renderShop(); else ZS.Audio.play('deny'); });
-            c.appendChild(b); row.appendChild(c);
-          });
-          pl.appendChild(row);
-        }
-        const have = PK.ORDER.filter((id) => PK.n(p, id) > 0);
-        const hv = document.createElement('div'); hv.className = 'perk-have';
-        hv.innerHTML = have.length ? have.map((id) => '<i>' + PK.DEFS[id].name + (PK.DEFS[id].max > 1 ? ' ' + PK.n(p, id) : '') + '</i>').join('') : '<span class="hint">No perks yet.</span>';
-        pl.appendChild(hv);
-      }
-      if (bd && this.shopPage === 'perks') this.shopPage = 'guns';
       this.setShopPage(this.shopPage || 'guns');
     },
 
@@ -429,13 +408,14 @@
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
       $('go-sp').textContent = s.special || 0; $('go-sp-row').style.display = s.special ? '' : 'none';
-      { const pk = ZS.Perks.ORDER.filter((id) => ZS.Perks.n(G.player, id) > 0).map((id) => ZS.Perks.DEFS[id].name + (ZS.Perks.DEFS[id].max > 1 ? ' ' + ZS.Perks.n(G.player, id) : '')); $('go-perks').textContent = pk.join(', '); $('go-perks-row').style.display = pk.length ? '' : 'none'; }
       const bdm = G.mode === 'base';
       $('go-title').textContent = bdm ? 'BASE OVERRUN' : G.daily ? 'DAILY CHALLENGE OVER' : 'YOU DIED';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
       $('btn-again').textContent = G.mp ? 'Back to lobby' : 'Play again';
       $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
       $('go-online').textContent = '';
+      { const ls = $('go-ld') || (() => { const e = document.createElement('p'); e.id = 'go-ld'; e.className = 'hint'; $('go-online').before(e); return e; })();
+        if (!bdm && !G.sandbox && !G.mp) { ls.textContent = ''; ZS.Loadout.earn({ score: G.score, wave: G.wave }).then((n) => { ls.textContent = '+' + n + ' Loadout coins (total ' + ZS.Loadout.ld.pts + ')'; }); } else ls.textContent = ''; }
       const gg = $('go-goals');
       if (G.daily && !bdm) {
         const res = ZS.Daily.check({ wave: G.wave, kills: s.kills, score: G.score, special: s.special || 0, time: s.time, shots: s.shots, hits: s.hits }), v = ZS.Daily.record(res);
@@ -446,6 +426,7 @@
       $('btn-killcam').style.display = G.canReplay() ? '' : 'none';
       const on = $('go-online'), O = ZS.Online;
       if (bdm) on.textContent = 'Base Defence runs are not posted to the leaderboard.';
+      else if (G.ldStart && !G.daily) on.textContent = 'Runs that start with a Loadout gun are not posted to the leaderboard.';
       else if (!O.user) on.innerHTML = 'Log in from the main menu to post scores to the leaderboard.';
       else {
         on.textContent = 'Posting score...';
@@ -535,6 +516,9 @@
         el.classList.toggle('owned', p.owned[id]);
         el.classList.toggle('active', id === k);
       });
+      { const ex = $('slot-extra');
+        if (p.extra) { if (ex.dataset.w !== p.extra) { ex.dataset.w = p.extra; ex.innerHTML = '<b>0</b><span>' + C.WEAPONS[p.extra].name + '</span>'; } ex.style.display = ''; ex.classList.add('owned'); ex.classList.toggle('active', p.extra === k); }
+        else ex.style.display = 'none'; }
     },
   };
 

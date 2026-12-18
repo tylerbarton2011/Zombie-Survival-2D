@@ -33,6 +33,7 @@
           else if (code === 'KeyQ') p.useAbility(0, Game);
           else if (code === 'KeyE') p.useAbility(1, Game);
           else if (/^Digit[1-9]$/.test(code)) p.weaponAt(Number(code.slice(5)) - 1);
+          else if (code === 'Digit0' && p.extra) p.weaponAt(-1);
         } else if (Game.state === 'paused') {
           if (code === 'Escape' || code === 'KeyP') Game.resume();
         } else if (Game.state === 'shop') {

@@ -210,3 +210,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.25.0 UI polish
 Compact map select, HUD restyle, `#lowammo` cue, pause Settings/Controls (`UI.setFrom`, `#controls`), grouped settings, game over perks and special zombie rows.
+
+## v2.26.0 Loadout and wave events
+`js/loadout.js` (menu button, tabs, `zs2d_loadout`, account `ld_*` actions in `api/lb.js` with server-side prices and score caps), `js/gunart.js` (detailed Loadout-only gun art), 16 Loadout-only guns in `CFG.LD_WEAPONS` (merged into `CFG.WEAPONS`, not in `WEAPON_ORDER`; `player.extra`, key 0). Loadout coins = score/50, half above 20,000. Runs starting with a non-pistol gun skip the leaderboard (client side). `js/waveevents.js`: meteor shower, supply drop, blood moon (solo Survival only). Perks removed (`js/perks.js` is an inert stub). Shop opens on Upgrades.

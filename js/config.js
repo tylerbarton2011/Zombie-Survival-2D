@@ -70,6 +70,25 @@
         kick: 1, shake: 0.3, muzzle: 14, color: 'flame',
       },
     },
+    // Loadout-only guns (unlocked with Loadout Coins, chosen as your starting weapon). Never sold in the in-run shop.
+    LD_WEAPONS: {
+      machinepistol: { name: 'Machine Pistol', dmg: 9, interval: 0.085, mag: 20, reload: 1.3, spread: 0.12, pellets: 1, speed: 380, life: 0.55, auto: true, price: 0, startReserve: 80, maxReserve: 200, pickup: 20, ammoPrice: 40, kick: 4, shake: 0.6, muzzle: 12, color: '#fff0a0' },
+      marksmanpistol: { name: 'Marksman Pistol', dmg: 34, interval: 0.32, mag: 10, reload: 1.3, spread: 0.008, pellets: 1, speed: 450, life: 1.0, auto: false, price: 0, pierce: 2, startReserve: 40, maxReserve: 100, pickup: 10, ammoPrice: 35, kick: 8, shake: 1.0, muzzle: 12, color: '#bfe8ff' },
+      handcannon: { name: 'Hand Cannon', dmg: 100, interval: 0.85, mag: 5, reload: 2.0, spread: 0.015, pellets: 1, speed: 420, life: 0.9, auto: false, price: 0, startReserve: 20, maxReserve: 45, pickup: 5, ammoPrice: 60, kick: 20, shake: 2.4, muzzle: 16, color: '#ffb050' },
+      microsmg: { name: 'Micro SMG', dmg: 8, interval: 0.05, mag: 25, reload: 1.2, spread: 0.14, pellets: 1, speed: 390, life: 0.5, auto: true, price: 0, startReserve: 100, maxReserve: 250, pickup: 25, ammoPrice: 50, kick: 3, shake: 0.6, muzzle: 13, color: '#fff0a0' },
+      tacticalsmg: { name: 'Tactical SMG', dmg: 13, interval: 0.075, mag: 32, reload: 1.4, spread: 0.07, pellets: 1, speed: 410, life: 0.65, auto: true, price: 0, startReserve: 96, maxReserve: 256, pickup: 32, ammoPrice: 58, kick: 4, shake: 0.7, muzzle: 15, color: '#fff0a0' },
+      heavysmg: { name: 'Heavy SMG', dmg: 18, interval: 0.1, mag: 40, reload: 1.8, spread: 0.09, pellets: 1, speed: 420, life: 0.7, auto: true, price: 0, startReserve: 120, maxReserve: 280, pickup: 40, ammoPrice: 65, kick: 6, shake: 0.9, muzzle: 17, color: '#ffe08a' },
+      pdw: { name: 'PDW', dmg: 14, interval: 0.07, mag: 50, reload: 2.0, spread: 0.08, pellets: 1, speed: 410, life: 0.65, auto: true, price: 0, startReserve: 150, maxReserve: 300, pickup: 50, ammoPrice: 70, kick: 4, shake: 0.7, muzzle: 15, color: '#fff0a0' },
+      sawnoff: { name: 'Sawn-Off', dmg: 11, interval: 0.55, mag: 2, reload: 1.5, spread: 0.4, pellets: 10, speed: 320, life: 0.35, auto: false, price: 0, startReserve: 16, maxReserve: 40, pickup: 4, ammoPrice: 40, kick: 24, shake: 2.6, muzzle: 19, color: '#ffd37a' },
+      pump: { name: 'Pump Shotgun', dmg: 14, interval: 0.7, mag: 8, reload: 2.2, spread: 0.22, pellets: 7, speed: 340, life: 0.5, auto: false, price: 0, startReserve: 24, maxReserve: 56, pickup: 8, ammoPrice: 45, kick: 20, shake: 2.2, muzzle: 19, color: '#ffd37a' },
+      slug: { name: 'Slug Shotgun', dmg: 90, interval: 0.9, mag: 6, reload: 2.0, spread: 0.02, pellets: 1, speed: 380, life: 0.6, auto: false, price: 0, pierce: 2, startReserve: 18, maxReserve: 42, pickup: 6, ammoPrice: 50, kick: 24, shake: 2.6, muzzle: 19, color: '#ffc070' },
+      autoshotgun: { name: 'Auto Shotgun', dmg: 9, interval: 0.28, mag: 10, reload: 2.3, spread: 0.3, pellets: 6, speed: 330, life: 0.42, auto: true, price: 0, startReserve: 30, maxReserve: 80, pickup: 10, ammoPrice: 60, kick: 14, shake: 1.8, muzzle: 19, color: '#ffd37a' },
+      carbine: { name: 'Carbine', dmg: 12, interval: 0.08, mag: 30, reload: 1.5, spread: 0.05, pellets: 1, speed: 420, life: 0.75, auto: true, price: 0, startReserve: 90, maxReserve: 240, pickup: 30, ammoPrice: 52, kick: 5, shake: 0.8, muzzle: 17, color: '#fff0a0' },
+      battlerifle: { name: 'Battle Rifle', dmg: 28, interval: 0.18, mag: 20, reload: 1.9, spread: 0.035, pellets: 1, speed: 480, life: 0.85, auto: true, price: 0, startReserve: 60, maxReserve: 160, pickup: 20, ammoPrice: 75, kick: 12, shake: 1.5, muzzle: 21, color: '#ffe08a' },
+      marksmanrifle: { name: 'Marksman Rifle', dmg: 55, interval: 0.4, mag: 10, reload: 1.9, spread: 0.012, pellets: 1, speed: 560, life: 1.0, auto: false, price: 0, pierce: 2, startReserve: 40, maxReserve: 90, pickup: 10, ammoPrice: 80, kick: 14, shake: 1.8, muzzle: 22, color: '#bfe8ff' },
+      grenadelauncher: { name: 'Grenade Launcher', dmg: 15, interval: 0.9, mag: 4, reload: 2.4, spread: 0.02, pellets: 1, speed: 165, life: 1.2, auto: false, price: 0, explosive: { radius: 34, dmg: 70 }, startReserve: 12, maxReserve: 28, pickup: 4, ammoPrice: 70, kick: 18, shake: 2.8, muzzle: 20, color: '#ffb050' },
+      railgun: { name: 'Railgun', dmg: 220, interval: 1.6, mag: 3, reload: 2.8, spread: 0, pellets: 1, speed: 900, life: 1.0, auto: false, price: 0, pierce: 6, startReserve: 12, maxReserve: 30, pickup: 3, ammoPrice: 100, kick: 26, shake: 3.4, muzzle: 30, color: '#80f0ff' },
+    },
     FUEL: { canister: 40, bruteChance: 0.6, bloaterChance: 0.4 },
 
     ZOMBIES: {
@@ -179,4 +198,6 @@
       mine: { name: 'Land Mine', key: 'F', max: 5, radius: 40, dmg: 125, arm: 0.8, trigger: 15 },
     },
   };
+  // Loadout guns share the same data table so every weapon lookup works; they are not in WEAPON_ORDER (no shop slot).
+  Object.assign(ZS.CFG.WEAPONS, ZS.CFG.LD_WEAPONS);
 })();

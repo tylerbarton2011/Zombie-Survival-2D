@@ -16,7 +16,8 @@
       this.up = {}; C.UPGRADES.forEach((u) => (this.up[u.id] = 0));
       this.maxHp = Math.round(C.PLAYER.hp * this.B.hpMul); this.hp = this.maxHp;
       this.owned = {}; this.mag = {}; this.reserve = {};
-      C.WEAPON_ORDER.forEach((k) => {
+      this.extra = ''; // a Loadout starting gun that has no normal weapon slot (key 0)
+      Object.keys(C.WEAPONS).forEach((k) => {
         this.owned[k] = k === 'pistol';
         this.mag[k] = C.WEAPONS[k].mag;
         this.reserve[k] = C.WEAPONS[k].startReserve;
@@ -183,10 +184,11 @@
       return true;
     }
 
-    weaponAt(i) { const k = C.WEAPON_ORDER[i]; return k ? this.setWeapon(k) : false; }
+    weaponList() { return this.extra ? C.WEAPON_ORDER.concat(this.extra) : C.WEAPON_ORDER; }
+    weaponAt(i) { const k = i < 0 ? this.extra : C.WEAPON_ORDER[i]; return k ? this.setWeapon(k) : false; }
 
     cycleWeapon(dir) {
-      const order = C.WEAPON_ORDER.filter((k) => this.owned[k]);
+      const order = this.weaponList().filter((k) => this.owned[k]);
       if (order.length < 2) return;
       const i = order.indexOf(this.cur);
       this.setWeapon(order[(i + dir + order.length) % order.length]);

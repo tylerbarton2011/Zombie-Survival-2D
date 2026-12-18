@@ -226,6 +226,39 @@ export default async function handler(req, res) {
       return json(res, 200, { ok: true });
     }
 
+    // Loadout: points earned from runs, permanent weapon unlocks and the chosen starting weapon. Prices live here so they cannot be edited in the browser.
+    if (b.action === 'ld_get' || b.action === 'ld_buy' || b.action === 'ld_equip' || b.action === 'ld_earn') {
+      const LD_COST = {
+        pistol: 0, revolver: 200, machinepistol: 350, marksmanpistol: 600, handcannon: 1000,
+        smg: 400, microsmg: 500, tacticalsmg: 750, heavysmg: 1100, pdw: 1600,
+        shotgun: 300, sawnoff: 400, pump: 650, slug: 1000, autoshotgun: 1500,
+        carbine: 400, rifle: 600, sniper: 800, battlerifle: 1000, marksmanrifle: 1300,
+        grenadelauncher: 900, flamethrower: 1000, rocket: 1200, minigun: 1800, railgun: 2500,
+      };
+      const ld = Object.assign({ pts: 0, owned: { pistol: true }, start: 'pistol' }, u.ld || {}); ld.owned = Object.assign({ pistol: true }, ld.owned || {});
+      if (b.action === 'ld_earn') {
+        // Coins come from the run's score (score / 50, half value above 20,000). The score is capped by wave so a made-up number cannot flood an account.
+        const wave = Math.min(60, Math.max(0, Math.floor(Number(b.wave) || 0)));
+        const sc = Math.max(0, Math.min(150000, wave * 4000 + 2000, Math.floor(Number(b.score) || 0)));
+        const gain = sc <= 20000 ? Math.floor(sc / 50) : 400 + Math.floor((sc - 20000) / 100); ld.pts += gain;
+        await wr(userPath(key), Object.assign({}, u, { ld }));
+        return json(res, 200, { ok: true, ld, gain });
+      }
+      if (b.action === 'ld_buy') {
+        const id = String(b.id || '');
+        if (!(id in LD_COST)) return json(res, 400, { ok: false, error: 'Unknown weapon' });
+        if (ld.owned[id]) return json(res, 400, { ok: false, error: 'You already own that' });
+        if (ld.pts < LD_COST[id]) return json(res, 400, { ok: false, error: 'Not enough Loadout coins' });
+        ld.pts -= LD_COST[id]; ld.owned[id] = true;
+      } else if (b.action === 'ld_equip') {
+        const id = String(b.id || '');
+        if (!ld.owned[id]) return json(res, 400, { ok: false, error: 'Unlock it first' });
+        ld.start = id;
+      }
+      if (b.action !== 'ld_get') await wr(userPath(key), Object.assign({}, u, { ld }));
+      return json(res, 200, { ok: true, ld });
+    }
+
     if (b.action === 'profile') {
       const patch = {};
       for (const k of Object.keys(PROFILE_KEYS)) if (b.patch && typeof b.patch[k] === PROFILE_KEYS[k]) patch[k] = b.patch[k];

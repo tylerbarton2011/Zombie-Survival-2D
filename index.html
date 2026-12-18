@@ -57,6 +57,7 @@
       <button id="btn-play" class="btn primary">Singleplayer</button>
       <button id="btn-multiplayer" class="btn primary alt">Multiplayer</button>
       <div class="menu-grid">
+      <button id="btn-loadout" class="btn">Loadout</button>
       <button id="btn-board" class="btn">Leaderboard</button>
       <button id="btn-ach" class="btn">Achievements</button>
       <button id="btn-account" class="btn">Log in / Register</button>
@@ -348,6 +349,20 @@
     </div>
   </div>
 
+  <div id="loadout" class="screen">
+    <div class="panel wide ld-panel">
+      <h2>LOADOUT</h2>
+      <div class="ld-head">
+        <div class="ld-tile"><b id="ld-pts">0</b><span>Loadout coins</span></div>
+        <div class="ld-tile"><b id="ld-start">Pistol</b><span>Starting weapon</span></div>
+        <p class="hint ld-info">Earn Loadout coins at the end of every solo Survival run: the higher your score, the more coins (separate from in-run coins). Unlock a gun once and keep it forever, then equip it as the weapon you start with (press 0 for starting guns that have no shop slot). Not used in Daily, co-op, Sandbox or Base Defence. Runs that start with a non-pistol gun are not posted to the leaderboard. <span id="ld-where"></span></p>
+      </div>
+      <div id="ld-tabs" class="ld-tabs"></div><div id="ld-groups" class="ld-groups"></div>
+      <p id="ld-msg" class="hint"></p>
+      <button id="btn-loadout-back" class="btn primary">Back</button>
+    </div>
+  </div>
+
   <div id="controls" class="screen">
     <div class="panel wide">
       <h2>CONTROLS</h2>
@@ -380,13 +395,11 @@
         <button data-page="guns" class="on">Guns</button>
         <button data-page="upgrades">Upgrades</button>
         <button data-page="supplies">Ammo &amp; Traps</button>
-        <button data-page="perks" id="shop-tab-perks">Perks</button>
       </div>
       <div class="shop-cols" id="shop-pages">
         <section data-page="guns"><h3>Weapons</h3><div id="shop-weapons" class="two"></div></section>
         <section data-page="upgrades"><h3>Upgrades</h3><div id="shop-upgrades" class="two"></div></section>
         <section data-page="supplies"><h3>Health &amp; ammo</h3><div id="shop-supplies"></div></section>
-        <section data-page="perks" id="shop-perks-sec"><h3 id="shop-perks-h">Perks</h3><div id="shop-perks"></div></section>
         <section data-page="supplies" id="shop-traps-sec"><h3>Traps</h3><div id="shop-traps"></div></section>
       </div>
       <p class="hint shop-keys">Switch page: click a tab or press <b>&larr;</b> / <b>&rarr;</b></p>
@@ -411,7 +424,6 @@
         <tr><td>Time survived</td><td id="go-time">0:00</td></tr>
         <tr><td>Accuracy</td><td id="go-acc">0%</td></tr>
         <tr id="go-sp-row"><td>Special zombies</td><td id="go-sp">0</td></tr>
-        <tr id="go-perks-row"><td>Perks</td><td id="go-perks"></td></tr>
       </table>
       <div id="go-goals" class="go-goals" style="display:none"></div>
       <p id="go-best" class="best"></p>
@@ -447,7 +459,10 @@
   <script src="js/render.js"></script>
   <script src="js/traps.js"></script>
   <script src="js/perks.js"></script>
+  <script src="js/waveevents.js"></script>
   <script src="js/roles.js"></script>
+  <script src="js/gunart.js"></script>
+  <script src="js/loadout.js"></script>
   <script src="js/variants.js"></script>
   <script src="js/mp.js"></script>
   <script src="js/ui.js"></script>
