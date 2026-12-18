@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -25,7 +25,7 @@
       on('btn-build-start', () => this.startFromBuilds());
       on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
-      on('btn-settings', () => { ZS.Settings.render(); this.show('settings'); });
+      on('btn-settings', () => { this.setFrom = 'menu'; ZS.Settings.render(); this.show('settings'); });
       on('btn-account', () => this.showAccount());
       on('btn-acc-back', () => this.show('menu'));
       on('btn-login', () => this.doAuth('login'));
@@ -51,6 +51,9 @@
       on('btn-resume', () => G.resume());
       on('btn-restart', () => G.newGame(G.build, G.mapId));
       on('btn-pause-sound', () => this.toggleSound());
+      on('btn-pause-settings', () => { this.setFrom = 'pause'; ZS.Settings.render(); this.show('settings'); });
+      on('btn-pause-controls', () => { this.ctlFrom = 'pause'; this.show('controls'); });
+      on('btn-controls-back', () => this.show(this.ctlFrom === 'pause' ? 'pause' : 'menu'));
       on('btn-pause-menu', () => G.toMenu());
       on('btn-next-wave', () => G.closeShopAndStart());
       on('btn-again', () => G.playAgain());
@@ -334,7 +337,7 @@
 
       const item = (name, desc, price, level, maxed, can, onBuy, extra) => {
         const d = document.createElement('div');
-        d.className = 'item' + (maxed ? ' maxed' : '');
+        d.className = 'item' + (maxed ? ' maxed' : '') + (!maxed && !can ? ' poor' : '');
         const pips = level ? '<div class="pips">' + level + '</div>' : '';
         d.innerHTML = '<div class="info"><div class="iname">' + name + '</div><div class="idesc">' + desc + '</div>' + pips + '</div>';
         const b = document.createElement('button');
@@ -425,6 +428,8 @@
       $('go-coins').textContent = s.coinsEarned;
       $('go-time').textContent = mins + ':' + String(secs).padStart(2, '0');
       $('go-acc').textContent = acc + '%';
+      $('go-sp').textContent = s.special || 0; $('go-sp-row').style.display = s.special ? '' : 'none';
+      { const pk = ZS.Perks.ORDER.filter((id) => ZS.Perks.n(G.player, id) > 0).map((id) => ZS.Perks.DEFS[id].name + (ZS.Perks.DEFS[id].max > 1 ? ' ' + ZS.Perks.n(G.player, id) : '')); $('go-perks').textContent = pk.join(', '); $('go-perks-row').style.display = pk.length ? '' : 'none'; }
       const bdm = G.mode === 'base';
       $('go-title').textContent = bdm ? 'BASE OVERRUN' : G.daily ? 'DAILY CHALLENGE OVER' : 'YOU DIED';
       $('go-new').style.display = G.newBest ? 'block' : 'none';
@@ -508,6 +513,10 @@
       else if (w.flame) { ammo = 'FUEL ' + Math.ceil(p.mag[k]); warn = p.mag[k] < 15; }
       else { ammo = p.reloadT > 0 ? 'RELOADING' : p.mag[k] + ' / ' + p.reserve[k]; warn = p.reloadT <= 0 && p.mag[k] === 0; }
       set('ammo-big', ammo);
+      { let la = '';
+        if (!w.heat && !w.flame && p.reloadT <= 0 && !p.dead) { if (p.mag[k] === 0) la = p.reserve[k] > 0 ? 'RELOAD [R]' : 'NO AMMO'; else if (p.mag[k] <= Math.max(1, Math.floor(p.magSize(k) * 0.2)) && p.reserve[k] === 0) la = 'LAST ROUNDS'; }
+        else if (w.flame && p.mag[k] < 15 && !p.dead) la = 'LOW FUEL';
+        set('lowammo', la); $('lowammo').style.display = la ? 'block' : 'none'; }
       $('ammo-big').classList.toggle('warn', !!warn);
       // Boss health bar
       let boss = null;

@@ -207,3 +207,6 @@ Sunset Farm (`farm`, easy) and The Undercity (`metro`, nightmare, dark; `Setting
 
 ## v2.24.0 Admin tools
 `ad_find`, `ad_announce_list`; per-day map counts in `zs/meta.json`; announcements take `from`/`until` (YYYY-MM-DD, UTC).
+
+## v2.25.0 UI polish
+Compact map select, HUD restyle, `#lowammo` cue, pause Settings/Controls (`UI.setFrom`, `#controls`), grouped settings, game over perks and special zombie rows.

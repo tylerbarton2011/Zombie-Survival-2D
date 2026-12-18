@@ -20,7 +20,7 @@
       on('set-hats', () => this.set('hats', this.v.hats === false));
       on('set-dark', () => this.set('dark', this.v.dark === false));
       on('set-season', () => this.set('season', this.v.season === false));
-      on('btn-set-back', () => ZS.UI.show('menu'));
+      on('btn-set-back', () => { const f = ZS.UI.setFrom; ZS.UI.setFrom = 'menu'; ZS.UI.show(f === 'pause' && ZS.Game.state === 'paused' ? 'pause' : 'menu'); });
       on('set-reset', () => { this.v = Object.assign({}, DEF); this.save(); this.apply(); this.render(); });
       this.render();
     },

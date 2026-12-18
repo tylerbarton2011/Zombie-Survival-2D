@@ -714,7 +714,7 @@
         const w = C.WEAPONS[o.w];
         const amt = Math.max(1, Math.round(w.pickup * p.B.ammoMul));
         p.reserve[o.w] = Math.min(w.maxReserve, p.reserve[o.w] + amt);
-        this.fx.text(p.x, p.y - 12, '+' + amt + ' ' + w.name, '#e0c060');
+        this.fx.text(p.x, p.y - 12, '+' + amt + ' ' + w.name + ' ammo', '#e0c060');
         if (mine) ZS.Audio.play('pickup');
       } else {
         p.heal(o.v);

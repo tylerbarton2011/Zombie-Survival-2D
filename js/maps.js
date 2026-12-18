@@ -183,7 +183,7 @@
       ambient: { tint: 'rgba(20,50,60,0.22)', ash: 20, embers: 0, dark: 120 },
       mini: { grass: '#262b2f', tree: '#161a1d', road: '#4a5258', house: '#5a6268' },
       mods: { hp: 1.7, speed: 1.12, dmg: 1.3, count: 1.7, interval: 0.65, alive: 12, coins: 1.6, score: 2.5 },
-      notes: ['+70% zombie health, much faster', '+70% zombies, spawn very quickly', 'Dark: a small light radius (can be turned off in Settings)', '+60% coins, x2.5 score'],
+      notes: ['+70% zombie health, much faster', '+70% zombies, spawn very quickly', 'Dark: small light radius (optional in Settings)', '+60% coins, x2.5 score'],
     },
 
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)

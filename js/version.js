@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.24.0';
+  ZS.VERSION = '2.25.0';
   ZS.CHANGELOG = [
+    { v: '2.25.0', name: 'UI polish', notes: ['Map select fits on one screen.','Clearer HUD: owned weapons stand out, tidier item row and wave banner. New RELOAD / NO AMMO / LOW FUEL cue.','Pause menu now has Settings and a full Controls list.','Settings are grouped into Audio, Gameplay and Look.','Game over shows special zombies killed and your perks. Shop greys out items you cannot afford.'] },
     { v: '2.24.0', name: 'Admin tools', notes: ['Admin dashboard: games per map over the last 14 days (chart) and a player look-up.','Announcements can be scheduled with a start and end date (UTC). Scheduled ones show as scheduled in the admin list and appear on the menu only while live.'] },
     { v: '2.23.0', name: 'Co-op roles', notes: ['Pick a role in the co-op lobby: Medic (2x faster revives, heals nearby teammates), Engineer (traps 25% cheaper, +1 capacity), Scout (+10% speed, bigger pickup range). Roles are optional and stack with your build.'] },
     { v: '2.22.0', name: 'Spectate', notes: ['In co-op, when you are down you spectate a teammate. Press the left / right arrow keys to switch who you watch.'] },
