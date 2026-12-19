@@ -476,7 +476,7 @@
     },
     meBlock(p) {
       return {
-        coins: p.coins, up: p.up, owned: p.owned, mag: p.mag, reserve: p.reserve, items: p.items, pk: p.perks, pw: p.perkWave, cur: p.cur, spec: p.spec, sc: p.special,
+        coins: p.coins, up: p.up, owned: p.owned, mag: p.mag, reserve: p.reserve, items: p.items, cur: p.cur, spec: p.spec, sc: p.special,
         cd: p.abil.map((a) => r1(a.cd)), rt: r2(Math.max(0, p.reloadT)), rd: r2(p.reloadDur), at: r1(Math.max(0, p.adrenT)), stt: r1(Math.max(0, p.stimT)), it: r1(Math.max(0, p.ironT)),
         ht: r2(p.heat), oh: p.overheat ? 1 : 0, hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y), rs: r1(p.respawnT || 0),
       };
@@ -509,13 +509,13 @@
       if (me) {
         if (me.hp < mp.lastHp - 0.5 && !p.dead) { g.hurtFlash = 0.5; g.addShake(3); ZS.Audio.play('hurt'); }
         mp.lastHp = me.hp;
-        p.coins = me.coins; p.up = me.up; p.owned = me.owned; p.mag = me.mag; p.reserve = me.reserve; p.items = me.items; p.perks = me.pk || {}; p.perkWave = me.pw || 0; p.cur = me.cur; p.spec = me.spec || p.spec; p.special = me.sc || null;
+        p.coins = me.coins; p.up = me.up; p.owned = me.owned; p.mag = me.mag; p.reserve = me.reserve; p.items = me.items; p.cur = me.cur; p.spec = me.spec || p.spec; p.special = me.sc || null;
         p.hp = me.hp; p.maxHp = me.mx; p.dead = me.dead; p.respawnT = me.rs || 0;
         p.abil.forEach((a, i) => { a.cd = me.cd[i]; });
         p.heat = me.ht || 0; p.overheat = !!me.oh; p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
         if (p.sx === undefined || Math.hypot(me.x - p.x, me.y - p.y) > 60) { p.x = me.x; p.y = me.y; }
         if (g.state === 'shop' || (g.mode === 'base' && ZS.UI.current === 'shop')) {
-          const sig = me.coins + '|' + JSON.stringify(me.up) + JSON.stringify(me.owned) + me.hp + JSON.stringify(me.reserve) + JSON.stringify(me.pk) + me.pw;
+          const sig = me.coins + '|' + JSON.stringify(me.up) + JSON.stringify(me.owned) + me.hp + JSON.stringify(me.reserve);
           if (sig !== mp.shopSig) { mp.shopSig = sig; ZS.UI.renderShop(); }
         }
       }

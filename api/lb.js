@@ -298,6 +298,10 @@ export default async function handler(req, res) {
       if (!isBoard(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return json(res, 400, { ok: false, error: 'Bad score' });
       const kills = Math.max(0, Math.min(1e5, Math.floor(Number(b.kills)) || 0)), time = Math.max(0, Math.min(1e5, Math.floor(Number(b.time)) || 0));
       const build = ['light', 'medium', 'heavy'].includes(b.build) ? b.build : '';
+      // Runs that start with a Loadout gun are not posted. The client says what it started with, and the server also checks the weapon equipped on the account (Daily ignores the Loadout).
+      const sw = b.sw && b.sw !== 'pistol' ? String(b.sw) : '';
+      const accStart = !MAPS.includes(map) ? '' : (u.ld && u.ld.start && u.ld.start !== 'pistol' ? u.ld.start : '');
+      if (sw || accStart) return json(res, 200, { ok: false, error: 'Runs that start with a Loadout gun are not posted to the leaderboard.' });
       for (let i = 0; i < 3; i++) { // read-modify-write with a check so concurrent submits don't drop each other
         const m = await loadScores(map), cur = m[key];
         if (cur && score <= cur.score) break;

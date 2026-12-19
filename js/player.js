@@ -22,7 +22,7 @@
         this.mag[k] = C.WEAPONS[k].mag;
         this.reserve[k] = C.WEAPONS[k].startReserve;
       });
-      this.cur = 'pistol'; this.perks = {}; this.role = ''; this.perkWave = 0; this.lsUsed = false;
+      this.cur = 'pistol'; this.role = '';
       this.slowT = 0; this.heat = 0; this.overheat = false; this.heatHold = 0; this.spin = 0; // minigun
       this.cool = 0; this.reloadT = 0; this.reloadDur = 0; this.dryT = 0;
       this.invuln = 0; this.anim = 0; this.moving = false; this.flashT = 0; this.muzzleT = 0;
@@ -40,7 +40,7 @@
     magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + this.upBonus('mag'))); }
     pickupRange() { return 34 * (1 + this.upBonus('magnet')) * (this.role === 'scout' ? 1.3 : 1); }
     moveSpeed() {
-      return C.PLAYER.speed * (1 + this.upBonus('speed')) * (1 + 0.07 * ZS.Perks.n(this, 'feet')) * (this.role === 'scout' ? 1.1 : 1) * this.B.speedMul *
+      return C.PLAYER.speed * (1 + this.upBonus('speed')) * (this.role === 'scout' ? 1.1 : 1) * this.B.speedMul *
         (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1) * (this.slowT > 0 ? 0.55 : 1);
     }
 
@@ -128,8 +128,8 @@
         if (this.heat >= 1) { this.overheat = true; ZS.Audio.play('overheat'); game.fx.burst(this.x, this.y, 10, '#d8d8d8'); game.fx.text(this.x, this.y - 12, 'OVERHEAT!', '#ff7a30'); }
       } else if (w.fuel) this.mag[this.cur] = Math.max(0, this.mag[this.cur] - w.fuel);
       else this.mag[this.cur]--;
-      this.cool = w.interval / (1 + this.upBonus('rate')) / (1 + 0.08 * ZS.Perks.n(this, 'trigger')) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
-      const dmg = w.dmg * (1 + this.upBonus('damage')) * (1 + 0.1 * ZS.Perks.n(this, 'hollow')) * this.B.damageMul;
+      this.cool = w.interval / (1 + this.upBonus('rate')) / (this.adrenT > 0 ? 1.35 : 1) / (w.heat ? 0.4 + 0.6 * this.spin : 1);
+      const dmg = w.dmg * (1 + this.upBonus('damage')) * this.B.damageMul;
       // Special rounds: one per shot, for ordinary guns only.
       let sp = null;
       if (this.special && !w.heat && !w.flame && !w.explosive) {
@@ -163,7 +163,7 @@
       const k = this.cur;
       if (C.WEAPONS[k].heat || C.WEAPONS[k].flame) return;
       if (this.mag[k] >= this.magSize(k) || this.reserve[k] <= 0) return;
-      const mul = (1 - this.upBonus('reload')) * (1 - 0.12 * ZS.Perks.n(this, 'fingers')) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
+      const mul = (1 - this.upBonus('reload')) * this.B.reloadMul * (this.adrenT > 0 ? 0.75 : 1);
       this.reloadDur = Math.max(0.25, C.WEAPONS[k].reload * mul);
       this.reloadT = this.reloadDur;
       ZS.Audio.play('reload');
@@ -206,7 +206,7 @@
 
     hurt(dmg, game, fromX, fromY) {
       if (this.invuln > 0 || this.dead) return;
-      dmg *= this.B.damageTaken * (this.ironT > 0 ? 0.4 : 1) * (1 - 0.1 * ZS.Perks.n(this, 'skin'));
+      dmg *= this.B.damageTaken * (this.ironT > 0 ? 0.4 : 1);
       this.hp -= dmg;
       this.invuln = 0.25; this.flashT = 0.12; this.regenDelay = C.REGEN.delay; this.regen = false;
       const a = Math.atan2(this.y - fromY, this.x - fromX);
@@ -214,7 +214,6 @@
       this.kx += Math.cos(a) * 40 * kn; this.ky += Math.sin(a) * 40 * kn;
       if (this === game.player) { game.addShake(3); game.hurtFlash = 0.5; ZS.Audio.play('hurt'); }
       game.fx.blood(this.x, this.y, a, 6);
-      if (this.hp <= 0 && ZS.Perks.n(this, 'laststand') && !this.lsUsed) { this.lsUsed = true; this.hp = Math.ceil(this.maxHp * 0.3); this.invuln = 1.5; game.fx.ring(this.x, this.y, 50, '#ffd040'); if (this === game.player) ZS.UI.toast('LAST STAND! You survived.', null, 1800); }
       if (this.hp <= 0) { this.hp = 0; this.dead = true; }
     }
 

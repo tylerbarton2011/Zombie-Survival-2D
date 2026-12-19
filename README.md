@@ -216,3 +216,6 @@ Compact map select, HUD restyle, `#lowammo` cue, pause Settings/Controls (`UI.se
 
 ## v2.26.1 Pixel-art Loadout guns
 `js/gunart.js` now renders each gun on a 96x36 pixel grid (flat colours, no outline, shading rows, seams, vents) and scales it up with smoothing off; the smooth renderer is kept as `drawSmooth`.
+
+## v2.26.2 Fixes
+`api/lb.js` submit refuses runs with `sw` (start weapon) other than pistol or an account whose `ld.start` is not pistol (map boards only; Daily is unaffected). `js/perks.js` and all perk fields/CSS removed. Multiplayer test notes: drop-after-disconnect needs >10s wait; lobby-closed can take ~6s on a client.

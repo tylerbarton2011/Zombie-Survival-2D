@@ -289,8 +289,6 @@
         const s = C.SPECIAL[id]; if (!s) return false; cost = s.price;
         if (p.spec[id] >= s.max || p.coins < cost) return false;
         p.spec[id] = Math.min(s.max, p.spec[id] + s.n); ok = true;
-      } else if (kind === 'perk') {
-        return ZS.Perks.pick(this, p, id) && (p === this.player && ZS.Audio.play('buy'), true);
       } else if (kind === 'heal') {
         cost = C.HEAL_PRICE;
         if (p.hp >= p.maxHp || p.coins < cost) return false;
@@ -442,7 +440,6 @@
       const d = C.ZOMBIES[z.type], p = this.nearestPlayer(z.x, z.y);
       this.stats.kills++; this.stats.byType[z.type]++;
       if (z.variant) { ZS.Variants.onDeath(z, this); this.stats.special++; }
-      if (p && !p.dead && !z.minion && ZS.Perks.n(p, 'bloodthirst')) p.heal(ZS.Perks.n(p, 'bloodthirst'));
       ZS.UI.feed(z.boss ? d.name + ' defeated' : ZS.Variants.name(z) + d.name, z.boss ? 'boss' : z.minion ? 'minion' : '', Math.round((d.score + this.wave) * this.mods.score));
       this.score += Math.round((d.score + this.wave) * this.mods.score);
       if (z.boss) {
@@ -475,7 +472,7 @@
       } else this.addShake(z.type === 'brute' ? 3 : 0.8);
       if (kind === 'acid') this.fx.acidPool(z.x, z.y, 7);
       // Coins
-      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (z.boss ? 1 : 1 + 0.04 * (this.wave - 1)) * p.B.coinMul * (1 + 0.15 * ZS.Perks.n(p, 'treasure')) * this.mods.coins * (z.minion ? 0.3 : 1) * ZS.Variants.coins(z));
+      const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (z.boss ? 1 : 1 + 0.04 * (this.wave - 1)) * p.B.coinMul * this.mods.coins * (z.minion ? 0.3 : 1) * ZS.Variants.coins(z));
       const pieces = Math.min(z.boss ? 12 : 4, Math.max(1, Math.ceil(total / (z.boss ? 25 : 6))));
       for (let i = 0; i < pieces; i++) {
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });

@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.26.1';
+  ZS.VERSION = '2.26.2';
   ZS.CHANGELOG = [
+    { v: '2.26.2', name: 'Fixes', notes: ['The server now refuses leaderboard scores for runs that start with a Loadout gun (it also checks the gun equipped on your account).','Old perk code removed.'] },
     { v: '2.26.1', name: 'Pixel-art Loadout guns', notes: ['Loadout gun pictures redrawn as detailed pixel art in the same style as the in-game sprites.'] },
     { v: '2.26.0', name: 'Loadout and wave events', notes: ['New Loadout button: unlock 25 guns (5 per category) with Loadout coins and pick your starting weapon. Solo Survival only.','Loadout coins are separate from in-run coins and scale with your score.','Starting guns with no shop slot use key 0. Runs that start with a non-pistol gun are not posted to the leaderboard.','New wave events in solo Survival: Meteor Shower, Supply Drop and Blood Moon.','Perks removed. The shop now opens on the Upgrades page.','Item row shows plain [G] [F] [V] keys.'] },
     { v: '2.25.0', name: 'UI polish', notes: ['Map select fits on one screen.','Clearer HUD: owned weapons stand out, tidier item row and wave banner. New RELOAD / NO AMMO / LOW FUEL cue.','Pause menu now has Settings and a full Controls list.','Settings are grouped into Audio, Gameplay and Look.','Game over shows special zombies killed and your perks. Shop greys out items you cannot afford.'] },
