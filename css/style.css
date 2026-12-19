@@ -536,10 +536,11 @@ body.sb-open #minimap { display: none; }
 .ld-tab.on { border-color: var(--gold); color: var(--gold); background: #2a2616; }
 .ld-groups { display: block; }
 .ld-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
-.ld-card { width: auto; padding: 8px; gap: 5px; } .ld-prev { height: auto; aspect-ratio: 12 / 5; image-rendering: auto; background: radial-gradient(ellipse at 50% 60%, #262a22, #0f120e); }
+.ld-card { width: auto; padding: 8px; gap: 5px; } .ld-prev { height: auto; aspect-ratio: 12 / 5; image-rendering: pixelated; background: radial-gradient(ellipse at 50% 60%, #262a22, #0f120e); }
 .ld-name { font-size: 13px; }
 @media (max-width: 900px) { .ld-row { grid-template-columns: repeat(2, 1fr); } }
 
 .panel.wide.ld-panel { width: min(1120px, 96vw); max-width: none; }
 .ld-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .ld-tile { align-self: flex-start; padding: 6px 14px; } .ld-info { font-size: 12px; }
+.ld-prev { aspect-ratio: 8 / 3; image-rendering: pixelated; }

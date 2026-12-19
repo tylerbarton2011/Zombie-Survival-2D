@@ -34,9 +34,47 @@
   function rgb(h) { const n = parseInt(h.slice(1), 16); return [(n >> 16) & 255, (n >> 8) & 255, n & 255]; }
   function mix(h, t, to) { const c = rgb(h); return 'rgb(' + c.map((v) => Math.round(v + (to - v) * t)).join(',') + ')'; }
   function rr(x, c, px, py, w, h, r) { x.beginPath(); if (r > 0 && x.roundRect) x.roundRect(px, py, w, h, r); else x.rect(px, py, w, h); }
+  // Pixel-art renderer, in the same style as the in-game sprites (flat colours, no outline) but on a finer 96 x 36 grid with extra detail:
+  // light top row, soft upper shade, dark bottom row, a dark end cap, panel seams, vents on barrels and a shine pixel on big parts.
+  const GW = 96, GH = 36, K = 0.8;
+  function px(x, c, X, Y, W, H) { x.fillStyle = c; x.fillRect(X, Y, W, H); }
+  function pixPart(x, p) {
+    const X = Math.round(p[0] * K), Y = Math.round(p[1] * K), W = Math.max(1, Math.round(p[2] * K)), H = Math.max(1, Math.round(p[3] * K)), col = p[4], fl = p[6] || '';
+    const hi = mix(col, 0.4, 255), mid = mix(col, 0.16, 255), lo = mix(col, 0.35, 0), deep = mix(col, 0.55, 0);
+    if (fl.indexOf('o') >= 0) { // pixel ellipse (drums, wheels)
+      const cx = X + W / 2, cy = Y + H / 2;
+      for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) {
+        const d = ((X + i + 0.5 - cx) / (W / 2)) ** 2 + ((Y + j + 0.5 - cy) / (H / 2)) ** 2;
+        if (d <= 1) px(x, d > 0.72 ? lo : (i + j < (W + H) * 0.28 ? hi : col), X + i, Y + j, 1, 1);
+      }
+      if (W >= 8) { px(x, deep, Math.round(cx) - 1, Math.round(cy) - 1, 2, 2); px(x, hi, Math.round(cx) - 1, Math.round(cy) - 1, 1, 1); }
+      return;
+    }
+    px(x, col, X, Y, W, H);
+    if (H >= 5) px(x, mid, X, Y + 1, W, Math.max(1, Math.floor(H / 4))); // soft upper shade
+    if (H >= 3) px(x, lo, X, Y + H - 1, W, 1); if (H >= 6) px(x, lo, X, Y + H - 2, W, 1);
+    if (H >= 2 && W >= 2) px(x, hi, X, Y, W, 1);
+    if (W >= 6 && H >= 3) px(x, deep, X + W - 1, Y + 1, 1, H - 1); // dark end cap
+    if (fl.indexOf('g') >= 0) { px(x, '#ffffff', X, Y + Math.floor(H / 2), Math.max(1, W), 1); return; }
+    if (W >= 14 && H >= 4) px(x, deep, X + Math.round(W * 0.34), Y + 1, 1, H - 2); // panel seam
+    if (W >= 22 && H >= 4) px(x, deep, X + Math.round(W * 0.68), Y + 1, 1, H - 2);
+    if (W >= 16 && H <= 6 && H >= 3) for (let i = 4; i < W - 3; i += 4) px(x, lo, X + i, Y + Math.floor(H / 2), 2, 1); // barrel vents
+    if (W >= 6 && H >= 8) px(x, hi, X + 1, Y + 2, 2, 1); // shine
+    if (H >= 9 && W <= 12) for (let j = 3; j < H - 3; j += 3) px(x, lo, X + 1, Y + j, W - 2, 1); // grip / mag grooves
+  }
   const GunArt = {
     has(id) { return !!G[id]; },
     draw(cv, id) {
+      const parts = G[id]; if (!parts) return false;
+      const lo = document.createElement('canvas'); lo.width = GW; lo.height = GH; const x = lo.getContext('2d'); x.imageSmoothingEnabled = false;
+      x.translate(1, 1);
+      parts.forEach((p) => pixPart(x, p));
+      const c = cv.getContext('2d'); c.clearRect(0, 0, cv.width, cv.height); c.imageSmoothingEnabled = false;
+      const s = Math.max(1, Math.floor(Math.min(cv.width / GW, cv.height / GH))), w = GW * s, h = GH * s;
+      c.drawImage(lo, 0, 0, GW, GH, Math.round((cv.width - w) / 2), Math.round((cv.height - h) / 2), w, h);
+      return true;
+    },
+    drawSmooth(cv, id) {
       const parts = G[id], x = cv.getContext('2d'); x.clearRect(0, 0, cv.width, cv.height); if (!parts) return false;
       const s = Math.min(cv.width / 124, cv.height / 46), ox = (cv.width - 120 * s) / 2, oy = (cv.height - 44 * s) / 2 + 1 * s;
       x.save(); x.translate(ox, oy); x.scale(s, s); x.lineJoin = 'round';

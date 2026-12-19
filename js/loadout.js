@@ -85,7 +85,7 @@
       gr.weapons.forEach((id) => {
         const w = C.WEAPONS[id], st = this.stats(w), own = !!L.owned[id], eq = L.start === id;
         const card = document.createElement('div'); card.className = 'ld-card' + (eq ? ' equipped' : own ? ' owned' : '');
-        const cv = document.createElement('canvas'); cv.width = 360; cv.height = 150; cv.className = 'ld-prev'; this.draw(cv, id);
+        const cv = document.createElement('canvas'); cv.width = 384; cv.height = 144; cv.className = 'ld-prev'; this.draw(cv, id);
         card.appendChild(cv);
         const nm = document.createElement('div'); nm.className = 'ld-name'; nm.textContent = w.name; card.appendChild(nm);
         const bars = document.createElement('div'); bars.className = 'ld-stats';
