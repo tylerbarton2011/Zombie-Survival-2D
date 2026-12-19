@@ -2,6 +2,7 @@
 (function () {
   const ZS = (window.ZS = window.ZS || {});
   const C = ZS.CFG, U = ZS.U;
+  const SMART = { walker: 1, runner: 1, crawler: 1, brute: 1, bloater: 1, riot: 1 };
 
   class Zombie {
     constructor(type, x, y, wave, mods) {
@@ -20,11 +21,43 @@
       this.angle = 0; this.attackCd = U.rand(0, 0.5); this.flashT = 0;
       this.kx = 0; this.ky = 0; this.anim = U.rand(0, 6);
       this.avoidT = 0; this.avoidSign = 1; this.stuckT = 0; this.lx = x; this.ly = y;
+      // Smarter movement: some zombies circle round to flank, all of the ordinary ones look ahead for walls and spread out.
+      this.flank = (type === 'walker' || type === 'runner' || type === 'crawler') && Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+      this.sT = Math.random() * 0.15; this.sOff = 0; this.sCur = 0; this.sSide = Math.random() < 0.5 ? -1 : 1; this.sHold = 0; this.rx = 0; this.ry = 0;
       this.groanT = U.rand(2, 8); this.lunge = 0; this.dead = false;
       this.armor = !!d.armor; this.rageT = 0; this.scT = U.rand(3, 6); this.lp = null; this.lpCd = U.rand(1.5, 3.5);
       this.stunT = 0; this.forceGib = false; this.isZombie = true; this.hitS = null; this.slowT = 0; this.slowMul = 1; this.trapT = 0;
       // Spitter state
       this.spitT = U.rand(1, 2.5); this.wind = 0; this.strafe = Math.random() < 0.5 ? -1 : 1; this.strafeT = U.rand(1, 3);
+    }
+
+    // Smarter walking: look ahead for walls and curve round them (keeping to one side so it does not dither),
+    // flankers swing out to one side while far away and close in as they get near, and neighbours push each other apart.
+    smart(ux, uy, d, dt) {
+      const W = ZS.World, x = this.x, y = this.y;
+      this.sT -= dt;
+      if (this.sT <= 0) {
+        this.sT = 0.12 + Math.random() * 0.08;
+        let off = 0;
+        if (d > 16 && !W.lineClear(x, y, x + ux * 40, y + uy * 40)) {
+          // Something is in the way: try wider and wider angles, preferring the side we chose last time.
+          const tries = [0.5, 1.0, 1.5, 2.1];
+          for (let i = 0; i < tries.length && !off; i++) for (let k = 0; k < 2; k++) {
+            const a = tries[i] * (k ? -this.sSide : this.sSide), c = Math.cos(a), sn = Math.sin(a);
+            if (W.lineClear(x, y, x + (ux * c - uy * sn) * 40, y + (ux * sn + uy * c) * 40)) { off = a; break; }
+          }
+          this.sHold = 0.5;
+        } else if (this.sHold > 0) { this.sHold -= 0.15; off = this.sOff; }
+        else if (this.flank && d > 90 && d < 340) off = this.flank * 0.8 * Math.min(1, (d - 90) / 200);
+        if (off && off !== this.sOff && Math.sign(off) !== this.sSide && this.sHold > 0.3) this.sSide = Math.sign(off);
+        this.sOff = off;
+      }
+      this.sCur += (this.sOff - this.sCur) * Math.min(1, dt * 7);
+      let vx = ux, vy = uy;
+      if (Math.abs(this.sCur) > 0.01) { const c = Math.cos(this.sCur), sn = Math.sin(this.sCur); vx = ux * c - uy * sn; vy = ux * sn + uy * c; }
+      vx += this.rx * 0.7; vy += this.ry * 0.7; // spread out instead of walking in a conga line
+      const l = Math.hypot(vx, vy) || 1;
+      return [vx / l, vy / l];
     }
 
     update(dt, game, all) {
@@ -78,6 +111,8 @@
         speedMul = 0.7 + 0.6 * Math.max(0, Math.sin(this.anim * 0.45));
       }
 
+      if (!base && ZS.SmartAI !== false && SMART[this.type] && !this.boss && !this.lp && speedMul > 0) { const m = this.smart(ux, uy, d, dt); ux = m[0]; uy = m[1]; }
+
       if (this.avoidT > 0) {
         this.avoidT -= dt;
         const a = this.avoidSign * 1.3;
@@ -93,18 +128,23 @@
       const decay = Math.min(1, dt * 8);
       this.kx -= this.kx * decay; this.ky -= this.ky * decay;
 
-      // Separate from other zombies.
+      // Separate from other zombies (and remember a soft push away from close neighbours, used for steering next frame).
+      let rx = 0, ry = 0;
       for (let i = 0; i < all.length; i++) {
         const o = all[i];
         if (o === this || o.dead) continue;
         const ox = this.x - o.x, oy = this.y - o.y;
         const min = this.radius + o.radius - 1;
         const d2 = ox * ox + oy * oy;
+        const rng = (this.radius + o.radius) * 2.4;
+        if (d2 < rng * rng && d2 > 0.0001) { const dd = Math.sqrt(d2), w = 1 - dd / rng; rx += (ox / dd) * w; ry += (oy / dd) * w; }
         if (d2 < min * min && d2 > 0.0001) {
           const dd = Math.sqrt(d2), push = (min - dd) * 0.5;
           this.x += (ox / dd) * push; this.y += (oy / dd) * push;
         }
       }
+
+      this.rx = rx; this.ry = ry;
 
       // Soft collision with the player.
       const minP = this.radius + p.radius;
@@ -309,6 +349,7 @@
       let spr = this.flashT > 0 ? S.zombieFlash[this.type][frame] : S.zombie[this.type][frame];
       if (this.variant && this.flashT <= 0) spr = ZS.Variants.sprite(this, spr, frame);
       const x = Math.round(this.x - camX), y = Math.round(this.y - camY);
+      if (ZS.Settings && ZS.Settings.v.zring) { ctx.strokeStyle = this.boss ? '#ff5030' : '#ffc040'; ctx.lineWidth = 1; ctx.globalAlpha = 0.85; ctx.beginPath(); ctx.ellipse(x, y + this.radius * 0.5, this.radius * 1.5, this.radius * 0.8, 0, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1; }
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.angle);

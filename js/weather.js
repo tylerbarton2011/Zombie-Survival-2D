@@ -51,7 +51,7 @@
       for (let i = 0; i < n / 3; i++) { const ph = (t * 3 + i * 0.37) % 1, x = (i * 131.7) % vw, y = (i * 79.3 + Math.floor(t * 3 + i * 0.37) * 53) % vh; if (ph < 0.4) { const r = 1 + Math.floor(ph * 6); ctx.fillRect(Math.round(x - r), Math.round(y), r * 2, 1); } }
       if (this.flash > 0) this.drawFlash(ctx, vw, vh);
     },
-    drawFlash(ctx, vw, vh) { ctx.fillStyle = 'rgba(235,240,255,' + (this.flash * 0.5) + ')'; ctx.fillRect(0, 0, vw, vh); },
+    drawFlash(ctx, vw, vh) { ctx.fillStyle = 'rgba(235,240,255,' + (this.flash * (ZS.Settings && ZS.Settings.v.calm ? 0.08 : 0.5)) + ')'; ctx.fillRect(0, 0, vw, vh); },
   };
   ZS.Weather = W;
 })();

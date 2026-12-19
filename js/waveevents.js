@@ -75,7 +75,7 @@
       this.craters.forEach((c) => { ctx.globalAlpha = Math.max(0, 1 - c.t / 8) * 0.7; ctx.fillStyle = '#1a1410'; ctx.beginPath(); ctx.ellipse(Math.round(c.x - camX), Math.round(c.y - camY), 13, 8, 0, 0, 6.283); ctx.fill(); ctx.globalAlpha = 1; });
       this.meteors.forEach((m) => {
         const k = m.t / m.dur, x = Math.round(m.x - camX), y = Math.round(m.y - camY);
-        ctx.strokeStyle = 'rgba(255,60,40,' + (0.35 + 0.4 * Math.abs(Math.sin(m.t * 14))) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 34 * Math.min(1, 0.4 + k), 0, 6.283); ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,60,40,' + (ZS.Settings && ZS.Settings.v.calm ? 0.6 : 0.35 + 0.4 * Math.abs(Math.sin(m.t * 14))) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 34 * Math.min(1, 0.4 + k), 0, 6.283); ctx.stroke();
         ctx.fillStyle = 'rgba(255,60,40,0.14)'; ctx.beginPath(); ctx.arc(x, y, 34, 0, 6.283); ctx.fill();
         const h = (1 - k) * 150; // the rock falls from above
         ctx.fillStyle = '#ffb040'; ctx.fillRect(x - 3, Math.round(y - h) - 3, 6, 6); ctx.fillStyle = '#ff5a20'; ctx.fillRect(x - 2, Math.round(y - h) - 9, 4, 6); ctx.fillStyle = 'rgba(255,120,40,0.5)'; ctx.fillRect(x - 1, Math.round(y - h) - 20, 2, 11);

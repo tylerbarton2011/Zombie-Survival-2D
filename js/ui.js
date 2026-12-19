@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'loadout', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'loadout', 'keys', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -26,6 +26,9 @@
       on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
       on('btn-settings', () => { this.setFrom = 'menu'; ZS.Settings.render(); this.show('settings'); });
+      on('btn-rebind', () => { this.renderKeys(); this.show('keys'); });
+      on('btn-keys-back', () => { ZS.Keys.capturing = null; this.show('settings'); });
+      on('key-reset', () => { ZS.Keys.reset(); $('key-msg').textContent = 'Keys reset to the defaults.'; });
       on('btn-account', () => this.showAccount());
       on('btn-acc-back', () => this.show('menu'));
       on('btn-login', () => this.doAuth('login'));
@@ -246,6 +249,26 @@
       this.show('builds');
     },
 
+    // The Change Keys screen: one row per action, click then press the new key.
+    renderKeys() {
+      const root = $('key-list'); if (!root) return; root.textContent = '';
+      ZS.Keys.ACTIONS.forEach((a) => {
+        const row = document.createElement('div'); row.className = 'set-row';
+        const lab = document.createElement('label'); lab.textContent = a.name; row.appendChild(lab);
+        const c = document.createElement('span'); c.className = 'set-ctl';
+        const b = document.createElement('button'); b.className = 'btn mini key-btn'; b.textContent = ZS.Keys.label(a.id); if (ZS.Keys.key(a.id) !== a.def) b.classList.add('changed');
+        b.addEventListener('click', () => {
+          ZS.Audio.init(); ZS.Audio.play('click'); b.textContent = 'Press a key...'; b.classList.add('wait');
+          ZS.Keys.capturing = (e) => {
+            e.preventDefault(); ZS.Keys.capturing = null;
+            if (e.code === 'Escape') { this.renderKeys(); return; }
+            const err = ZS.Keys.set(a.id, e.code); $('key-msg').textContent = err ? err + ' Choose another key.' : a.name + ': ' + ZS.Keys.pretty(e.code) + '.'; this.renderKeys();
+          };
+        });
+        c.appendChild(b); row.appendChild(c); root.appendChild(row);
+      });
+    },
+
     // HUD ability boxes for the chosen build
     setupAbilities() {
       const p = ZS.Game.player, wrap = $('abilities');
@@ -253,7 +276,7 @@
       p.abil.forEach((a, i) => {
         const d = document.createElement('div');
         d.className = 'ability'; d.id = 'abil-' + i;
-        d.innerHTML = '<span class="ak">' + (i ? 'E' : 'Q') + '</span><div class="an">' + C.ABILITIES[a.id].name + '</div><div class="at"></div><div class="cd"></div>';
+        d.innerHTML = '<span class="ak">' + ZS.Keys.label(i ? 'abil2' : 'abil1') + '</span><div class="an">' + C.ABILITIES[a.id].name + '</div><div class="at"></div><div class="cd"></div>';
         wrap.appendChild(d);
       });
       $('build-label').textContent = p.B.name.toUpperCase() + ' - ' + ZS.MAPS[ZS.Game.mapId].name.toUpperCase();
@@ -415,7 +438,8 @@
       $('go-best').textContent = bdm ? 'The command building held for ' + Math.max(0, G.wave - (G.waveState === 'active' ? 1 : 0)) + ' full waves' : this.bestText();
       $('go-online').textContent = '';
       { const ls = $('go-ld') || (() => { const e = document.createElement('p'); e.id = 'go-ld'; e.className = 'hint'; $('go-online').before(e); return e; })();
-        if (!bdm && !G.sandbox && !G.mp) { ls.textContent = ''; ZS.Loadout.earn({ score: G.score, wave: G.wave }).then((n) => { ls.textContent = '+' + n + ' Loadout coins (total ' + ZS.Loadout.ld.pts + ')'; }); } else ls.textContent = ''; }
+        if (!bdm && !G.sandbox && !G.mp) { ls.textContent = ''; ZS.Loadout.earn({ score: G.score, wave: G.wave }).then((n) => { const L = ZS.Loadout, owned = L.ld.owned || {}; let nx = null; Object.keys(L.COST).forEach((k) => { if (!owned[k] && (nx === null || L.COST[k] < L.COST[nx])) nx = k; });
+          ls.textContent = '+' + n + ' Loadout coins (total ' + L.ld.pts + ')' + (nx ? (L.ld.pts >= L.COST[nx] ? '  -  you can unlock the ' + C.WEAPONS[nx].name + '!' : '  -  ' + (L.COST[nx] - L.ld.pts) + ' to the ' + C.WEAPONS[nx].name) : ''); }); } else ls.textContent = ''; }
       const gg = $('go-goals');
       if (G.daily && !bdm) {
         const res = ZS.Daily.check({ wave: G.wave, kills: s.kills, score: G.score, special: s.special || 0, time: s.time, shots: s.shots, hits: s.hits }), v = ZS.Daily.record(res);
@@ -495,7 +519,7 @@
       else { ammo = p.reloadT > 0 ? 'RELOADING' : p.mag[k] + ' / ' + p.reserve[k]; warn = p.reloadT <= 0 && p.mag[k] === 0; }
       set('ammo-big', ammo);
       { let la = '';
-        if (!w.heat && !w.flame && p.reloadT <= 0 && !p.dead) { if (p.mag[k] === 0) la = p.reserve[k] > 0 ? 'RELOAD [R]' : 'NO AMMO'; else if (p.mag[k] <= Math.max(1, Math.floor(p.magSize(k) * 0.2)) && p.reserve[k] === 0) la = 'LAST ROUNDS'; }
+        if (!w.heat && !w.flame && p.reloadT <= 0 && !p.dead) { if (p.mag[k] === 0) la = p.reserve[k] > 0 ? 'RELOAD [' + ZS.Keys.label('reload') + ']' : 'NO AMMO'; else if (p.mag[k] <= Math.max(1, Math.floor(p.magSize(k) * 0.2)) && p.reserve[k] === 0) la = 'LAST ROUNDS'; }
         else if (w.flame && p.mag[k] < 15 && !p.dead) la = 'LOW FUEL';
         set('lowammo', la); $('lowammo').style.display = la ? 'block' : 'none'; }
       $('ammo-big').classList.toggle('warn', !!warn);

@@ -219,3 +219,6 @@ Compact map select, HUD restyle, `#lowammo` cue, pause Settings/Controls (`UI.se
 
 ## v2.26.2 Fixes
 `api/lb.js` submit refuses runs with `sw` (start weapon) other than pistol or an account whose `ld.start` is not pistol (map boards only; Daily is unaffected). `js/perks.js` and all perk fields/CSS removed. Multiplayer test notes: drop-after-disconnect needs >10s wait; lobby-closed can take ~6s on a client.
+
+## v2.27.0 Smarter zombies, key remapping, accessibility
+`js/zombie.js` `smart()` (look-ahead steering round walls, flankers, neighbour spreading; `ZS.SmartAI=false` turns it off; not used for bosses, special zombies or Base Defence). `js/keys.js`: key presses are translated to the default codes before the game sees them (not in menus, Base Defence or Sandbox). Settings: blur-pause, FPS, reduce flashing, colour-blind HUD, zombie outlines, HUD size. Suggestion Box stays visible on windows under 640px tall (only Update Notes hide).

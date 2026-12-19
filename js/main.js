@@ -56,7 +56,7 @@
         }
       },
       onWheel(dir) { if (Game.state === 'playing') Game.player.cycleWeapon(dir); },
-      onBlur() { if (Game.state === 'playing') Game.togglePause(); },
+      onBlur() { if (Game.state === 'playing' && ZS.Settings.v.blur !== false) Game.togglePause(); },
     });
 
     UI.init();
@@ -68,11 +68,12 @@
     });
 
     let last = performance.now();
-    let lastErr = '';
+    let lastErr = '', fpsN = 0, fpsT = 0;
     function frame(now) {
       requestAnimationFrame(frame); // always schedule the next frame, even if this one throws
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
+      fpsN++; fpsT += dt; if (fpsT >= 0.5) { const f = document.getElementById('fps'); if (f) { f.style.display = ZS.Settings.v.fps ? 'block' : 'none'; if (ZS.Settings.v.fps) f.textContent = Math.round(fpsN / fpsT) + ' FPS'; } fpsN = 0; fpsT = 0; }
       try {
         Game.update(dt);
         ZS.Ach.tick(Game, dt);

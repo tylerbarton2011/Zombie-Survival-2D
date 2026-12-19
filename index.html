@@ -19,6 +19,7 @@
   <canvas id="menubg"></canvas>
   <div id="vignette"></div>
   <div id="hurt"></div>
+  <div id="fps"></div>
 
   <!-- In-game HUD -->
   <div id="hud">
@@ -268,6 +269,17 @@
   </div>
 
   <!-- Settings -->
+  <div id="keys" class="screen">
+    <div class="panel wide">
+      <div class="brand"><span>DEAD</span> SECTOR</div>
+      <h2>CHANGE KEYS</h2>
+      <p class="hint" style="margin-top:0">Click a key, then press the new one. If it is already used, the two swap. Esc cancels.</p>
+      <div id="key-list" class="set-list"></div>
+      <p id="key-msg" class="hint"></p>
+      <div class="builds-actions"><button id="key-reset" class="btn">Reset keys</button><button id="btn-keys-back" class="btn primary">Back</button></div>
+      <p class="hint">Number keys, mouse wheel, Enter, Tab and the menu keys cannot be changed. Base Defence, Sandbox and the co-op ping keep their normal keys.</p>
+    </div>
+  </div>
   <div id="settings" class="screen">
     <div class="panel wide">
       <div class="brand"><span>DEAD</span> SECTOR</div>
@@ -280,6 +292,15 @@
         <div class="set-row"><label>Screen shake</label><span class="set-ctl"><button id="set-shake" class="btn mini">Full</button></span></div>
         <div class="set-row"><label>Damage numbers</label><span class="set-ctl"><button id="set-dmg" class="btn mini">On</button></span></div>
         <div class="set-row"><label>Kill feed</label><span class="set-ctl"><button id="set-feed" class="btn mini">On</button></span></div>
+        <div class="set-row"><label>Pause when the window loses focus</label><span class="set-ctl"><button id="set-blur" class="btn mini">On</button></span></div>
+        <div class="set-row"><label>FPS counter</label><span class="set-ctl"><button id="set-fps" class="btn mini">Off</button></span></div>
+        <h3 class="set-sec">Controls</h3>
+        <div class="set-row"><label>Keyboard keys</label><span class="set-ctl"><button id="btn-rebind" class="btn mini">Change keys</button></span></div>
+        <h3 class="set-sec">Accessibility</h3>
+        <div class="set-row"><label>Reduce flashing (lightning, screen flashes)</label><span class="set-ctl"><button id="set-calm" class="btn mini">Off</button></span></div>
+        <div class="set-row"><label>Colour-blind friendly HUD</label><span class="set-ctl"><button id="set-cb" class="btn mini">Off</button></span></div>
+        <div class="set-row"><label>Zombie outlines (easier to spot)</label><span class="set-ctl"><button id="set-zring" class="btn mini">Off</button></span></div>
+        <div class="set-row"><label>HUD size</label><span class="set-ctl"><button id="set-hud" class="btn mini">Normal</button></span></div>
         <h3 class="set-sec">Look</h3>
         <div class="set-row"><label>Dark maps (Undercity)</label><span class="set-ctl"><button id="set-dark" class="btn mini">On</button></span></div>
         <div class="set-row"><label>Zombie hats</label><span class="set-ctl"><button id="set-hats" class="btn mini">On</button></span></div>
@@ -451,6 +472,7 @@
   <script src="js/daily.js"></script>
   <script src="js/online.js"></script>
   <script src="js/audio.js"></script>
+  <script src="js/keys.js"></script>
   <script src="js/input.js"></script>
   <script src="js/effects.js"></script>
   <script src="js/player.js"></script>
