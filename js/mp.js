@@ -3,7 +3,7 @@
  *  - ZS.MP:  WebRTC data channels between the lobby host and each player. The host runs the full simulation for
  *            every player; clients send their input and render the snapshots the host streams back (20 Hz). */
 (function () {
-  const C_BOSS = (w) => { const t = ZS.CFG.BOSS_WAVES[w]; return t ? ZS.CFG.ZOMBIES[t].name.toUpperCase() : ''; };
+  const C_BOSS = (w) => { const t = ZS.CFG.bossFor(w, ZS.Game.mapId); return t ? ZS.CFG.ZOMBIES[t].name.toUpperCase() : ''; };
   const ZS = window.ZS, C = ZS.CFG, U = ZS.U, World = ZS.World;
   const Game = ZS.Game;
   const C_NAME = (z) => C.ZOMBIES[z.type].name;
@@ -464,7 +464,8 @@
         t: 'snap', tk: mp.tick, st: g.state, w: g.wave, ws: g.waveState, pt: r1(g.prepT || 0), sc: g.score, q: g.spawnQueue.length + (g.bossType ? 1 : 0), sh: Math.max(0, Math.ceil(g.shopT)),
         stt: { k: g.stats.kills, tm: r1(g.stats.time), ce: g.stats.coinsEarned, sh: g.stats.shots, hi: g.stats.hits, bt: g.stats.byType, bs: g.stats.bosses || 0 }, nb: !!g.newBest,
         pl: g.players.map((p) => [p.id, r1(p.x), r1(p.y), r2(p.angle), Math.ceil(p.hp), p.maxHp, p.cur, flags(p), r1(p.anim), r2(p.revT || 0)]),
-        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0) | (z.burnT > 0 ? 8 : 0) | (z.enraged ? 16 : 0), z.variant || '']),
+        z: g.zombies.map((z) => [z.id, z.type, r1(z.x), r1(z.y), r2(z.angle), Math.ceil(z.hp), z.maxHp, r1(z.anim), (z.flashT > 0 ? 1 : 0) | (z.wind > 0 ? 2 : 0) | (z.stunT > 0 ? 4 : 0) | (z.burnT > 0 ? 8 : 0) | (z.enraged ? 16 : 0) | (z.hidden ? 32 : 0), z.variant || '']),
+        hz: ZS.MapBoss.pack(g), mbf: [+(g.darkMul || 1).toFixed(2), +Math.max(0, g.grainT || 0).toFixed(1)],
         b: g.bullets.map((b) => [r1(b.x), r1(b.y), Math.round(b.vx), Math.round(b.vy), b.color]),
         pk: g.pickups.map((o) => [o.id, o.type, r1(o.x), r1(o.y), o.w, o.v]),
         sp: g.spits.map((s) => [r1(s.x), r1(s.y), Math.round(s.vx), Math.round(s.vy)]),
@@ -477,7 +478,7 @@
     meBlock(p) {
       return {
         coins: p.coins, up: p.up, owned: p.owned, mag: p.mag, reserve: p.reserve, items: p.items, cur: p.cur, spec: p.spec, sc: p.special,
-        cd: p.abil.map((a) => r1(a.cd)), rt: r2(Math.max(0, p.reloadT)), rd: r2(p.reloadDur), at: r1(Math.max(0, p.adrenT)), stt: r1(Math.max(0, p.stimT)), it: r1(Math.max(0, p.ironT)),
+        cd: p.abil.map((a) => r1(a.cd)), rt: r2(Math.max(0, p.reloadT)), rd: r2(p.reloadDur), sl: r1(Math.max(0, p.slowT)), rt2: r1(Math.max(0, p.rootT || 0)), at: r1(Math.max(0, p.adrenT)), stt: r1(Math.max(0, p.stimT)), it: r1(Math.max(0, p.ironT)),
         ht: r2(p.heat), oh: p.overheat ? 1 : 0, hp: Math.ceil(p.hp), mx: p.maxHp, dead: p.dead, x: r1(p.x), y: r1(p.y), rs: r1(p.respawnT || 0),
       };
     },
@@ -512,7 +513,7 @@
         p.coins = me.coins; p.up = me.up; p.owned = me.owned; p.mag = me.mag; p.reserve = me.reserve; p.items = me.items; p.cur = me.cur; p.spec = me.spec || p.spec; p.special = me.sc || null;
         p.hp = me.hp; p.maxHp = me.mx; p.dead = me.dead; p.respawnT = me.rs || 0;
         p.abil.forEach((a, i) => { a.cd = me.cd[i]; });
-        p.heat = me.ht || 0; p.overheat = !!me.oh; p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
+        p.heat = me.ht || 0; p.overheat = !!me.oh; p.reloadT = me.rt; p.reloadDur = me.rd; p.adrenT = me.at; p.slowT = me.sl || 0; p.rootT = me.rt2 || 0; p.stimT = me.stt; p.ironT = Math.max(p.ironT, me.it);
         if (p.sx === undefined || Math.hypot(me.x - p.x, me.y - p.y) > 60) { p.x = me.x; p.y = me.y; }
         if (g.state === 'shop' || (g.mode === 'base' && ZS.UI.current === 'shop')) {
           const sig = me.coins + '|' + JSON.stringify(me.up) + JSON.stringify(me.owned) + me.hp + JSON.stringify(me.reserve);
@@ -530,13 +531,14 @@
         if (!fresh && z.hp > r[5] && ZS.Settings.v.dmgNums) z.accD = (z.accD || 0) + (z.hp - r[5]);
         if (z.accD >= 1) { g.fx.dmgNum(z.x, z.y - z.radius, z.accD, z.id); z.accD = 0; }
         z.tx = r[2]; z.ty = r[3]; z.angle = r[4]; z.hp = r[5]; z.maxHp = r[6]; z.anim = r[7];
-        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16); z.variant = r[9] || undefined;
+        z.flashT = r[8] & 1 ? 0.06 : 0; z.wind = r[8] & 2 ? 1 : 0; z.stunT = r[8] & 4 ? 1 : 0; z.burnT = r[8] & 8 ? 1 : 0; z.enraged = !!(r[8] & 16); z.hidden = !!(r[8] & 32); if (z.mapboss && (r[8] & 1)) ZS.MapBoss.reveal(z); z.variant = r[9] || undefined;
         seen[r[0]] = 1;
       });
       Object.keys(mp.zmap).forEach((id) => { if (!seen[id]) { const z = mp.zmap[id]; ZS.UI.feed(z.boss ? C_NAME(z) + ' defeated' : C_NAME(z), z.boss ? 'boss' : '', null); delete mp.zmap[id]; } });
       g.zombies = Object.keys(mp.zmap).map((id) => mp.zmap[id]);
       // projectiles
       g.bullets = s.b.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3], color: r[4] }));
+      ZS.MapBoss.unpack(g, s.hz, s.mbf);
       g.spits = s.sp.map((r) => ({ x: r[0], y: r[1], vx: r[2], vy: r[3] }));
       g.grenades = s.gr.map((r) => ({ x: r[0], y: r[1], h: r[2] }));
       g.traps = (s.tp || []).map((r) => ({ k: r[0], x: r[1], y: r[2], aim: r[3], ammo: r[4], hp: r[4], uses: r[4], burning: r[0] === 'barrel' ? r[4] / 10 : 0, recoil: r[5] ? 0.05 : 0 }));
@@ -582,6 +584,7 @@
       for (let i = 0; i < g.pickups.length; i++) { const o = g.pickups[i]; o.x += (o.tx - o.x) * k; o.y += (o.ty - o.y) * k; o.bob += dt * 4; }
       g.bullets.forEach((b) => { b.px = b.x; b.py = b.y; b.x += b.vx * dt; b.y += b.vy * dt; });
       g.spits.forEach((s) => { s.x += s.vx * dt; s.y += s.vy * dt; });
+      ZS.MapBoss.tick(g, dt);
 
       // local prediction for my own player
       const menuOpen = ZS.UI.current === 'pause' || (g.mode === 'base' && ZS.UI.current === 'shop');

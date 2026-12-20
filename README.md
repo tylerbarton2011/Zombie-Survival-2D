@@ -46,6 +46,9 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.28.0 - Map bosses
+Each map has 4 unique bosses on waves 10, 20, 30 and 40 (24 in total) with their own zombie models and powers. Ground effects, projectiles, pulls, freezes and darkness are run by the host and shown to co-op players. Sprites are in `js/mapbosses_art.js`, powers in `js/mapbosses.js`.
+
 ## v2.27.1 - Security and reliability
 Run tickets for Loadout coins and leaderboard scores (per-wave score ceiling and time check), login and admin-key rate limiting, safer simultaneous saves, expiring temporary data, and Update Notes visible on short windows. Login tokens still never expire.
 

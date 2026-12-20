@@ -43,6 +43,7 @@
     World.drawFires(ctx, camX, camY, vw, vh, performance.now() / 1000);
     this.drawBullets(ctx, camX, camY);
     this.drawProjectiles(ctx, camX, camY);
+    ZS.MapBoss.draw(ctx, camX, camY, this);
     this.fx.drawParticles(ctx, camX, camY);
     this.fx.drawRings(ctx, camX, camY);
     World.drawRoofs(ctx, camX, camY, vw, vh);
@@ -62,6 +63,7 @@
 
     if (this.mode === 'base') { ZS.Base.drawBuild(ctx, camX, camY, vw, vh, this); ZS.Base.drawNight(ctx, camX, camY, vw, vh, this); ZS.Events.drawWeather(ctx, vw, vh, this, performance.now() / 1000); }
     ZS.WaveEvents.drawWorld(ctx, camX, camY);
+    ZS.MapBoss.overlay(ctx, vw, vh, this);
     this.drawBounds(ctx, camX, camY, vw, vh);
     ZS.View = { x: camX, y: camY };
     // Only one kind of falling weather at a time: seasonal / map particles pause while rain, storm or fog is on.
@@ -209,7 +211,7 @@
     const vw = this.vw, vh = this.vh, t = performance.now() / 1000;
     if (A.tint) { ctx.fillStyle = A.tint; ctx.fillRect(0, 0, vw, vh); }
     if (A.dark && ZS.Settings.v.dark !== false && this.player && this.cam && (this.state === 'playing' || this.state === 'dying' || this.state === 'shop')) {
-      const px = this.player.x - this.cam.x, py = this.player.y - this.cam.y, fl = 1 + (Math.sin(t * 9) * 0.02 + (Math.sin(t * 23.7) > 0.96 ? -0.12 : 0)), r = A.dark * fl;
+      const px = this.player.x - this.cam.x, py = this.player.y - this.cam.y, fl = 1 + (Math.sin(t * 9) * 0.02 + (Math.sin(t * 23.7) > 0.96 ? -0.12 : 0)), r = A.dark * fl * (this.darkMul || 1);
       const gr = ctx.createRadialGradient(px, py, r * 0.25, px, py, r * 1.35);
       gr.addColorStop(0, 'rgba(0,4,8,0)'); gr.addColorStop(0.55, 'rgba(0,4,8,0.55)'); gr.addColorStop(1, 'rgba(0,3,6,0.93)');
       ctx.fillStyle = gr; ctx.fillRect(0, 0, vw, vh);

@@ -23,7 +23,7 @@
         this.reserve[k] = C.WEAPONS[k].startReserve;
       });
       this.cur = 'pistol'; this.role = '';
-      this.slowT = 0; this.heat = 0; this.overheat = false; this.heatHold = 0; this.spin = 0; // minigun
+      this.slowT = 0; this.rootT = 0; this.heat = 0; this.overheat = false; this.heatHold = 0; this.spin = 0; // minigun
       this.cool = 0; this.reloadT = 0; this.reloadDur = 0; this.dryT = 0;
       this.invuln = 0; this.anim = 0; this.moving = false; this.flashT = 0; this.muzzleT = 0;
       this.dead = false;
@@ -40,6 +40,7 @@
     magSize(k) { return Math.ceil(C.WEAPONS[k].mag * (1 + this.upBonus('mag'))); }
     pickupRange() { return 34 * (1 + this.upBonus('magnet')) * (this.role === 'scout' ? 1.3 : 1); }
     moveSpeed() {
+      if (this.rootT > 0) return 0;
       return C.PLAYER.speed * (1 + this.upBonus('speed')) * (this.role === 'scout' ? 1.1 : 1) * this.B.speedMul *
         (this.adrenT > 0 ? 1.35 : 1) * (this.stimT > 0 ? 1.25 : 1) * (this.reloadT > 0 ? 0.92 : 1) * (this.slowT > 0 ? 0.55 : 1);
     }
@@ -73,7 +74,7 @@
       if (this.moving) this.anim += dt * 9;
       this.cool -= dt; this.invuln -= dt; this.dryT -= dt;
       this.flashT -= dt; this.muzzleT -= dt;
-      this.adrenT -= dt; this.stimT -= dt; this.ironT -= dt; this.slowT -= dt;
+      this.adrenT -= dt; this.stimT -= dt; this.ironT -= dt; this.slowT -= dt; this.rootT -= dt;
       if (this.adrenT > 0 && Math.random() < 0.5) game.fx.burst(this.x, this.y, 1, '#ffd040');
       this.abil.forEach((a, i) => {
         if (a.cd > 0) {

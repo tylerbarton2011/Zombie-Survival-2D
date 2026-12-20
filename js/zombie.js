@@ -10,7 +10,7 @@
       const d = C.ZOMBIES[type];
       this.id = ++Zombie.nextId;
       this.type = type; this.x = x; this.y = y; this.radius = d.radius;
-      this.wave = wave; this.boss = !!d.boss; this.minion = false; this.burnT = 0; this.burnDps = 0;
+      this.wave = wave; this.boss = !!d.boss; this.mapboss = !!d.mapboss; this.hidden = false; this.revUntil = 0; this.minion = false; this.burnT = 0; this.burnDps = 0;
       const hpMul = d.boss ? 1 + 0.03 * Math.max(0, wave - 10) : 1 + 0.07 * (wave - 1);
       const spMul = d.boss ? 1 : 1 + Math.min(0.35, 0.02 * (wave - 1));
       this.maxHp = Math.round(d.hp * hpMul * mods.hp * (d.boss ? (mods.bossHp || 1) : 1)); this.hp = this.maxHp;
@@ -193,6 +193,7 @@
     // Returns the movement speed multiplier for this frame (0 while preparing or using an attack).
     bossAI(dt, game, p, d) {
       const B = C.BOSSES[this.type], fx = game.fx, A = ZS.Audio;
+      if (B.custom) return ZS.MapBoss.ai(this, dt, game, p, d, B);
       if (this.type === 'boss5' && !this.enraged && this.hp < this.maxHp * 0.5) {
         this.enraged = true; this.speed *= 1.25; A.play('bossRoar'); game.addShake(6);
         fx.text(this.x, this.y - 22, 'ENRAGED!', '#ff4a2a'); fx.ring(this.x, this.y, 60, '#ff4a2a');
@@ -331,7 +332,7 @@
         amount *= front ? 0.2 : 1.5;
         if (front) game.fx.burst(this.x + Math.cos(this.angle) * this.radius, this.y + Math.sin(this.angle) * this.radius, 2, '#d6dce2');
       }
-      this.hp -= amount; this.flashT = 0.07;
+      this.hp -= amount; this.flashT = 0.07; if (this.mapboss) ZS.MapBoss.reveal(this);
       if (ZS.Settings.v.dmgNums && !(opts && opts.silent)) game.fx.dmgNum(this.x, this.y - this.radius, amount, this.id);
       const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);
       this.kx += Math.cos(angle) * kb; this.ky += Math.sin(angle) * kb;
@@ -354,6 +355,7 @@
       ctx.translate(x, y);
       ctx.rotate(this.angle);
       if (this.variant) ctx.globalAlpha = ZS.Variants.alpha(this, ZS.Game);
+      if (this.mapboss) { const al = ZS.MapBoss.alpha(this); if (al < 1) ctx.globalAlpha = al; }
       if (this.type === 'bloater') { const s = 1 + 0.07 * Math.sin(this.anim * 0.8); ctx.scale(s, s); }
       ctx.drawImage(spr, -spr.width / 2, -spr.height / 2);
       ctx.restore();

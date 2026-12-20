@@ -103,7 +103,7 @@
       this.ldStart = ''; ZS.Loadout.applyStart(this, this.player); ZS.Online.runStart();
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
-      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); ZS.Weather.reset(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();
+      this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); ZS.Weather.reset(); this.shocks = []; ZS.MapBoss.reset(this); this.bossType = null; this.bossT = 0; this.fx.clear();
       ZS.WaveEvents.reset(this); this.coins = this.mode === 'base' ? ZS.Events.startCoins(this) : 0; this.score = 0; this.wave = 0; this.shake = 0; this.hurtFlash = 0;
       if (this.mode === 'base') this.players.forEach((q) => { q.coins = ZS.Events.startCoins(this); });
       this.resetStats();
@@ -123,7 +123,7 @@
     startWave(n) {
       this.wave = n;
       const M = this.mods;
-      this.bossType = this.mode !== 'base' ? C.BOSS_WAVES[n] || null : null; this.bossT = this.bossType ? 5 : 0;
+      this.bossType = this.mode !== 'base' ? C.bossFor(n, this.mapId) : null; this.bossT = this.bossType ? 5 : 0;
       const total = Math.round((6 + n * 3.5 + n * n * 0.25) * M.count * (this.bossType ? 0.65 : 1));
       const q = [];
       for (let i = 0; i < total; i++) q.push(this.pickType(n));
@@ -329,6 +329,7 @@
       if (this.sandbox) ZS.Sandbox.update(this); else if (this.mode === 'base') ZS.Base.update(this, dt); else this.updateWave(dt);
       this.updateZombies(dt);
       this.updateShocks(dt);
+      ZS.MapBoss.update(this, dt);
       this.updateBullets(dt);
       this.updateProjectiles(dt);
       this.updateMines(dt);
@@ -443,7 +444,7 @@
       ZS.UI.feed(z.boss ? d.name + ' defeated' : ZS.Variants.name(z) + d.name, z.boss ? 'boss' : z.minion ? 'minion' : '', Math.round((d.score + this.wave) * this.mods.score));
       this.score += Math.round((d.score + this.wave) * this.mods.score);
       if (z.boss) {
-        this.stats.bosses++;
+        this.stats.bosses++; if (z.mapboss) ZS.MapBoss.onBossDeath(this, z);
         ZS.UI.banner('BOSS DEFEATED', d.name + ' is dead');
         this.addShake(9); ZS.Audio.play('explosion');
         this.fx.explosion(z.x, z.y, 40); this.fx.ring(z.x, z.y, 90, '#ffd040');
