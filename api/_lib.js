@@ -8,7 +8,7 @@ const REDIS_URL = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_
 const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN || '';
 const REDIS = !!(REDIS_URL && REDIS_TOKEN);
 // Presence, invites, signalling and lobbies are short-lived: let the database expire them so nothing piles up.
-const EPHEMERAL = /^zs\/(pres|inv|sig|lobby)\//;
+const EPHEMERAL = /^zs\/(pres|inv|sig|lobby|run|rl)\//;
 const SECRET = process.env.BLOB_READ_WRITE_TOKEN || REDIS_TOKEN || 'dev-secret';
 
 // Storage errors must never look like "no data": a failed read used to be treated as an empty document, which made
@@ -49,7 +49,7 @@ export async function wr(path, obj) {
 }
 // Atomic create: returns false when the document already exists (used so two people cannot register one name).
 export async function create(path, obj) {
-  if (REDIS) return (await redis(['SET', path, JSON.stringify(obj), 'NX'])) === 'OK';
+  if (REDIS) return (await redis(EPHEMERAL.test(path) ? ['SET', path, JSON.stringify(obj), 'NX', 'EX', '172800'] : ['SET', path, JSON.stringify(obj), 'NX'])) === 'OK';
   try { await put(path, JSON.stringify(obj), { access: 'private', allowOverwrite: false, addRandomSuffix: false, contentType: 'application/json' }); return true; }
   catch (e) { if (/already exists|exists/i.test(String(e && e.message))) return false; throw new StorageError(String(e && e.message || e)); }
 }

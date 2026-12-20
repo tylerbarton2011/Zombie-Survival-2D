@@ -53,10 +53,14 @@
     setFlag(k) { return this.save({ [k]: true }); },
     top(map, f) { f = f || {}; return this.call('GET', null, '?map=' + encodeURIComponent(map) + (f.build ? '&build=' + f.build : '') + (f.period ? '&period=' + f.period : '')); },
     getProfile(name) { return this.call('POST', { action: 'profile_get', name }); },
-    addStats(add) { return this.user ? this.call('POST', { action: 'stats_add', token: this.user.token, add }) : Promise.resolve({ ok: false }); },
+    // Game-over saves go one after another so two of them never rewrite the same account at the same moment.
+    q: Promise.resolve(),
+    seq(fn) { const r = this.q.then(fn, fn); this.q = r.catch(() => {}); return r; },
+    runStart() { const G = ZS.Game; G.runId = ''; if (!this.user || G.sandbox || G.mp || G.mode === 'base') return; const tk = this.user.token; this.call('POST', { action: 'run_start', token: tk }).then((j) => { if (j && j.ok) G.runId = j.id; }).catch(() => {}); },
+    addStats(add) { return this.user ? this.seq(() => this.call('POST', { action: 'stats_add', token: this.user.token, add })) : Promise.resolve({ ok: false }); },
     async submit(map, score, wave, extra) {
       if (!this.user) return { ok: false, error: 'guest' };
-      const j = await this.call('POST', Object.assign({ action: 'submit', token: this.user.token, map, score, wave }, extra || {}));
+      const j = await this.seq(() => this.call('POST', Object.assign({ action: 'submit', token: this.user.token, map, score, wave, run: ZS.Game.runId || '' }, extra || {})));
       if (!j.ok && /log in again/i.test(j.error || '')) this.logout();
       return j;
     },

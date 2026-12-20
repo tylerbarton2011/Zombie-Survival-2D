@@ -439,6 +439,7 @@
       $('go-online').textContent = '';
       { const ls = $('go-ld') || (() => { const e = document.createElement('p'); e.id = 'go-ld'; e.className = 'hint'; $('go-online').before(e); return e; })();
         if (!bdm && !G.sandbox && !G.mp) { ls.textContent = ''; ZS.Loadout.earn({ score: G.score, wave: G.wave }).then((n) => { const L = ZS.Loadout, owned = L.ld.owned || {}; let nx = null; Object.keys(L.COST).forEach((k) => { if (!owned[k] && (nx === null || L.COST[k] < L.COST[nx])) nx = k; });
+          if (!n && ZS.Loadout.err) { ls.textContent = 'No Loadout coins this run: ' + ZS.Loadout.err; return; }
           ls.textContent = '+' + n + ' Loadout coins (total ' + L.ld.pts + ')' + (nx ? (L.ld.pts >= L.COST[nx] ? '  -  you can unlock the ' + C.WEAPONS[nx].name + '!' : '  -  ' + (L.COST[nx] - L.ld.pts) + ' to the ' + C.WEAPONS[nx].name) : ''); }); } else ls.textContent = ''; }
       const gg = $('go-goals');
       if (G.daily && !bdm) {

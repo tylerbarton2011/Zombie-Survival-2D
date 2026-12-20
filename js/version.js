@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.27.0';
+  ZS.VERSION = '2.27.1';
   ZS.CHANGELOG = [
+    { v: '2.27.1', name: 'Security and reliability fixes', notes: ['Loadout coins and leaderboard scores now need a run started on the server, with a score ceiling per wave and a time check, so replayed or made-up requests are refused.','Repeated wrong passwords and admin-key guesses are now temporarily blocked.','Saving stats, coins and votes at the same moment can no longer overwrite each other.','Temporary lobby and presence data now expires on its own.','Update Notes and the Suggestion Box both show on shorter windows. Logins still never expire.'] },
     { v: '2.27.0', name: 'Smarter zombies, key remapping, accessibility', notes: ['Zombies now curve round walls, some flank, and they spread out instead of walking in a line.','Change keys: rebind movement, reload, grenade, mine, trap, abilities and pause in Settings.','Accessibility: reduce flashing, colour-blind HUD, zombie outlines and a bigger HUD.','Auto-pause toggle, FPS counter, and the game-over screen shows coins to your next Loadout unlock.','The Suggestion Box now shows on shorter windows.'] },
     { v: '2.26.2', name: 'Fixes', notes: ['The server now refuses leaderboard scores for runs that start with a Loadout gun (it also checks the gun equipped on your account).','Old perk code removed.'] },
     { v: '2.26.1', name: 'Pixel-art Loadout guns', notes: ['Loadout gun pictures redrawn as detailed pixel art in the same style as the in-game sprites.'] },

@@ -100,7 +100,7 @@
       if (this.mode === 'base') ZS.Events.applyDiff(this);
       this.player = new ZS.Player(World.spawn.x, World.spawn.y, this.build);
       if (this.daily) ZS.Daily.afterPlayer(this);
-      this.ldStart = ''; ZS.Loadout.applyStart(this, this.player);
+      this.ldStart = ''; ZS.Loadout.applyStart(this, this.player); ZS.Online.runStart();
       this.players = [this.player]; this.mp = null; this.shopT = 0;
       if (mp) ZS.MP.setupPlayers(this, mp);
       this.zombies = []; this.bullets = []; this.pickups = []; this.spits = []; this.grenades = []; this.mines = []; this.traps = []; if (this.clearReplay) this.clearReplay(); ZS.Weather.reset(); this.shocks = []; this.bossType = null; this.bossT = 0; this.fx.clear();

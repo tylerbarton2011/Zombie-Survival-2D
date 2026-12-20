@@ -1,7 +1,7 @@
 // Accounts + leaderboard API. One document per account and one per leaderboard map in a private Vercel Blob store.
 // (The old single shared document is only read, to migrate existing accounts and scores on demand.)
 import crypto from 'node:crypto';
-import { rd, rdLegacy, wr, create, sign, verify, hash, USERS, userPath, scorePath, StorageError, cors } from './_lib.js';
+import { rd, rdLegacy, wr, create, rm, sign, verify, hash, USERS, userPath, scorePath, StorageError, cors } from './_lib.js';
 
 const MAPS = ['forest', 'town', 'waste', 'frost', 'farm', 'metro'];
 const isBoard = (m) => {
@@ -15,6 +15,24 @@ const cleanName = (n) => String(n || '').trim();
 const validName = (n) => /^[A-Za-z0-9_-]{3,16}$/.test(n);
 const PROFILE_KEYS = { tutBase: 'boolean' }; // progression flags a client may save to its own account
 const ACH_IDS = ['first_blood', 'slayer', 'survivor5', 'survivor10', 'wasteland8', 'frost8', 'farm8', 'metro8', 'bd5', 'bd_hard8', 'bd_nightmare5', 'settlement', 'reviver', 'teamwork', 'caller', 'stormy', 'foggy', 'nightowl', 'daily3', 'untouched', 'boss_first', 'boss_three', 'boss_final', 'cover', 'overheat', 'pyro', 'survivor20'];
+const ipOf = (req) => String((req.headers && req.headers['x-forwarded-for']) || (req.socket && req.socket.remoteAddress) || 'x').split(',')[0].trim().replace(/[^A-Za-z0-9_.-]/g, '_').slice(0, 45) || 'x';
+// Rate limits: a small counter document per name / address that the database expires on its own.
+const rlGet = async (id) => { try { const r = await rd('zs/rl/' + id); return r && Date.now() - r.t < (r.w || 600000) ? r : { n: 0, t: 0 }; } catch (e) { return { n: 0, t: 0 }; } };
+const rlBlocked = async (id, max) => (await rlGet(id)).n >= max;
+const rlFail = async (id, win) => { const r = await rlGet(id); await wr('zs/rl/' + id, { n: r.n + 1, t: r.n ? r.t : Date.now(), w: win || 600000 }).catch(() => {}); };
+const rlClear = (id) => rm('zs/rl/' + id);
+const TOO_MANY = { ok: false, error: 'Too many attempts. Please wait a few minutes and try again.' };
+// A run ticket is handed out when a run starts. Loadout coins and leaderboard scores each need a ticket that matches, was not used, and has been open long enough for the wave reached.
+const RUNP = (k) => `zs/run/${k}.json`;
+async function useRun(key, id, wave, time, flag) {
+  let r; try { r = await rd(RUNP(key)); } catch (e) { return 'Could not check this run. Try again.'; }
+  if (!r || !id || r.id !== String(id)) return 'This run could not be verified.';
+  const el = (Date.now() - r.t) / 1000;
+  if (el < Math.max(0, wave - 1) * 6) return 'That run was too short for that wave.';
+  if (time && time > el * 1.3 + 15) return 'The run time does not match.';
+  if (!(await create(`zs/run/${key}-${flag}-${r.id}.json`, { t: Date.now() }))) return 'This run was already counted.';
+  return '';
+}
 const same = (a, b) => { const x = Buffer.from(a), y = Buffer.from(b); return x.length === y.length && crypto.timingSafeEqual(x, y); };
 
 // Existing accounts from before the per-account documents are found in the legacy document and moved on first use.
@@ -79,16 +97,21 @@ export default async function handler(req, res) {
       const name = cleanName(b.name), key = name.toLowerCase(), pw = String(b.password || '');
       if (!validName(name)) return json(res, 400, { ok: false, error: 'Username: 3-16 letters, numbers, _ or -' });
       if (pw.length < 4 || pw.length > 64) return json(res, 400, { ok: false, error: 'Password must be 4-64 characters' });
+      const ip = ipOf(req);
+      if (b.action === 'register' && (await rlBlocked('r-' + ip, 10))) return json(res, 429, TOO_MANY);
+      if (b.action === 'login' && ((await rlBlocked('l-' + key, 8)) || (await rlBlocked('i-' + ip, 40)))) return json(res, 429, TOO_MANY);
       if (b.action === 'register') {
         if (await findUser(key)) return json(res, 409, { ok: false, error: 'That username is taken' });
         const salt = crypto.randomBytes(16).toString('hex');
         const rec = { display: name, salt, hash: hash(pw, salt), created: Date.now(), profile: {} };
         if (!(await create(userPath(key), rec))) return json(res, 409, { ok: false, error: 'That username is taken' });
+        await rlFail('r-' + ip, 3600000);
         await bump((m) => { m.players = (m.players || 0) + 1; dayOf(m, DAY()).regs++; });
         return json(res, 200, { ok: true, name, token: sign(key), profile: {} });
       }
       const u = await findUser(key);
-      if (!u || !same(hash(pw, u.salt), u.hash)) return json(res, 401, { ok: false, error: 'Wrong username or password' });
+      if (!u || !same(hash(pw, u.salt), u.hash)) { await rlFail('l-' + key); await rlFail('i-' + ip); return json(res, 401, { ok: false, error: 'Wrong username or password' }); }
+      await rlClear('l-' + key);
       if (((await rd(BANS)) || {}).banned?.[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
@@ -113,9 +136,10 @@ export default async function handler(req, res) {
     // ADMIN_KEY is set in Vercel, never in the code.
     if (typeof b.action === 'string' && b.action.startsWith('ad_')) {
       if (!process.env.ADMIN_KEY || process.env.ADMIN_KEY.length < 8) return json(res, 503, { ok: false, error: 'ADMIN_KEY is not set (needs 8+ characters)' });
+      if (b.key && (await rlBlocked('a-' + ipOf(req), 10))) return json(res, 429, TOO_MANY);
       let allowed = adminOk(b.key);
       if (!allowed && b.token) { const k = verify(b.token), au = k && (await findUser(k)); allowed = isAdminUser(au); }
-      if (!allowed) { await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: b.token && !b.key ? 'Not an admin account' : 'Wrong key' }); }
+      if (!allowed) { if (b.key) await rlFail('a-' + ipOf(req)); await new Promise((r) => setTimeout(r, 700)); return json(res, 401, { ok: false, error: b.token && !b.key ? 'Not an admin account' : 'Wrong key' }); }
       if (b.action === 'ad_announce_list') return json(res, 200, { ok: true, items: anItems(await rd(AN)) });
       if (b.action === 'ad_announce' || b.action === 'ad_announce_del' || b.action === 'ad_announce_clear') {
         let items = anItems(await rd(AN));
@@ -195,6 +219,7 @@ export default async function handler(req, res) {
     const bans = (await rd(BANS)) || {};
     if (bans.banned && bans.banned[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
     if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {}, admin: isAdminUser(u) });
+    if (b.action === 'run_start') { const id = crypto.randomBytes(6).toString('hex'); await wr(RUNP(key), { id, t: Date.now() }); return json(res, 200, { ok: true, id }); }
 
     // Turn this account into an admin account with the secret code (the ADMIN_KEY). Wrong tries are slowed down and locked after 5.
     if (b.action === 'admin_claim') {
@@ -222,7 +247,7 @@ export default async function handler(req, res) {
       for (const k of Object.keys(CAP)) { const v = Math.floor(Number(b.add && b.add[k])); if (v > 0) st[k] = (st[k] || 0) + Math.min(v, CAP[k]); }
       st.hits = Math.min(st.hits, st.shots);
       if (Number(b.add && b.add.games) > 0) { const mp = MAPS.includes(b.map) ? b.map : ''; await bump((m) => { m.since = m.since || Date.now(); if (mp) m.maps[mp] = (m.maps[mp] || 0) + 1; const x = dayOf(m, DAY()); x.games++; if (mp) { x.maps = x.maps || {}; x.maps[mp] = (x.maps[mp] || 0) + 1; } if (!x.players.includes(key) && x.players.length < 500) x.players.push(key); }); }
-      await wr(userPath(key), Object.assign({}, u, { stats: st }));
+      await wr(userPath(key), Object.assign({}, (await findUser(key)) || u, { stats: st })); // merge into the latest copy so a save made at the same moment is not lost
       return json(res, 200, { ok: true });
     }
 
@@ -239,9 +264,10 @@ export default async function handler(req, res) {
       if (b.action === 'ld_earn') {
         // Coins come from the run's score (score / 50, half value above 20,000). The score is capped by wave so a made-up number cannot flood an account.
         const wave = Math.min(60, Math.max(0, Math.floor(Number(b.wave) || 0)));
-        const sc = Math.max(0, Math.min(150000, wave * 4000 + 2000, Math.floor(Number(b.score) || 0)));
+        const bad = await useRun(key, b.run, wave, 0, 'e'); if (bad) return json(res, 200, { ok: false, error: bad });
+        const sc = Math.max(0, Math.min(150000, wave * 20000 + 10000, Math.floor(Number(b.score) || 0)));
         const gain = sc <= 20000 ? Math.floor(sc / 50) : 400 + Math.floor((sc - 20000) / 100); ld.pts += gain;
-        await wr(userPath(key), Object.assign({}, u, { ld }));
+        await wr(userPath(key), Object.assign({}, (await findUser(key)) || u, { ld }));
         return json(res, 200, { ok: true, ld, gain });
       }
       if (b.action === 'ld_buy') {
@@ -255,7 +281,7 @@ export default async function handler(req, res) {
         if (!ld.owned[id]) return json(res, 400, { ok: false, error: 'Unlock it first' });
         ld.start = id;
       }
-      if (b.action !== 'ld_get') await wr(userPath(key), Object.assign({}, u, { ld }));
+      if (b.action !== 'ld_get') await wr(userPath(key), Object.assign({}, (await findUser(key)) || u, { ld }));
       return json(res, 200, { ok: true, ld });
     }
 
@@ -265,14 +291,15 @@ export default async function handler(req, res) {
       const prof = Object.assign({}, u.profile || {}, patch);
       if (b.patch && b.patch.ach && typeof b.patch.ach === 'object') { prof.ach = Object.assign({}, prof.ach || {}); ACH_IDS.forEach((id) => { if (b.patch.ach[id] === true && !prof.ach[id]) prof.ach[id] = Date.now(); }); }
       if (b.patch && typeof b.patch.kills === 'number' && b.patch.kills >= 0) { const old = prof.kills || 0; prof.kills = Math.max(old, Math.min(Math.floor(b.patch.kills), old + 3000)); }
-      const next = Object.assign({}, u, { profile: prof });
+      const next = Object.assign({}, (await findUser(key)) || u, { profile: prof });
       await wr(userPath(key), next);
       return json(res, 200, { ok: true, profile: next.profile });
     }
 
     if (b.action === 'sg_add' || b.action === 'sg_vote' || b.action === 'sg_report') {
-      const d = (await rd(SG)) || { items: [] };
+      let d = (await rd(SG)) || { items: [] };
       d.items = d.items || [];
+      const sgId0 = b.action === 'sg_vote' ? String(b.id) : '';
       if (b.action === 'sg_add') {
         if (bans.muted && bans.muted[key]) return json(res, 403, { ok: false, error: 'You are muted and cannot post ideas' });
         const text = String(b.text || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').replace(/\s+/g, ' ').trim();
@@ -290,18 +317,29 @@ export default async function handler(req, res) {
         else { it.r = it.r || []; if (it.k === key) return json(res, 400, { ok: false, error: 'You cannot report your own idea' }); if (!it.r.includes(key)) it.r.push(key); }
       }
       await wr(SG, d);
+      if (b.action === 'sg_vote') { // two people voting at once can overwrite each other: check our vote stuck and redo it from the fresh copy if not
+        const want = (d.items.find((i) => i.id === sgId0) || { v: [] }).v.includes(key);
+        for (let n = 0; n < 2; n++) {
+          const back = (await rd(SG)) || { items: [] }, it2 = (back.items || []).find((i) => i.id === sgId0);
+          if (!it2 || (it2.v || []).includes(key) === want) break;
+          it2.v = it2.v || []; const at = it2.v.indexOf(key); if (at >= 0) it2.v.splice(at, 1); else it2.v.push(key);
+          await wr(SG, back); d = back;
+        }
+      }
       return json(res, 200, { ok: true, items: sgView(d, key) });
     }
 
     if (b.action === 'submit') {
       const map = b.map, score = Math.floor(Number(b.score)), wave = Math.floor(Number(b.wave));
       if (!isBoard(map) || !(score >= 0) || score > 5e6 || !(wave >= 0) || wave > 500) return json(res, 400, { ok: false, error: 'Bad score' });
+      if (score > wave * 20000 + 10000) return json(res, 400, { ok: false, error: 'That score is not possible for that wave' });
       const kills = Math.max(0, Math.min(1e5, Math.floor(Number(b.kills)) || 0)), time = Math.max(0, Math.min(1e5, Math.floor(Number(b.time)) || 0));
       const build = ['light', 'medium', 'heavy'].includes(b.build) ? b.build : '';
       // Runs that start with a Loadout gun are not posted. The client says what it started with, and the server also checks the weapon equipped on the account (Daily ignores the Loadout).
       const sw = b.sw && b.sw !== 'pistol' ? String(b.sw) : '';
       const accStart = !MAPS.includes(map) ? '' : (u.ld && u.ld.start && u.ld.start !== 'pistol' ? u.ld.start : '');
       if (sw || accStart) return json(res, 200, { ok: false, error: 'Runs that start with a Loadout gun are not posted to the leaderboard.' });
+      { const bad = await useRun(key, b.run, wave, time, 'p'); if (bad) return json(res, 200, { ok: false, error: bad }); }
       for (let i = 0; i < 3; i++) { // read-modify-write with a check so concurrent submits don't drop each other
         const m = await loadScores(map), cur = m[key];
         if (cur && score <= cur.score) break;

@@ -35,7 +35,7 @@
     gain(score) { const sc = Math.max(0, Math.min(150000, Math.floor(score || 0))); return sc <= 20000 ? Math.floor(sc / 50) : 400 + Math.floor((sc - 20000) / 100); },
     async earn(run) {
       const g = this.gain(run.score);
-      if (this.online()) { const j = await ZS.Online.call('POST', { action: 'ld_earn', token: ZS.Online.user.token, score: run.score, wave: run.wave }); if (j && j.ok) { this.ld = j.ld; return j.gain; } }
+      if (this.online()) { const j = await ZS.Online.seq(() => ZS.Online.call('POST', { action: 'ld_earn', token: ZS.Online.user.token, score: run.score, wave: run.wave, run: ZS.Game.runId || '' })); this.err = ''; if (j && j.ok) { this.ld = j.ld; return j.gain; } this.err = (j && j.error) || 'No connection'; return 0; } // the server did not pay out: no coins, and none are made up locally
       this.ld = this.local(); this.ld.pts += g; this.saveLocal(); return g;
     },
     async buy(id) {

@@ -413,7 +413,7 @@ body.app .menu-grid .btn{letter-spacing:1px}
 #ideas-box .nh,#notes .nh{color:var(--gold);font-weight:bold;letter-spacing:2px;font-size:12px;margin-bottom:4px}
 #notes summary{cursor:pointer;color:#cfe3d4;font-weight:bold;margin-top:4px}
 #notes ul{margin:3px 0 4px 16px;padding:0;color:var(--dim)}
-@media (max-height:640px){#notes{display:none}#ideas-box #idea-text{height:46px;min-height:0}#ideas-box{padding:6px 8px}}
+@media (max-height:640px){#notes{height:22vh;min-height:84px}#ideas-box #idea-text{height:46px;min-height:0}#ideas-box{padding:6px 8px}}
 
 #idea-text{width:100%;box-sizing:border-box;background:#0c120f;border:2px solid #2a3a30;color:#e8f0ea;font:12px 'Courier New',monospace;padding:5px;resize:none}
 #ideas-box .irow{display:flex;gap:6px;margin-top:5px}
