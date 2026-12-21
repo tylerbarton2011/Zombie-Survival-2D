@@ -30,6 +30,7 @@
     override: fromUrl, // set by the URL or the Sandbox panel
     // The active season id, or null when seasons are switched off in Settings.
     id() {
+      if (ZS.Game && ZS.Game.story) return null; // no seasonal hats, tints or snow in story mode
       if (this.override) return this.override;
       if (ZS.Settings && ZS.Settings.v.season === false) return null;
       return detect(new Date());

@@ -12,7 +12,7 @@
 
   const CHAPTERS = [
     {
-      id: 1, part: 1, title: "Mark's Revenge", sub: 'Prologue', map: 'town', level: 3,
+      id: 1, part: 1, title: 'Mark My Revenge', sub: 'Prologue', map: 'town', level: 3,
       steps: [
         { card: { title: 'BEFORE THE APOCALYPSE', sub: 'Ashbury suburbs  -  6:42 PM' } },
         { scene: 'kitchen', talk: [
@@ -29,10 +29,12 @@
           M('I know, bud. I will be right back. I promise.'),
         ] },
         { cine: 'exit' },
-        { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4, ammo: 36 },
+        { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4, ammo: 36, banner: ['PISTOL + 3 GRENADES', 'Press G to throw a grenade'] },
         { cine: 'back' },
         { kill: 16, obj: 'Fight your way out of the suburb', rate: 1.0, alive: 6, ammo: 36 },
         { goto: { x: 520, y: 0, r: 30, far: true }, obj: 'Reach the edge of town', ammo: 24 },
+        { talk: [{ who: 'narr', text: 'A police riot van is parked across the road out of town. One of the officers is still standing, shield raised.' }, M('Officer? Hey! Are you hurt?'), { who: 'sfx', text: '* The officer turns. His eyes are wrong. *' }, M('Oh no. Not you too.', 'shock')] },
+        { boss: 'riot', obj: 'Defeat the riot police officer', ammo: 120, grenades: 3 },
         { talk: [
           M('This was not an accident. Somebody started this.', 'angry'),
           M('Ashbury is next on the road out. Someone there knows what is going on. And they are going to tell me.'),
@@ -99,16 +101,19 @@
       S.t = 0; S.target = null; S.kills0 = g.stats.kills; S.ready = true;
       const p = g.player;
       if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
-      if (st.checkpoint !== false && (st.goto || st.kill)) S.cp = S.i;
+      if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
       if (st.cine) { this.runCine(g, st.cine); return; }
       if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
+      if (st.banner) ZS.UI.banner(st.banner[0], st.banner[1]);
       if (st.obj) this.setObj(st.obj);
       if (st.goto) {
         const base = st.goto.far ? { x: p.x, y: p.y } : this.home;
         S.target = this.spot(st.goto.far ? Math.min(World.w - 80, p.x + st.goto.x) : base.x + st.goto.x, st.goto.far ? p.y + st.goto.y : base.y + st.goto.y);
         if (st.goto.far) S.target = this.spot(World.w - 120, World.h / 2);
       }
+      if (st.grenades) p.items.grenade = Math.max(p.items.grenade, st.grenades);
+      if (st.boss) { g.zombies.length = 0; g.wave = S.ch.level; S.boss = null; S.bossT = 0.6; }
       if (st.end) this.complete(g);
     },
     next(g) { const S = this.S; if (!S) return; S.i++; this.enter(g); },
@@ -124,6 +129,12 @@
         const d = Math.hypot(p.x - S.target.x, p.y - S.target.y);
         if (d < (st.goto.r || 26) + 6) { ZS.Audio.play('clear'); this.next(g); return; }
         if (S.ch.steps[S.i + 1] && !S.ch.steps[S.i + 1].kill && !st.goto.far) return;
+      }
+      if (st.boss) {
+        S.bossT -= dt;
+        if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) S.boss = g.zombies.find((z) => z.type === st.boss) || null; else S.bossT = 0.5; }
+        if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
+        return;
       }
       if (st.kill) {
         const k = g.stats.kills - S.kills0; $('story-obj').textContent = 'OBJECTIVE: ' + st.obj + '  (' + Math.min(k, st.kill) + ' / ' + st.kill + ')';
@@ -242,11 +253,20 @@
 
   // Mark steps out of his front door and meets Mr. Hale from next door.
   SM.CINES.exit = (g, S, G) => {
-    const p = g.player, inside = G.pt(18), door = G.pt(0), out = G.pt(-26), far = G.pt(-130, 8), near = G.pt(-62, 4), lunge = G.pt(-40, 2), R = {};
+    const p = g.player, inside = G.pt(18), door = G.pt(0), closet = G.pt(Math.min(G.depth - 14, 30), -14), out = G.pt(-26), far = G.pt(-130, 8), near = G.pt(-62, 4), lunge = G.pt(-40, 2), R = {};
     const hale = () => R.z;
     return [
       { k: 'fade', fn: () => { p.x = inside.x; p.y = inside.y; p.angle = G.ang(inside, door); p.moving = false; p.reserve.pistol = Math.max(p.reserve.pistol, 36); g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; R.z = mkZ(g, far.x, far.y, G.ang(far, out)); } },
       { k: 'wait', t: 0.7 },
+      { k: 'move', a: p, x: closet.x, y: closet.y, sp: 55 },
+      { k: 'say', lines: [
+        NR('The hall closet. A steel lockbox on the shelf, and his late father\'s old army footlocker underneath.'),
+        MK('I bought this pistol after the break-ins last winter. I prayed I would never have to take it out of the box.'),
+        MK('And Dad\'s footlocker. He made me promise to keep it. "Just in case," he said. I thought he was being paranoid.'),
+        NR('Mark takes the pistol and three of his father\'s old grenades.'),
+        MK('Sorry, Dad. I think I need these.'),
+      ] },
+      { k: 'do', fn: () => { p.items.grenade = 3; p.reserve.pistol = Math.max(p.reserve.pistol, 36); p.mag.pistol = p.magSize('pistol'); } },
       { k: 'move', a: p, x: door.x, y: door.y, sp: 55 },
       { k: 'move', a: p, x: out.x, y: out.y, sp: 55 },
       { k: 'wait', t: 0.4 },

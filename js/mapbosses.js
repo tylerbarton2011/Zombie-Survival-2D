@@ -33,6 +33,8 @@
   add('metro2', 'Tunnel Whisperer', 3100, 24, 31, 12, [250, 310], 2100);
   add('metro3', 'Flood Warden', 4400, 18, 35, 14, [330, 410], 3100);
   add('metro4', 'The Blind King', 6100, 21, 43, 14, [440, 540], 4200);
+  // Story mode boss (Chapter 1): a riot police officer, bigger than any normal zombie, with a shield dash.
+  add('riot', 'Riot Police Officer', 800, 20, 30, 14, [0, 0], 1500);
   // Helper monsters the bosses create.
   Z.pod = { name: 'Sap Pod', hp: 160, speed: 0, dmg: 0, radius: 6, coins: [6, 10], score: 25 };
   Z.decoy = { name: 'Scarecrow Decoy', hp: 130, speed: 24, dmg: 18, radius: 11, coins: [4, 8], score: 20 };
@@ -50,6 +52,9 @@
   C.bossFor = (wave, mapId) => { const m = C.MAP_BOSSES[mapId]; return (m && m[wave]) || C.BOSS_WAVES[wave] || null; };
 
   const SL = (id, tag, abil, moves, extra) => { C.BOSSES[id] = Object.assign({ tag, abil, moves, custom: true, minions: [], shock: null }, extra || {}); };
+  SL('riot', 'Dashes at you behind a riot shield and slams down with his baton', ['dash', 'bash'], {
+    dash: { type: 'charge', spd: 330, wind: 0.9, wide: 6, text: 'SHIELD CHARGE!' },
+    bash: { type: 'slam', r: 80, f: 0.3, wind: 1.1, col: '#7ab8e0' } });
   // ---- Pine Hollow
   SL('pine1', 'Roots burst from the ground in a line and a ground slam', ['roots', 'slam'], {
     roots: { type: 'spots', pat: 'line', n: 7, rr: 15, step: 0.1, wind: 0.9, f: 0.8, st: 'root', text: 'ROOTS!', tc: '#8acf5a' },

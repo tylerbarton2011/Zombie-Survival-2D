@@ -20,6 +20,29 @@
   // size, skin, shirt, shade, hair, boot, tw (torso width), th (torso height), foot, al (arm length), at (arm thickness), hw (head), stride, eye.
   // back(): drawn behind the body. extra(): drawn on top. K gives handy positions: yT / yB = arm rows, hx = hand x, tx / ty = torso corner.
   const DEF = {
+    // ---------------- Story mode: Chapter 1 boss ----------------
+    riot: { size: 50, skin: '#6f9a4a', shirt: '#1e2a44', shade: '#10182a', hair: '#1a1a22', boot: '#0e0e12', tw: 24, th: 32, foot: 8, al: 12, at: 5, hw: 11, stride: 2, eye: '#ff2a2a', // Riot Police Officer
+      extra(g, c, f, w, o, K) {
+        rc(g, '#2c3c60', c - 7, c - 12, 12, 24); rc(g, '#3a4c74', c - 7, c - 12, 12, 2); // body armour
+        ell(g, '#2c3c60', c - 2, c - 15, 5, 3); ell(g, '#2c3c60', c - 2, c + 15, 5, 3); // pauldrons
+        ell(g, '#5f8a3e', c + 3, c, 7, 7); ell(g, '#7fae52', c + 3, c, 5, 5); // rotting green face, helmet knocked back
+        ell(g, '#14141c', c - 2, c, 6, 8); ell(g, '#22222e', c - 3, c - 1, 4, 6); rc(g, '#7ab8e0', c - 5, c - 6, 1, 3); // cracked helmet pushed to the back of the head
+        rc(g, '#ff2a2a', c + 6, c - 4, 2, 2); rc(g, '#ff2a2a', c + 6, c + 2, 2, 2); rc(g, '#ffd0d0', c + 6, c - 4, 1, 1); // glowing eyes
+        rc(g, '#2a0a0a', c + 7, c - 1, 2, 3); rc(g, '#9a1414', c + 6, c, 2, 4); rc(g, '#9a1414', c + 5, c + 4, 3, 2); // gaping, bloody mouth
+        rc(g, '#f1c40f', c - 14, c - 9, 3, 18); rc(g, '#14141c', c - 13, c - 7, 1, 14); // POLICE stripe on the back
+        ln(g, '#2a2a30', K.hx - 1, K.yB + 1, K.hx + 7, K.yB - 3 + w, 2); rc(g, '#14141c', K.hx + 6, K.yB - 4 + w, 2, 2); // baton
+        rc(g, '#10182a', c + 10, c - 18, 8, 30); rc(g, 'rgba(150,200,230,0.85)', c + 11, c - 17, 6, 28); // the riot shield
+        rc(g, 'rgba(230,245,255,0.7)', c + 12, c - 16, 1, 26); rc(g, '#f1c40f', c + 14, c - 8, 2, 12); // POLICE band
+        rc(g, '#1a2a4a', c + 11, c - 17, 6, 2); rc(g, '#1a2a4a', c + 11, c + 9, 6, 2);
+        // zombie: rotting green skin shows at the visor, blood everywhere
+        const B = '#9a1414', B2 = '#6a0a0a', B3 = '#c42020';
+        [[-5, -9, 3, 2], [-3, -2, 2, 4], [-6, 3, 4, 2], [-4, 8, 2, 3], [-1, -7, 2, 2], [-2, 5, 3, 2]].forEach(([x, y, w2, h2]) => { rc(g, B, c + x, c + y, w2, h2); rc(g, B3, c + x, c + y, 1, 1); }); // blood across the armour
+        [[12, -12, 3, 5], [13, -3, 2, 7], [11, 4, 4, 3], [14, 9, 2, 4], [12, -16, 2, 2]].forEach(([x, y, w2, h2]) => { rc(g, B, c + x, c + y, w2, h2); rc(g, B2, c + x + 1, c + y + 1, 1, h2 - 1); }); // blood smeared down the shield
+        rc(g, B, c + 17, c - 6, 1, 8); rc(g, B2, c + 18, c - 2, 1, 4); // dripping off the edge
+        rc(g, B, c + 1, c - 6, 3, 2); rc(g, B3, c + 1, c - 6, 1, 1); rc(g, B2, c + 2, c + 6, 2, 2); // blood spatter on the face
+        [K.yT, K.yB].forEach((y) => { rc(g, B, K.hx - 2, y - 1, 3, 3); rc(g, B2, K.hx - 1, y, 1, 1); }); // blood on the hands
+        rc(g, '#4a6a2e', c - 8, c - 13, 2, 2); rc(g, '#4a6a2e', c - 8, c + 11, 2, 2); // green patches of exposed rot at the shoulders
+      } },
     // ---------------- Pine Hollow: the forest taking over ----------------
     pine1: { size: 42, skin: '#5f8a3a', shirt: '#4a3a22', shade: '#32260f', hair: '#2e5a1e', boot: '#2a2014', tw: 20, th: 28, foot: 7, al: 12, at: 6, hw: 12, stride: 2, eye: '#ffb020', // Old Mossback
       extra(g, c, f, w, o, K) {
