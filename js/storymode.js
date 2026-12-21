@@ -14,15 +14,19 @@
     {
       id: 1, part: 1, title: "Mark's Revenge", sub: 'Prologue', map: 'town', level: 3,
       steps: [
-        { talk: [
-          J('Dad! Dad, look! Mum got me a McChicken! Best dinner ever. Kaelan would be proud.'),
+        { card: { title: 'BEFORE THE APOCALYPSE', sub: 'Ashbury suburbs  -  6:42 PM' } },
+        { scene: 'kitchen', talk: [
+          { who: 'narr', text: 'Just another Friday evening. Dinner is on the table. Nobody in this kitchen knows it is the last one they will ever share.' },
+          { who: 'jake', expr: 'smile', text: 'Dad! Dad, look! I have a McChicken!' },
           M('Eat slowly, bud. It is not going anywhere.', 'smile'),
-          W('Dinner is getting cold, Mark. Put the phone down, just for tonight.'),
-          M('Five more minutes. Something is up with the news. They keep saying people are sick...'),
-          { who: 'sfx', text: '* CRASH outside *' },
+          { who: 'wife', expr: 'smile', text: 'Dinner is getting cold, Mark. Put the phone down, just for tonight.' },
+          M('Five more minutes. The news keeps saying people are getting sick...'),
+          { who: 'sfx', text: '* A loud crash outside *' },
           M('What was that?', 'shock'),
-          W('Mark... that was the neighbours. That was Mr. Hale\'s house.'),
+          { who: 'wife', expr: 'shock', text: 'Mark... that was the Hales\' house next door.' },
           M('Stay inside. Lock the door. Jake, get behind the couch with your mum. Now.', 'angry'),
+          { who: 'jake', expr: 'scared', text: 'Dad, I am scared.' },
+          M('I know, bud. I will be right back. I promise.'),
         ] },
         { goto: { x: 0, y: 150, r: 26 }, obj: 'Check the front garden', ammo: 36 },
         { talk: [
@@ -31,20 +35,23 @@
         ] },
         { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4 },
         { talk: [
-          M('That is all of them. Okay. Okay. Back to the house.'),
-          M('The door is smashed in. There is... there is blood on the floor.', 'shock'),
-          M('Jake? Answer me, buddy! JAKE!', 'shock'),
-          M('No. No, no, no. Not them. Not my family.', 'grief'),
+          M('That is all of them. Back to the house. Back to my family.'),
+          M('The front door is smashed in. There is blood on the floor.', 'shock'),
+          M('Hey! Answer me! Jake! JAKE!', 'shock'),
+          { who: 'narr', text: 'Mark finds his wife on the kitchen floor. She is gone.' },
+          M('No... no, no, no. Please. Please, not her.', 'grief'),
+          M('I am so sorry. I should never have left you.', 'grief'),
         ] },
-        { goto: { x: 0, y: -40, r: 26, home: true }, obj: 'Search the house', ammo: 24 },
+        { goto: { x: 0, y: -40, r: 26, home: true }, obj: 'Look for Jake', ammo: 24 },
         { talk: [
-          M('They are gone. They are all gone.', 'grief'),
-          M('Whoever did this, whatever did this... I will find every one of them.', 'angry'),
+          M('The back door is open. There are small footprints in the blood, heading into the street.', 'grief'),
+          M('Jake ran. He is eight years old and he ran out into that. There is no way he made it. There is no way.', 'grief'),
+          M('Whoever did this... I will find every one of them.', 'angry'),
         ] },
         { kill: 16, obj: 'Fight your way out of the suburb', rate: 1.0, alive: 6, ammo: 36 },
         { goto: { x: 520, y: 0, r: 30, far: true }, obj: 'Reach the edge of town', ammo: 24 },
         { talk: [
-          M('This is not an accident. Somebody started this.', 'angry'),
+          M('This was not an accident. Somebody started this.', 'angry'),
           M('Ashbury is next on the road out. Someone there knows what is going on. And they are going to tell me.'),
         ] },
         { end: true },
@@ -81,7 +88,7 @@
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
     },
     end() { const o = $('story-obj'); if (o) o.style.display = 'none'; this.S = null; this.pending = null; },
-    talking() { return !!(this.S && ZS.Story.cur); },
+    talking() { return !!(this.S && ZS.Story.busy()); },
 
     // find a walkable spot near (x,y)
     spot(x, y) {
@@ -100,7 +107,8 @@
       const p = g.player;
       if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
       if (st.checkpoint !== false && (st.goto || st.kill)) S.cp = S.i;
-      if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g)); return; }
+      if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
+      if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
       if (st.obj) this.setObj(st.obj);
       if (st.goto) {
         const base = st.goto.far ? { x: p.x, y: p.y } : this.home;
@@ -116,7 +124,7 @@
     },
     update(g, dt) {
       const S = this.S; if (!S || S.done || !S.ready) return;
-      const st = S.ch.steps[S.i]; if (!st || st.talk || st.end) return;
+      const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.end) return;
       const p = g.player; S.t += dt;
       if (st.goto) {
         const d = Math.hypot(p.x - S.target.x, p.y - S.target.y);

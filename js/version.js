@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.30.0';
+  ZS.VERSION = '2.30.1';
   ZS.CHANGELOG = [
+    { v: '2.30.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.30.0', name: 'Behind the scenes', notes: ['Groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.29.0', name: 'Even smarter zombies', notes: ['Zombies now surround you, each taking its own side, instead of queuing up.','Runners dodge bullets that are flying straight at them.','Some zombies learn to walk round mines, barbed wire and spikes, and run from grenades about to land.','In co-op, zombies prefer a badly hurt teammate.'] },
     { v: '2.28.0', name: 'Map bosses', notes: ['Every map now has its own 4 bosses on waves 10, 20, 30 and 40, each with its own zombie model and powers: Pine Hollow, Ashbury, Ground Zero, Sunset Farm, Frostbite Yard and The Undercity.','New attacks include root lines, gas clouds, a meat hook, mines, fire pillars, decoys, a tidal wave, ice walls closing in, and a boss that is invisible until hit.','Every attack shows a warning first. Mid-bosses (waves 5, 15, 25, 35, 45) and the wave 50 finale are unchanged.','Works in co-op.'] },

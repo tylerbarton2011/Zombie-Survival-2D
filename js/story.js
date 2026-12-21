@@ -1,64 +1,114 @@
 /* Story mode (admin preview). Only accounts with admin can see it while it is being built.
-   This file holds the dialogue box and the story screen; the chapters themselves come later. */
+   This file holds the dialogue box, the cutscene overlay (background + characters), the title card and the talk sounds. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
   const $ = (id) => document.getElementById(id);
+  const ART = {
+    mark: (g, e, n) => window.MarkArt.portrait(g, e, n),
+    jake: (g, e, n) => window.StoryCast.jake(g, e, n),
+    wife: (g, e, n) => window.StoryCast.wife(g, e, n),
+  };
 
   const Story = {
     chars: {
-      jake: { name: 'Jake' }, wife: { name: 'Wife' }, sfx: { name: '' },
-      mark: { name: 'Mark', art: (g, e) => window.MarkArt.portrait(g, e), expr: ['neutral', 'angry', 'shock', 'grief', 'smile'] },
+      mark: { name: 'Mark', art: ART.mark, td: true, voice: [105, 150, 'square', 0.045], expr: ['neutral', 'angry', 'shock', 'grief', 'smile'] },
+      jake: { name: 'Jake', art: ART.jake, voice: [420, 560, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
+      wife: { name: 'Wife', art: ART.wife, voice: [250, 330, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
+      narr: { name: '', narr: true }, sfx: { name: '', narr: true },
     },
     allowed() { return !!(ZS.AdminUI && ZS.AdminUI.isAdmin()); },
     syncMenu() { const b = $('btn-story'); if (b) b.hidden = !this.allowed(); },
+    busy() { return !!(this.cur || this.cardOn); },
+
+    // ---------------------------------------------------------------- talk sound: short blips, no real words
+    blip(c) {
+      const A = ZS.Audio; if (!A || !A.ctx || !c || !c.voice) return;
+      const v = c.voice, f = v[0] + Math.random() * (v[1] - v[0]);
+      A.tone(f, 0.055, v[2], v[3], f * (Math.random() < 0.5 ? 0.88 : 1.12));
+    },
 
     // ---------------------------------------------------------------- dialogue box
-    dlg: null, queue: [], cur: null, typed: 0, done: false, onDone: null, timer: 0,
+    dlg: null, scn: null, queue: [], cur: null, typed: 0, done: false, onDone: null, timer: 0, exprs: {}, scene: null, cardOn: false,
     build() {
       if (this.dlg) return;
+      const sc = document.createElement('div'); sc.id = 'story-scene';
+      sc.innerHTML = '<canvas id="ss-cv" width="320" height="180"></canvas><div id="ss-flash"></div><div id="ss-card"><b></b><span></span></div>';
+      document.body.appendChild(sc); this.scn = sc;
       const d = document.createElement('div'); d.id = 'story-dlg';
       d.innerHTML = '<div class="sd-pf"><canvas width="40" height="44"></canvas></div><div class="sd-rt"><div class="sd-nm"></div><div class="sd-tx"><span class="sd-t"></span><u>[E] NEXT &nbsp; [ESC] SKIP</u><i>&#9660;</i></div></div>';
       document.body.appendChild(d); this.dlg = d;
       d.addEventListener('click', () => this.next());
+      sc.addEventListener('click', () => { if (this.cardOn) this.endCard(); });
       window.addEventListener('keydown', (e) => {
-        if (!this.cur) return;
-        if (e.code === 'Escape') { e.preventDefault(); e.stopPropagation(); this.skip(); }
-        else if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') { e.preventDefault(); e.stopPropagation(); this.next(); }
+        if (!this.cur && !this.cardOn) return;
+        const k = e.code === 'Escape' || e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space'; if (!k) return;
+        e.preventDefault(); e.stopPropagation();
+        if (this.cardOn) { this.endCard(); return; }
+        if (e.code === 'Escape') this.skip(); else this.next();
       }, true);
     },
-    // lines: [{ who: 'mark', expr: 'grief', text: '...' }]
-    say(lines, onDone) {
-      this.build(); this.queue = lines.slice(); this.onDone = onDone || null; this.show(this.queue.shift());
+
+    // title card: big text on black, e.g. card('BEFORE THE APOCALYPSE', 'Ashbury suburbs - 6:42 PM', cb)
+    card(title, sub, cb) {
+      this.build(); this.cardOn = true; this.cardCb = cb || null;
+      const sc = this.scn; sc.classList.add('on', 'card'); const c = $('ss-card');
+      c.querySelector('b').textContent = title; c.querySelector('span').textContent = sub || '';
+      c.classList.remove('show'); void c.offsetWidth; c.classList.add('show');
+      clearTimeout(this.cardT); this.cardT = setTimeout(() => this.endCard(), 4600);
+    },
+    endCard() {
+      if (!this.cardOn) return; this.cardOn = false; clearTimeout(this.cardT);
+      this.scn.classList.remove('card'); if (!this.cur) this.scn.classList.remove('on');
+      const f = this.cardCb; this.cardCb = null; if (f) f();
+    },
+
+    // lines: [{ who: 'mark', expr: 'grief', text: '...' }]. opts.scene: 'kitchen' shows a background with the cast behind the box.
+    say(lines, onDone, opts) {
+      this.build(); this.queue = lines.slice(); this.onDone = onDone || null;
+      this.scene = opts && opts.scene ? window.StoryCast[opts.scene] : null; this.exprs = {};
+      this.scn.classList.toggle('on', !!this.scene);
+      this.show(this.queue.shift());
+    },
+    drawScene(speaker) {
+      if (!this.scene) return;
+      window.StoryCast.drawScene($('ss-cv').getContext('2d'), this.scene, speaker, this.exprs, ART);
     },
     show(l) {
       if (!l) { this.close(); return; }
       this.cur = l; this.typed = 0; this.done = false;
       const c = this.chars[l.who] || { name: l.who || '' };
+      if (c.art) this.exprs[l.who] = l.expr || 'neutral';
       this.dlg.querySelector('.sd-nm').textContent = c.name;
+      this.dlg.classList.toggle('narr', !!c.narr);
       const cv = this.dlg.querySelector('canvas'), g = cv.getContext('2d'); g.clearRect(0, 0, 40, 44);
       if (c.art) c.art(g, l.expr || 'neutral');
       this.dlg.querySelector('.sd-pf').style.display = c.art ? '' : 'none';
       this.dlg.classList.add('on'); this.dlg.classList.remove('full');
+      this.drawScene(c.art ? l.who : null);
+      if (l.who === 'sfx' && this.scene) { this.scn.classList.remove('hit'); void this.scn.offsetWidth; this.scn.classList.add('hit'); }
       this.dlg.querySelector('.sd-t').textContent = '';
       clearInterval(this.timer);
       this.timer = setInterval(() => {
         this.typed += 1;
+        const ch = this.cur.text[this.typed - 1];
+        if (ch && ch !== ' ' && this.typed % 2 === 1) this.blip(c);
         this.dlg.querySelector('.sd-t').textContent = this.cur.text.slice(0, this.typed);
         if (this.typed >= this.cur.text.length) { this.finish(); }
-      }, 26);
+      }, 28);
     },
     finish() { clearInterval(this.timer); this.done = true; this.dlg.querySelector('.sd-t').textContent = this.cur.text; this.dlg.classList.add('full'); },
     next() { if (!this.cur) return; if (!this.done) { this.finish(); return; } this.show(this.queue.shift()); },
     skip() { clearInterval(this.timer); this.queue = []; this.close(); },
     close() {
       clearInterval(this.timer); this.cur = null; if (this.dlg) this.dlg.classList.remove('on');
+      if (this.scn && !this.cardOn) this.scn.classList.remove('on');
       const f = this.onDone; this.onDone = null; if (f) f();
     },
 
-    // ---------------------------------------------------------------- admin preview screen
+    // ---------------------------------------------------------------- admin story screen
     open() {
       if (!this.allowed()) return;
-      this.renderChapters(); this.render(); ZS.UI.show('story');
+      this.renderChapters(); ZS.UI.show('story');
     },
     renderChapters() {
       const box = $('story-chapters'); box.innerHTML = ''; const done = ZS.StoryMode.save().done;
@@ -69,39 +119,13 @@
         box.appendChild(b);
       });
     },
-    render() {
-      const list = $('story-chars'); list.innerHTML = '';
-      Object.keys(this.chars).filter((k) => this.chars[k].art).forEach((k) => {
-        const c = this.chars[k], row = document.createElement('div'); row.className = 'st-char';
-        const pf = document.createElement('canvas'); pf.width = 40; pf.height = 44; pf.className = 'st-pf'; c.art(pf.getContext('2d'), 'neutral');
-        const td = document.createElement('canvas'); td.width = 28; td.height = 28; td.className = 'st-td';
-        const info = document.createElement('div'); info.className = 'st-info';
-        info.innerHTML = '<b>' + c.name.toUpperCase() + '</b><span>Click an expression to hear him say it.</span>';
-        const ex = document.createElement('div'); ex.className = 'st-ex';
-        (c.expr || []).forEach((e) => {
-          const b = document.createElement('button'); b.className = 'btn sm'; b.textContent = e;
-          b.addEventListener('click', () => { pf.getContext('2d').clearRect(0, 0, 40, 44); c.art(pf.getContext('2d'), e); this.say([{ who: k, expr: e, text: this.sample[e] || '...' }]); });
-          ex.appendChild(b);
-        });
-        info.appendChild(ex); row.appendChild(pf); row.appendChild(td); row.appendChild(info); list.appendChild(row);
-        let f = 0; clearInterval(this.walk);
-        this.walk = setInterval(() => { if (!document.body.contains(td)) return; f = (f + 1) % 3; const g = td.getContext('2d'); window.MarkArt.topdown(g, [0, 1, 0, 2][f % 4] === undefined ? 0 : [0, 1, 2][f]); }, 220);
-        window.MarkArt.topdown(td.getContext('2d'), 0);
-      });
-    },
-    sample: {
-      neutral: 'This is a test line. Neutral face.',
-      angry: 'This is a test line. Angry face.',
-      shock: 'This is a test line. Shocked face.',
-      grief: 'This is a test line. Grieving face.',
-      smile: 'This is a test line. Smiling face.',
-    },
     demo() {
-      this.say([
-        { who: 'mark', expr: 'neutral', text: 'This is what the dialogue box looks like. Press E for the next line.' },
-        { who: 'mark', expr: 'smile', text: 'The text types out one letter at a time. Press E to show it all at once.' },
-        { who: 'mark', expr: 'neutral', text: 'Press Escape to skip the whole conversation.' },
-      ]);
+      this.card('BEFORE THE APOCALYPSE', 'Ashbury suburbs - 6:42 PM', () => this.say([
+        { who: 'narr', text: 'This is the cutscene test.' },
+        { who: 'jake', expr: 'smile', text: 'Hi! I have a McChicken.' },
+        { who: 'wife', expr: 'smile', text: 'Eat it slowly, sweetheart.' },
+        { who: 'mark', expr: 'neutral', text: 'Press E for the next line, Esc to skip.' },
+      ], null, { scene: 'kitchen' }));
     },
   };
   ZS.Story = Story;

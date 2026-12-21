@@ -12,12 +12,12 @@ window.MarkArt = (function () {
   }
   const SKIN = '#e6b08c', SKIN_D = '#c98f6c', SKIN_DD = '#a8725a', HAIR = '#3b2a1f', HAIR_L = '#5a4030';
 
-  function portrait(g, expr) {
+  function portrait(g, expr, nobg) {
     expr = expr || 'neutral';
     // sky behind (dusk, like the prologue street)
     const gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, '#5a6ab8'); gr.addColorStop(0.7, '#c88a6a'); gr.addColorStop(1, '#8a5a4a');
-    g.fillStyle = gr; g.fillRect(0, 0, 40, 44);
-    px(g, '#3a3a5a', 0, 30, 6, 14); px(g, '#3a3a5a', 34, 26, 6, 18); px(g, '#2a2a46', 2, 27, 3, 3); px(g, '#ffd870', 3, 33, 1, 1); px(g, '#ffd870', 36, 30, 1, 1); // house silhouettes + lit windows
+    if (!nobg) { g.fillStyle = gr; g.fillRect(0, 0, 40, 44);
+    px(g, '#3a3a5a', 0, 30, 6, 14); px(g, '#3a3a5a', 34, 26, 6, 18); px(g, '#2a2a46', 2, 27, 3, 3); px(g, '#ffd870', 3, 33, 1, 1); px(g, '#ffd870', 36, 30, 1, 1); } // house silhouettes + lit windows
     // shoulders: red plaid flannel over a grey tee
     ell(g, '#8a2a2a', 20, 46, 17, 13); 
     for (let x = 4; x < 38; x += 4) px(g, '#5e1a1a', x, 34, 1, 10);

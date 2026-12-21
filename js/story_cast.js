@@ -1,0 +1,143 @@
+/* Story mode cast and scenes: Jake and the wife (40x44 pixel portraits, same style as Mark) and the kitchen background for the opening cutscene. */
+window.StoryCast = (function () {
+  const px = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w || 1, h || 1); };
+  function ell(g, col, cx, cy, rx, ry, clip) {
+    g.fillStyle = col;
+    for (let y = Math.ceil(cy - ry); y <= Math.floor(cy + ry); y++) {
+      if (clip && !clip(y)) continue;
+      const k = 1 - ((y - cy) * (y - cy)) / (ry * ry); if (k < 0) continue;
+      const h = Math.round(rx * Math.sqrt(k)); g.fillRect(Math.round(cx - h), y, h * 2, 1);
+    }
+  }
+  function bgFill(g) {
+    const gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, '#c9a66b'); gr.addColorStop(1, '#a8844f');
+    g.fillStyle = gr; g.fillRect(0, 0, 40, 44);
+  }
+  // eyes, brows and mouth shared by the kids and the wife. o = { lx, rx, ey, ew, eh, brow, iris, skinD, mouthY, lip }
+  function face(g, o, expr) {
+    const sad = expr === 'grief' || expr === 'scared', up = expr === 'shock' || expr === 'scared';
+    const by = o.ey - 3 - (up ? 2 : 0) - (expr === 'smile' ? 1 : 0);
+    [[o.lx, 0], [o.rx, 1]].forEach(([x, r]) => {
+      if (sad) { px(g, o.brow, r ? x : x + 2, by, 2, 1); px(g, o.brow, r ? x + 2 : x, by + 1, 2, 1); } else px(g, o.brow, x, by, o.ew, 1);
+      const h = up ? o.eh + 1 : o.eh;
+      px(g, '#f6f2ec', x, o.ey, o.ew, h); px(g, o.iris, x + (up ? 1 : 1), o.ey, up ? 2 : 2, up ? h - 1 : h);
+      px(g, '#fff', x + 1, o.ey, 1, 1);
+      if (expr === 'grief' || expr === 'scared') { px(g, '#8ab0e8', x + (r ? o.ew - 1 : 0), o.ey + h + 1, 1, 3); px(g, '#c0d8ff', x + (r ? o.ew - 1 : 0), o.ey + h + 1, 1, 1); }
+      if (expr === 'smile') px(g, o.skinD, x, o.ey + h, o.ew, 1); // cheeks lift under the eyes
+    });
+    const my = o.mouthY, mx = 17;
+    if (expr === 'smile') { // wide, centred smile: raised corners, a row of teeth, a curved lower lip
+      px(g, o.lip, 15, my - 1, 1, 1); px(g, o.lip, 24, my - 1, 1, 1);
+      px(g, o.lip, 16, my, 8, 1); px(g, '#f6f2ec', 17, my + 1, 6, 1); px(g, o.lip, 17, my + 2, 6, 1); px(g, o.skinD, 18, my + 3, 4, 1); }
+    else if (expr === 'shock' || expr === 'scared') { px(g, '#5a2a2a', mx + 1, my, 4, 3); px(g, '#f6f2ec', mx + 1, my, 4, 1); }
+    else if (expr === 'grief') { px(g, o.lip, mx, my, 6, 1); px(g, o.lip, mx - 1, my + 1, 1, 1); px(g, o.lip, mx + 6, my + 1, 1, 1); }
+    else { px(g, o.lip, mx, my, 6, 1); }
+  }
+
+  // ---------------------------------------------------------------- Jake (a boy of about eight)
+  function jake(g, expr, nobg) {
+    expr = expr || 'neutral';
+    if (!nobg) bgFill(g);
+    const SK = '#f0bf9a', SD = '#d29a76', HR = '#7a5a34', HL = '#a07c48';
+    ell(g, '#3f8a54', 20, 47, 14, 12); px(g, '#2f6a40', 8, 36, 24, 1); // green dino tee
+    px(g, '#f6f2ec', 16, 40, 2, 2); px(g, '#f6f2ec', 21, 39, 2, 2); px(g, '#f6f2ec', 25, 41, 2, 2); // spikes print
+    px(g, SD, 16, 31, 8, 5);
+    ell(g, SD, 8.5, 22, 1.8, 3); ell(g, SD, 31.5, 22, 1.8, 3);
+    ell(g, SK, 20, 21, 11, 11.5);
+    px(g, SD, 12, 28, 16, 1);
+    ell(g, HR, 20, 12.5, 11.5, 7); px(g, HR, 8, 13, 3, 7); px(g, HR, 29, 13, 3, 7);
+    ell(g, SK, 20, 19, 9, 4.2, (y) => y >= 15);
+    [12, 14, 17, 21, 24, 27].forEach((x, i) => px(g, HR, x, 15 + (i % 2), 2, 1 + (i % 3 === 0 ? 1 : 0)));
+    px(g, HL, 14, 8, 5, 1); px(g, HL, 23, 9, 4, 1); px(g, HR, 19, 4, 3, 2); px(g, HR, 24, 5, 2, 2); // messy tuft
+    px(g, '#f2a090', 11, 26, 3, 2); px(g, '#f2a090', 26, 26, 3, 2); // cheeks
+    face(g, { lx: 12, rx: 24, ey: 21, ew: 4, eh: 3, brow: HR, iris: '#3a5a8a', skinD: SD, mouthY: 29, lip: '#9a4a44' }, expr);
+    px(g, SD, 19, 24, 2, 3); px(g, '#f8d4b8', 20, 24, 1, 1);
+    if (expr === 'smile') { px(g, '#c8a04a', 18, 31, 4, 1); px(g, '#c8a04a', 20, 32, 1, 1); } // a crumb of burger
+  }
+
+  // ---------------------------------------------------------------- the wife
+  function wife(g, expr, nobg) {
+    expr = expr || 'neutral';
+    if (!nobg) bgFill(g);
+    const SK = '#efc0a0', SD = '#d09c7c', HR = '#4a2418', HL = '#6e3a28';
+    px(g, HR, 6, 12, 28, 30); px(g, HR, 5, 20, 2, 22); px(g, HR, 33, 20, 2, 22); // long hair behind
+    ell(g, '#2f7a82', 20, 48, 17, 14); px(g, '#e8dcc4', 12, 36, 16, 8); px(g, '#d0c4aa', 12, 36, 16, 1); // teal cardigan over cream top
+    px(g, '#245f66', 11, 35, 2, 9); px(g, '#245f66', 27, 35, 2, 9);
+    px(g, SD, 16, 30, 8, 6);
+    px(g, '#d8b060', 18, 36, 4, 1); px(g, '#d8b060', 20, 37, 1, 1); // little necklace
+    ell(g, SK, 20, 20, 9.5, 11);
+    ell(g, SD, 20, 28, 7, 3, (y) => y >= 28);
+    ell(g, HR, 20, 11, 11, 7.5); px(g, HR, 8, 12, 3, 15); px(g, HR, 29, 12, 3, 15); // fringe + sides
+    ell(g, SK, 20, 17, 8, 4, (y) => y >= 14);
+    px(g, HL, 14, 8, 6, 1); px(g, HL, 22, 9, 4, 1);
+    for (let y = 14; y < 24; y++) { px(g, HR, 11, y, 1, 1); px(g, HR, 28, y, 1, 1); }
+    face(g, { lx: 13, rx: 24, ey: 20, ew: 4, eh: 2, brow: '#3a1a12', iris: '#5a3a24', skinD: SD, mouthY: 28, lip: '#b0504a' }, expr);
+    px(g, '#3a1a12', 13, 19, 4, 1); px(g, '#3a1a12', 24, 19, 4, 1); // lashes
+    px(g, SD, 19, 23, 2, 3); px(g, '#f8d8c0', 20, 23, 1, 1);
+    px(g, '#e88a80', 12, 25, 3, 1); px(g, '#e88a80', 26, 25, 3, 1);
+  }
+
+  // ---------------------------------------------------------------- kitchen background (320x180)
+  function kitchen() {
+    const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
+    // wall
+    g.fillStyle = '#c9a66b'; g.fillRect(0, 0, 320, 130);
+    for (let x = 0; x < 320; x += 8) px(g, '#bf9a60', x, 0, 2, 130);
+    px(g, '#7a5236', 0, 112, 320, 18); px(g, '#8a6240', 0, 112, 320, 2); // wainscot
+    // floor
+    g.fillStyle = '#6b4a32'; g.fillRect(0, 130, 320, 50);
+    for (let y = 132; y < 180; y += 8) px(g, '#5a3c28', 0, y, 320, 1);
+    for (let x = 0; x < 320; x += 24) for (let y = 130; y < 180; y += 16) px(g, '#5a3c28', x + ((y / 16) % 2) * 12, y, 1, 8);
+    // window with dusk sky
+    px(g, '#e8e0cc', 114, 16, 92, 70);
+    const sk = g.createLinearGradient(0, 20, 0, 82); sk.addColorStop(0, '#4a5aa8'); sk.addColorStop(0.65, '#d08a68'); sk.addColorStop(1, '#8a5a4a');
+    g.fillStyle = sk; g.fillRect(118, 20, 84, 62);
+    px(g, '#30304e', 118, 60, 14, 22); px(g, '#26263e', 140, 52, 18, 30); px(g, '#30304e', 166, 62, 16, 20); px(g, '#26263e', 186, 56, 16, 26);
+    px(g, '#ffd870', 122, 66, 2, 2); px(g, '#ffd870', 146, 60, 2, 2); px(g, '#ffd870', 150, 68, 2, 2); px(g, '#ffd870', 172, 70, 2, 2); px(g, '#ffd870', 192, 64, 2, 2);
+    px(g, '#e8e0cc', 158, 20, 4, 62); px(g, '#e8e0cc', 118, 50, 84, 3); px(g, '#d8d0bc', 112, 84, 96, 4);
+    px(g, '#a8453a', 106, 12, 10, 76); px(g, '#8a362e', 110, 12, 2, 76); px(g, '#a8453a', 204, 12, 10, 76); px(g, '#8a362e', 208, 12, 2, 76); px(g, '#7a2e28', 104, 10, 112, 4);
+    // fridge
+    px(g, '#000', 6, 24, 40, 104); px(g, '#dcdcdc', 8, 26, 36, 100); px(g, '#bcbcbc', 8, 62, 36, 2); px(g, '#9a9a9a', 38, 34, 2, 20); px(g, '#9a9a9a', 38, 70, 2, 24);
+    px(g, '#e85a5a', 14, 34, 3, 3); px(g, '#5a8ae8', 20, 38, 3, 3); px(g, '#f1c40f', 26, 33, 3, 3);
+    px(g, '#f6f2ec', 14, 44, 16, 12); px(g, '#3f8a54', 17, 47, 6, 5); px(g, '#e85a5a', 24, 49, 3, 3); // child drawing of a dinosaur
+    // counter + cabinet + tv with the news on
+    px(g, '#7a5236', 244, 14, 70, 34); px(g, '#5a3c28', 278, 14, 1, 34); px(g, '#c8a060', 272, 28, 3, 6); px(g, '#c8a060', 282, 28, 3, 6);
+    px(g, '#bdbdbd', 238, 96, 82, 4); px(g, '#8a6240', 240, 100, 78, 14);
+    px(g, '#000', 262, 56, 44, 34); px(g, '#2a3a5a', 264, 58, 40, 30); px(g, '#c0392b', 264, 78, 40, 6); px(g, '#f6f2ec', 267, 80, 18, 2); px(g, '#f6f2ec', 267, 62, 14, 10); px(g, '#e0e0e0', 285, 62, 16, 2); px(g, '#e0e0e0', 285, 67, 12, 2);
+    px(g, '#3a3a3a', 280, 90, 12, 6);
+    px(g, '#3a3a3a', 244, 84, 10, 12); px(g, '#c0392b', 246, 86, 3, 3); // kettle
+    // clock + hanging lamp
+    ell(g, '#f6f2ec', 76, 32, 9, 9); ell(g, '#2a2a2a', 76, 32, 9, 9, (y) => false); px(g, '#2a2a2a', 76, 26, 1, 7); px(g, '#2a2a2a', 76, 32, 5, 1); px(g, '#2a2a2a', 66, 31, 1, 3); px(g, '#2a2a2a', 86, 31, 1, 3);
+    px(g, '#2a2a2a', 160, 0, 1, 10); px(g, '#e8b030', 150, 10, 21, 6); px(g, '#f7d060', 152, 10, 17, 2);
+    g.fillStyle = 'rgba(255,214,110,0.13)'; g.beginPath(); g.moveTo(152, 16); g.lineTo(168, 16); g.lineTo(240, 150); g.lineTo(80, 150); g.closePath(); g.fill();
+    return c;
+  }
+  function tableFront(g, t) {
+    px(g, '#000', 0, 138, 320, 3); px(g, '#8a5a36', 0, 140, 320, 12); px(g, '#a8744a', 0, 140, 320, 2); px(g, '#6a4226', 0, 152, 320, 28); px(g, '#5a361e', 0, 152, 320, 1);
+    px(g, '#c0392b', 20, 142, 280, 3); // red runner cloth
+    // plates, a McChicken box in front of Jake, drinks
+    [[56, 'plate'], [236, 'plate']].forEach(([x]) => { ell(g, '#f6f2ec', x, 145, 14, 3); ell(g, '#d8d2c6', x, 146, 9, 2); });
+    px(g, '#d8362a', 138, 138, 24, 9); px(g, '#f1c40f', 138, 138, 24, 2); px(g, '#f1c40f', 148, 141, 4, 4); px(g, '#a02a20', 138, 146, 24, 1); // burger box
+    px(g, '#f1c40f', 168, 139, 2, 6); px(g, '#f1c40f', 171, 140, 2, 5); px(g, '#f1c40f', 174, 138, 2, 7); // fries
+    px(g, '#a8d0f0', 100, 136, 5, 8); px(g, '#a8d0f0', 276, 136, 5, 8); // glasses
+  }
+  const KITCHEN = { id: 'kitchen', cast: { wife: { x: 84, s: 1.25 }, jake: { x: 160, s: 1.0, y: 2 }, mark: { x: 240, s: 1.25 } }, order: ['wife', 'jake', 'mark'] };
+  let bgCache = null;
+  function drawScene(g, scene, speaker, exprs, art) {
+    if (!bgCache) bgCache = kitchen();
+    g.clearRect(0, 0, 320, 180); g.drawImage(bgCache, 0, 0);
+    const tmp = document.createElement('canvas'); tmp.width = 40; tmp.height = 44; const tg = tmp.getContext('2d');
+    scene.order.forEach((id) => {
+      if (!scene.cast[id] || (scene.hide && scene.hide[id])) return;
+      const sc = scene.cast[id]; tg.clearRect(0, 0, 40, 44); tg.globalCompositeOperation = 'source-over';
+      art[id](tg, exprs[id] || 'neutral', true);
+      if (speaker && speaker !== id) { tg.globalCompositeOperation = 'source-atop'; tg.fillStyle = 'rgba(25,18,40,0.5)'; tg.fillRect(0, 0, 40, 44); }
+      const w = 40 * sc.s, h = 44 * sc.s;
+      g.imageSmoothingEnabled = false;
+      g.drawImage(tmp, Math.round(sc.x - w / 2), Math.round(122 + (sc.y || 0) - h), Math.round(w), Math.round(h));
+    });
+    g.save(); g.translate(0, -24); tableFront(g); g.restore();
+    const v = g.createRadialGradient(160, 90, 60, 160, 90, 220); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,6,20,0.45)'); g.fillStyle = v; g.fillRect(0, 0, 320, 180);
+  }
+  return { jake, wife, kitchen: KITCHEN, drawScene };
+})();

@@ -570,3 +570,20 @@ body.hud-xl #hud-left, body.hud-xl #hud-right, body.hud-xl #ammo-box, body.hud-x
 .st-ch em { font-style: normal; font-size: 12px; letter-spacing: 2px; color: var(--gold); }
 .st-ch.locked { opacity: 0.45; }
 #story-obj { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); background: rgba(20,29,23,0.9); border: 3px solid #000; outline: 2px solid var(--edge); padding: 8px 16px; font-weight: bold; letter-spacing: 2px; font-size: 14px; color: var(--gold); text-shadow: 2px 2px 0 #000; display: none; z-index: 5; pointer-events: none; }
+#story-scene { position: fixed; inset: 0; background: #000; z-index: 55; display: none; }
+#story-scene.on { display: block; }
+#story-scene canvas { width: 100%; height: 100%; image-rendering: pixelated; object-fit: cover; display: block; }
+#story-scene.card canvas { opacity: 0; }
+#story-scene.hit canvas { animation: ssh .5s; }
+#ss-flash { position: absolute; inset: 0; background: #c0392b; opacity: 0; pointer-events: none; }
+#story-scene.hit #ss-flash { animation: ssf .5s; }
+@keyframes ssh { 10% { transform: translate(-8px, 4px); } 30% { transform: translate(7px, -5px); } 50% { transform: translate(-5px, 3px); } 70% { transform: translate(4px, -2px); } }
+@keyframes ssf { 0% { opacity: .55; } 100% { opacity: 0; } }
+#ss-card { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; padding: 0 24px; }
+#story-scene.card #ss-card { display: flex; }
+#ss-card b { font-size: clamp(22px, 4.4vw, 48px); letter-spacing: 10px; color: var(--text); text-shadow: 3px 3px 0 #000; }
+#ss-card span { font-size: clamp(12px, 1.8vw, 18px); letter-spacing: 5px; color: var(--dim); text-transform: uppercase; }
+#ss-card.show b, #ss-card.show span { animation: ssc 4.6s both; }
+@keyframes ssc { 0% { opacity: 0; } 18% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
+#story-dlg.narr .sd-tx { font-style: italic; color: var(--dim); font-weight: normal; }
+#story-dlg.narr .sd-nm { display: none; }
