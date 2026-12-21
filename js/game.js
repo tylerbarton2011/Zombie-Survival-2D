@@ -52,7 +52,8 @@
       for (let i = 0; i < this.players.length; i++) {
         const q = this.players[i];
         if (q.dead) continue;
-        const d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y);
+        let d = (q.x - x) * (q.x - x) + (q.y - y) * (q.y - y);
+        if (ZS.SmartAI !== false && this.players.length > 1 && q.hp < q.maxHp * 0.35) d *= 0.45; // go for the wounded teammate
         if (d < bd) { bd = d; best = q; }
       }
       return best;

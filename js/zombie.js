@@ -23,7 +23,7 @@
       this.avoidT = 0; this.avoidSign = 1; this.stuckT = 0; this.lx = x; this.ly = y;
       // Smarter movement: some zombies circle round to flank, all of the ordinary ones look ahead for walls and spread out.
       this.flank = (type === 'walker' || type === 'runner' || type === 'crawler') && Math.random() < 0.4 ? (Math.random() < 0.5 ? -1 : 1) : 0;
-      this.sT = Math.random() * 0.15; this.sOff = 0; this.sCur = 0; this.sSide = Math.random() < 0.5 ? -1 : 1; this.sHold = 0; this.rx = 0; this.ry = 0;
+      this.sT = Math.random() * 0.15; this.sOff = 0; this.sCur = 0; this.sSide = Math.random() < 0.5 ? -1 : 1; this.sHold = 0; this.rx = 0; this.ry = 0; this.slot = (this.id * 2.399963) % 6.283; this.dodgeT = U.rand(0, 1); this.dodgeUntil = 0; this.dodgeV = [0, 0]; this.wary = Math.random() < 0.4; // wary ones learn to avoid mines, wire and grenades
       this.groanT = U.rand(2, 8); this.lunge = 0; this.dead = false;
       this.armor = !!d.armor; this.rageT = 0; this.scT = U.rand(3, 6); this.lp = null; this.lpCd = U.rand(1.5, 3.5);
       this.stunT = 0; this.forceGib = false; this.isZombie = true; this.hitS = null; this.slowT = 0; this.slowMul = 1; this.trapT = 0;
@@ -33,7 +33,7 @@
 
     // Smarter walking: look ahead for walls and curve round them (keeping to one side so it does not dither),
     // flankers swing out to one side while far away and close in as they get near, and neighbours push each other apart.
-    smart(ux, uy, d, dt) {
+    smart(ux, uy, d, dt, game, p) {
       const W = ZS.World, x = this.x, y = this.y;
       this.sT -= dt;
       if (this.sT <= 0) {
@@ -55,6 +55,28 @@
       this.sCur += (this.sOff - this.sCur) * Math.min(1, dt * 7);
       let vx = ux, vy = uy;
       if (Math.abs(this.sCur) > 0.01) { const c = Math.cos(this.sCur), sn = Math.sin(this.sCur); vx = ux * c - uy * sn; vy = ux * sn + uy * c; }
+      if (game && p) {
+        // Surround: each zombie closes in on its own spot around the target (spread evenly), so they ring you instead of queuing.
+        if (d < 150 && d > 26) {
+          const sx = p.x + Math.cos(this.slot) * 24 - x, sy = p.y + Math.sin(this.slot) * 24 - y, sl = Math.hypot(sx, sy) || 1, k = Math.min(0.65, (150 - d) / 150 + 0.15);
+          vx = vx * (1 - k) + (sx / sl) * k; vy = vy * (1 - k) + (sy / sl) * k;
+        }
+        // Learn the danger: walk round armed mines, barbed wire and spikes, and run from a grenade about to land.
+        const ms = this.wary ? game.mines : []; for (let i = 0; i < ms.length; i++) { const m = ms[i]; if (!m.armed) continue; const dd = Math.hypot(x - m.x, y - m.y); if (dd < 36 && dd > 0.1) { vx += ((x - m.x) / dd) * 1.3; vy += ((y - m.y) / dd) * 1.3; } }
+        const ts = this.wary ? game.traps : []; for (let i = 0; i < ts.length; i++) { const t = ts[i]; if (t.k !== 'wire' && t.k !== 'spike') continue; const dd = Math.hypot(x - t.x, y - t.y); if (dd < 28 && dd > 0.1) { vx += ((x - t.x) / dd) * 0.9; vy += ((y - t.y) / dd) * 0.9; } }
+        const gs = this.wary ? game.grenades : []; for (let i = 0; i < gs.length; i++) { const g = gs[i]; if (g.tx === undefined) continue; const dd = Math.hypot(x - g.tx, y - g.ty); if (dd < 75 && dd > 0.1) { vx += ((x - g.tx) / dd) * 1.8; vy += ((y - g.ty) / dd) * 1.8; } }
+        // Runners dodge: when a bullet is flying straight at them they sidestep with a burst of speed.
+        this.dodgeT -= dt;
+        if (this.type === 'runner' && this.dodgeT <= 0 && d > 40) {
+          const bs = game.bullets;
+          for (let i = 0; i < bs.length; i++) {
+            const b = bs[i], rx = x - b.x, ry = y - b.y, dist = Math.hypot(rx, ry), sp = Math.hypot(b.vx, b.vy) || 1;
+            if (dist > 90 || (rx * b.vx + ry * b.vy) / (dist * sp) < 0.97) continue;
+            const side = Math.random() < 0.5 ? -1 : 1; this.dodgeV = [(-b.vy / sp) * side, (b.vx / sp) * side]; this.dodgeUntil = 0.22; this.dodgeT = 1.4; this.lunge = 0.25; break;
+          }
+        }
+        if (this.dodgeUntil > 0) { this.dodgeUntil -= dt; vx += this.dodgeV[0] * 2.2; vy += this.dodgeV[1] * 2.2; }
+      }
       vx += this.rx * 0.7; vy += this.ry * 0.7; // spread out instead of walking in a conga line
       const l = Math.hypot(vx, vy) || 1;
       return [vx / l, vy / l];
@@ -111,7 +133,7 @@
         speedMul = 0.7 + 0.6 * Math.max(0, Math.sin(this.anim * 0.45));
       }
 
-      if (!base && ZS.SmartAI !== false && SMART[this.type] && !this.boss && !this.lp && speedMul > 0) { const m = this.smart(ux, uy, d, dt); ux = m[0]; uy = m[1]; }
+      if (!base && ZS.SmartAI !== false && SMART[this.type] && !this.boss && !this.lp && speedMul > 0) { const m = this.smart(ux, uy, d, dt, game, p); ux = m[0]; uy = m[1]; }
 
       if (this.avoidT > 0) {
         this.avoidT -= dt;
