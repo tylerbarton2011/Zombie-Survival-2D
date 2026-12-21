@@ -56,7 +56,7 @@
     // Game-over saves go one after another so two of them never rewrite the same account at the same moment.
     q: Promise.resolve(),
     seq(fn) { const r = this.q.then(fn, fn); this.q = r.catch(() => {}); return r; },
-    runStart() { const G = ZS.Game; G.runId = ''; if (!this.user || G.sandbox || G.mp || G.mode === 'base') return; const tk = this.user.token; this.call('POST', { action: 'run_start', token: tk }).then((j) => { if (j && j.ok) G.runId = j.id; }).catch(() => {}); },
+    runStart() { const G = ZS.Game; G.runId = ''; if (!this.user || G.sandbox || G.story || G.mp || G.mode === 'base') return; const tk = this.user.token; this.call('POST', { action: 'run_start', token: tk }).then((j) => { if (j && j.ok) G.runId = j.id; }).catch(() => {}); },
     addStats(add) { return this.user ? this.seq(() => this.call('POST', { action: 'stats_add', token: this.user.token, add })) : Promise.resolve({ ok: false }); },
     async submit(map, score, wave, extra) {
       if (!this.user) return { ok: false, error: 'guest' };

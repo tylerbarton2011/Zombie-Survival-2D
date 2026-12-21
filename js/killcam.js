@@ -24,7 +24,7 @@
   };
 
   Game.clearReplay = function () { this.replayFrames = []; this._recT = 0; };
-  Game.canReplay = function () { return !this.sandbox && this.replayFrames.length >= 12; };
+  Game.canReplay = function () { return !this.sandbox && !this.story && this.replayFrames.length >= 12; };
 
   Game.startReplay = function () {
     if (!this.canReplay() || this.state !== 'gameover') return;

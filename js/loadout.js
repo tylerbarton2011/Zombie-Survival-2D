@@ -50,7 +50,7 @@
     },
     // Called from Game.newGame for solo survival runs.
     applyStart(g, p) {
-      if (g.sandbox || g.daily || g.mp || g.mode === 'base') return;
+      if (g.sandbox || g.story || g.daily || g.mp || g.mode === 'base') return;
       const id = this.ld.start; if (!id || id === 'pistol' || !this.ld.owned[id] || !C.WEAPONS[id]) return;
       p.owned[id] = true; if (C.WEAPON_ORDER.indexOf(id) < 0) p.extra = id; // Loadout-only guns get their own key: 0
       p.setWeapon(id); g.ldStart = id;

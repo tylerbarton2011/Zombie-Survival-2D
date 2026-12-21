@@ -25,7 +25,7 @@
       ACTIONS.forEach((a) => { const k = this.key(a.id); if (k !== a.def) this.rev[k] = a.def; });
       ACTIONS.forEach((a) => { if (this.key(a.id) !== a.def && !(a.def in this.rev)) this.off[a.def] = true; });
     },
-    active() { const g = ZS.Game; return g && g.state !== 'menu' && g.mode !== 'base' && !g.sandbox; },
+    active() { const g = ZS.Game; return g && g.state !== 'menu' && g.mode !== 'base' && !g.sandbox && !g.story; },
     map(code) {
       if (!this.active()) return code;
       if (code in this.rev) return this.rev[code];

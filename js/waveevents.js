@@ -10,7 +10,7 @@
   const TEXT = { meteor: 'Meteors are falling. Stay out of the red rings!', supply: 'A supply crate is dropping nearby.', moon: 'Zombies are faster, but they drop more coins.' };
   const E = {
     NAMES, TEXT, cur: null, t: 0, next: 0, meteors: [], craters: [], crate: null, mod: null,
-    enabled(g) { return g.mode !== 'base' && !g.sandbox && !g.daily && !g.mp; },
+    enabled(g) { return g.mode !== 'base' && !g.sandbox && !g.story && !g.daily && !g.mp; },
     reset(g) { if (this.mod) { g.mods.speed /= this.mod.speed; g.mods.coins /= this.mod.coins; } this.cur = null; this.meteors = []; this.craters = []; this.crate = null; this.mod = null; this.tag(''); },
     tag(txt) {
       let el = document.getElementById('evtag');

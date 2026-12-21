@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.30.0 - Story mode groundwork (admin accounts only)
+
+Story mode engine (dialogue box, chapters with talk / go-to / kill steps, checkpoints, saved progress) and Chapter 1 are in the game, but the menu button only appears for admin accounts. Not shown in the public update notes.
+
 ## v2.29.0 - Even smarter zombies
 Surround spots, runner bullet-dodging, wary zombies that avoid mines, wire, spikes and grenades, and co-op targeting of badly hurt players. Not applied to bosses or Base Defence.
 

@@ -8,7 +8,7 @@
 
     reset() { this.type = 'none'; this.flash = 0; this.strikes = 0; this.seen = 0; },
     roll(g, n) { // returns a short line for the wave banner, or ''
-      if (g.mode === 'base' || g.sandbox) return '';
+      if (g.mode === 'base' || g.sandbox || g.story) return '';
       this.type = 'none';
       if (n >= 2) { const r = Math.random(); this.type = r < 0.10 ? 'storm' : r < 0.30 ? 'rain' : r < 0.42 ? 'fog' : 'none'; }
       this.lightIn = U.rand(3, 7);

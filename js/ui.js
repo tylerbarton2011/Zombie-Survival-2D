@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
 
   const UI = {
-    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'loadout', 'keys', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
+    screens: ['menu', 'modes', 'mp', 'lobby', 'account', 'profile', 'board', 'ach', 'ideas', 'settings', 'maps', 'builds', 'howto', 'controls', 'loadout', 'keys', 'story', 'story-end', 'pause', 'shop', 'gameover'], current: 'menu', selected: 'medium', selectedMap: 'forest',
     cache: {}, bannerTimer: null,
 
     init() {
@@ -26,6 +26,7 @@
       on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
       on('btn-settings', () => { this.setFrom = 'menu'; ZS.Settings.render(); this.show('settings'); });
+      on('btn-story', () => ZS.Story.open()); on('btn-story-back', () => { ZS.Story.skip(); this.show('menu'); }); on('btn-story-demo', () => ZS.Story.demo()); on('btn-se-menu', () => { ZS.Game.toMenu(); });
       on('btn-rebind', () => { this.renderKeys(); this.show('keys'); });
       on('btn-keys-back', () => { ZS.Keys.capturing = null; this.show('settings'); });
       on('key-reset', () => { ZS.Keys.reset(); $('key-msg').textContent = 'Keys reset to the defaults.'; });
@@ -485,9 +486,9 @@
       { const t = G.mp && p.dead && G.state === 'playing' ? G.specTarget() : null, sp = $('spec'), show = !!t;
         if (c.spec !== (show ? t.name || 'Teammate' : '')) { c.spec = show ? t.name || 'Teammate' : ''; sp.style.display = show ? 'block' : 'none'; $('spec-name').textContent = c.spec; }
         $('spec-keys').style.display = show && G.specTargets().length > 1 ? '' : 'none'; }
-      set('stat-wave', G.sandbox ? 'SANDBOX' : 'WAVE ' + G.wave);
-      set('stat-score', G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
-      set('stat-coins', G.sandbox ? '$ UNLIMITED' : '$ ' + G.coins);
+      set('stat-wave', G.story ? 'STORY' : G.sandbox ? 'SANDBOX' : 'WAVE ' + G.wave);
+      set('stat-score', G.story ? 'CHAPTER ' + (ZS.StoryMode.S ? ZS.StoryMode.S.ch.id : '') : G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
+      set('stat-coins', G.story ? '' : G.sandbox ? '$ UNLIMITED' : '$ ' + G.coins);
       const left = G.zombies.length + G.spawnQueue.length;
       set('stat-left', 'ZOMBIES ' + left);
 

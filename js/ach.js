@@ -40,7 +40,7 @@
     unlocked() { return Object.assign({}, ZS.Online.data().ach || {}); },
     has(id) { return !!this.unlocked()[id] || !!this.pending[id]; },
     unlock(id) {
-      if (!BY[id] || this.has(id) || (ZS.Game && ZS.Game.sandbox)) return;
+      if (!BY[id] || this.has(id) || (ZS.Game && (ZS.Game.sandbox || ZS.Game.story))) return;
       this.pending[id] = 1;
       ZS.UI.toast('ACHIEVEMENT UNLOCKED: ' + BY[id].n, null, 4500);
       ZS.Audio.play('ready');
@@ -53,7 +53,7 @@
     },
     // Called every frame from the main loop.
     tick(g, dt) {
-      if (g.sandbox || (g.state !== 'playing' && g.state !== 'paused')) return;
+      if (g.sandbox || g.story || (g.state !== 'playing' && g.state !== 'paused')) return;
       this.t -= dt; if (this.t > 0) return; this.t = 0.4;
       const k = g.stats ? g.stats.kills : 0;
       if (k >= 1) this.unlock('first_blood');
@@ -95,7 +95,7 @@
     },
     // Lifetime kills are added once per match, when it ends.
     matchEnd(g) {
-      if (g.sandbox || this.matchSaved || !g.stats) return; this.matchSaved = true;
+      if (g.sandbox || g.story || this.matchSaved || !g.stats) return; this.matchSaved = true;
       if (g.stats.kills > 0) ZS.Online.save({ kills: (ZS.Online.data().kills || 0) + g.stats.kills });
     },
     newMatch() { this.prevBosses = 0; this.matchSaved = false; this.prevWs = ''; this.startCond = null; },

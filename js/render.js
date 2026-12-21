@@ -44,6 +44,7 @@
     this.drawBullets(ctx, camX, camY);
     this.drawProjectiles(ctx, camX, camY);
     ZS.MapBoss.draw(ctx, camX, camY, this);
+    ZS.StoryMode.draw(ctx, camX, camY, this);
     this.fx.drawParticles(ctx, camX, camY);
     this.fx.drawRings(ctx, camX, camY);
     World.drawRoofs(ctx, camX, camY, vw, vh);
