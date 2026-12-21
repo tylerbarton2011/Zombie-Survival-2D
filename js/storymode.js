@@ -28,26 +28,9 @@
           { who: 'jake', expr: 'scared', text: 'Dad, I am scared.' },
           M('I know, bud. I will be right back. I promise.'),
         ] },
-        { goto: { x: 0, y: 150, r: 26 }, obj: 'Check the front garden', ammo: 36 },
-        { talk: [
-          M('Mr. Hale? Hey, are you...', 'shock'),
-          M('Get away from me! GET BACK!', 'angry'),
-        ] },
-        { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4 },
-        { talk: [
-          M('That is all of them. Back to the house. Back to my family.'),
-          M('The front door is smashed in. There is blood on the floor.', 'shock'),
-          M('Hey! Answer me! Jake! JAKE!', 'shock'),
-          { who: 'narr', text: 'Mark finds his wife on the kitchen floor. She is gone.' },
-          M('No... no, no, no. Please. Please, not her.', 'grief'),
-          M('I am so sorry. I should never have left you.', 'grief'),
-        ] },
-        { goto: { x: 0, y: -40, r: 26, home: true }, obj: 'Look for Jake', ammo: 24 },
-        { talk: [
-          M('The back door is open. There are small footprints in the blood, heading into the street.', 'grief'),
-          M('Jake ran. He is eight years old and he ran out into that. There is no way he made it. There is no way.', 'grief'),
-          M('Whoever did this... I will find every one of them.', 'angry'),
-        ] },
+        { cine: 'exit' },
+        { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4, ammo: 36 },
+        { cine: 'back' },
         { kill: 16, obj: 'Fight your way out of the suburb', rate: 1.0, alive: 6, ammo: 36 },
         { goto: { x: 520, y: 0, r: 30, far: true }, obj: 'Reach the edge of town', ammo: 24 },
         { talk: [
@@ -62,7 +45,17 @@
   ];
 
   const SM = {
-    CHAPTERS, pending: null, S: null,
+    CHAPTERS, pending: null, S: null, CINES: {},
+    cineOn() { return !!(this.S && this.S.cine); },
+    homeHouse() {
+      let best = null, bd = 1e9; World.houses.forEach((h) => { const d = Math.hypot(h.x + h.w / 2 - World.spawn.x, h.y + h.h / 2 - World.spawn.y); if (d < bd) { bd = d; best = h; } });
+      return best;
+    },
+    // geometry of the home house: pt(k, side) is k px inside the door (negative = outside) and side px along the wall
+    geo() {
+      const h = this.homeHouse(), n = { N: { x: 0, y: -1 }, S: { x: 0, y: 1 }, W: { x: -1, y: 0 }, E: { x: 1, y: 0 } }[h.door], D = h.doorPos, depth = n.x ? h.w : h.h;
+      return { h, n, D, depth, pt: (k, side) => ({ x: D.x - n.x * k - n.y * (side || 0), y: D.y - n.y * k + n.x * (side || 0) }), ang: (from, to) => Math.atan2(to.y - from.y, to.x - from.x) };
+    },
     save() { return U.store.get('zs2d_story', { done: {} }); },
     markDone(id) { const s = this.save(); s.done[id] = true; U.store.set('zs2d_story', s); },
 
@@ -87,7 +80,7 @@
       this.enter(g);
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
     },
-    end() { const o = $('story-obj'); if (o) o.style.display = 'none'; this.S = null; this.pending = null; },
+    end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
     talking() { return !!(this.S && ZS.Story.busy()); },
 
     // find a walkable spot near (x,y)
@@ -107,6 +100,7 @@
       const p = g.player;
       if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
       if (st.checkpoint !== false && (st.goto || st.kill)) S.cp = S.i;
+      if (st.cine) { this.runCine(g, st.cine); return; }
       if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
       if (st.obj) this.setObj(st.obj);
@@ -124,7 +118,7 @@
     },
     update(g, dt) {
       const S = this.S; if (!S || S.done || !S.ready) return;
-      const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.end) return;
+      const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.cine || st.end) return;
       const p = g.player; S.t += dt;
       if (st.goto) {
         const d = Math.hypot(p.x - S.target.x, p.y - S.target.y);
@@ -158,8 +152,67 @@
       setTimeout(() => { if (ZS.Game.story) this.start(ch.id, cp); }, 900);
     },
 
+
+    // ================================================================ in-world cutscenes
+    bars(on) {
+      let b = $('story-bars'); if (!b) { b = document.createElement('div'); b.id = 'story-bars'; b.innerHTML = '<i></i><i></i>'; document.body.appendChild(b); }
+      b.classList.toggle('on', !!on); document.body.classList.toggle('story-cine', !!on);
+    },
+    sprites() {
+      if (this.spr) return this.spr; this.spr = { wife: [] };
+      [0, 1, 2].forEach((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.wifeTop(c.getContext('2d'), f); this.spr.wife.push(c); });
+      return this.spr;
+    },
+    actor(kind, x, y, ang) { const a = { kind, x, y, angle: ang || 0, moving: false, anim: 0, frame: 0 }; this.S.actors.push(a); return a; },
+    runCine(g, name) {
+      const S = this.S, G = this.geo();
+      g.zombies.length = 0; g.bullets.length = 0; g.spits.length = 0;
+      S.actors = S.actors || []; S.actors.length = 0;
+      S.cine = { acts: this.CINES[name](g, S, G), i: 0, tw: [] };
+      this.zoom(g, true); this.setObj(''); this.bars(true);
+    },
+    // zoom in for cutscenes by shrinking the view height, then put it back
+    zoom(g, on) {
+      const S = this.S; if (!S) return;
+      if (on && !S.vh0) { S.vh0 = C.VIEW_H; C.VIEW_H = Math.round(S.vh0 * 0.55); g.resize(); g.cam.fx = g.player.x - g.vw / 2; g.cam.fy = g.player.y - g.vh / 2; }
+      else if (!on && S.vh0) { C.VIEW_H = S.vh0; S.vh0 = 0; g.resize(); }
+    },
+    cineUpdate(g, dt) {
+      const S = this.S, c = S.cine; if (!c || ZS.Story.busy()) return;
+      // tweens (walking actors)
+      c.tw.forEach((t) => {
+        if (t.done) return; const a = t.a, dx = t.x - a.x, dy = t.y - a.y, d = Math.hypot(dx, dy), st = t.sp * dt;
+        if (d <= st) { a.x = t.x; a.y = t.y; a.moving = false; t.done = true; return; }
+        a.x += dx / d * st; a.y += dy / d * st; a.angle = Math.atan2(dy, dx); a.moving = true; a.anim += dt * 9;
+      });
+      c.tw = c.tw.filter((t) => !t.done || (t.keep = false));
+      let guard = 0;
+      while (c.i < c.acts.length && guard++ < 50) {
+        const a = c.acts[c.i];
+        if (a.k === 'wait') { a.w = a.w === undefined ? a.t : a.w; a.w -= dt; if (a.w > 0) return; }
+        else if (a.k === 'move') {
+          if (!a.tw) { a.tw = { a: typeof a.a === 'function' ? a.a() : a.a, x: a.x, y: a.y, sp: a.sp || 60, done: false }; c.tw.push(a.tw); }
+          if (!a.bg && !a.tw.done) return;
+        }
+        else if (a.k === 'say') { if (!a.st) { a.st = 1; ZS.Story.say(a.lines, () => { a.st = 2; }); return; } if (a.st === 1) return; }
+        else if (a.k === 'fade') { if (!a.st) { a.st = 1; ZS.Story.fade(() => { a.fn && a.fn(); g.cam.fx = g.player.x - g.vw / 2; g.cam.fy = g.player.y - g.vh / 2; }, () => { a.st = 2; }); return; } if (a.st === 1) return; }
+        else if (a.k === 'do') { a.fn(); }
+        c.i++;
+      }
+      if (c.i >= c.acts.length && !c.tw.some((t) => !t.done)) { S.cine = null; S.actors.length = 0; this.zoom(g, false); this.bars(false); g.zombies.forEach((z) => { z.script = false; }); this.next(g); }
+    },
+    drawActors(ctx, cx, cy) {
+      const S = this.S; if (!S || !S.actors || !S.actors.length) return; const sp = this.sprites();
+      S.actors.forEach((a) => {
+        const f = a.frame === 2 ? 2 : (a.moving ? 1 + (Math.floor(a.anim) % 2 ? 0 : 0) : 0);
+        const img = sp[a.kind][a.frame === 2 ? 2 : (a.moving && Math.floor(a.anim) % 2 ? 1 : 0)];
+        ctx.save(); ctx.translate(Math.round(a.x - cx), Math.round(a.y - cy)); if (a.frame !== 2) ctx.rotate(a.angle); ctx.drawImage(img, -14, -14); ctx.restore();
+      });
+    },
+
     // ---- drawing: objective marker + pointer ----
     draw(ctx, cx, cy, g) {
+      this.drawActors(ctx, cx, cy);
       const S = this.S; if (!S || !S.target || S.done) return;
       const t = performance.now() / 1000, x = Math.round(S.target.x - cx), y = Math.round(S.target.y - cy);
       ctx.save(); ctx.strokeStyle = '#f1c40f'; ctx.fillStyle = 'rgba(241,196,15,0.18)'; ctx.lineWidth = 2;
@@ -174,6 +227,84 @@
       }
       ctx.restore();
     },
+  };
+
+  // ---------------------------------------------------------------- the two scripted scenes
+  const shoot = (g, at) => {
+    const p = g.player; p.angle = Math.atan2(at.y - p.y, at.x - p.x); p.muzzleT = 0.09; ZS.Audio.play('pistol'); g.addShake && g.addShake(3);
+    g.fx.burst(p.x + Math.cos(p.angle) * 12, p.y + Math.sin(p.angle) * 12, 5, '#ffd870');
+  };
+  const dropZombie = (g, z) => { g.fx.corpse(z); g.fx.goreBurst(z.x, z.y, z.angle, false, 'blood'); ZS.Audio.play('zdie'); const i = g.zombies.indexOf(z); if (i >= 0) g.zombies.splice(i, 1); };
+  const mkZ = (g, x, y, ang) => { const z = new ZS.Zombie('walker', x, y, 1, g.mods); z.script = true; z.angle = ang; g.zombies.push(z); return z; };
+  const MK = (t, e) => ({ who: 'mark', expr: e || 'neutral', text: t });
+  const WF = (t, e) => ({ who: 'wife', expr: e || 'neutral', text: t });
+  const NR = (t) => ({ who: 'narr', text: t });
+
+  // Mark steps out of his front door and meets Mr. Hale from next door.
+  SM.CINES.exit = (g, S, G) => {
+    const p = g.player, inside = G.pt(18), door = G.pt(0), out = G.pt(-26), far = G.pt(-130, 8), near = G.pt(-62, 4), lunge = G.pt(-40, 2), R = {};
+    const hale = () => R.z;
+    return [
+      { k: 'fade', fn: () => { p.x = inside.x; p.y = inside.y; p.angle = G.ang(inside, door); p.moving = false; p.reserve.pistol = Math.max(p.reserve.pistol, 36); g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; R.z = mkZ(g, far.x, far.y, G.ang(far, out)); } },
+      { k: 'wait', t: 0.7 },
+      { k: 'move', a: p, x: door.x, y: door.y, sp: 55 },
+      { k: 'move', a: p, x: out.x, y: out.y, sp: 55 },
+      { k: 'wait', t: 0.4 },
+      { k: 'do', fn: () => { p.angle = G.ang(p, R.z); } },
+      { k: 'say', lines: [NR('Someone is stumbling down the middle of the street. It is Mr. Hale from next door.'), MK('Mr. Hale? Are you alright?')] },
+      { k: 'move', a: hale, x: near.x, y: near.y, sp: 26 },
+      { k: 'do', fn: () => { ZS.Audio.play('groan'); p.angle = G.ang(p, R.z); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* A low, wet groan *' }, MK('Mr. Hale... your neck. Oh my god, what happened to you?', 'shock')] },
+      { k: 'move', a: hale, x: lunge.x, y: lunge.y, sp: 150, bg: true },
+      { k: 'wait', t: 0.2 },
+      { k: 'do', fn: () => { shoot(g, R.z); } },
+      { k: 'wait', t: 0.2 },
+      { k: 'do', fn: () => { shoot(g, R.z); dropZombie(g, R.z); R.z = null; S.cine.tw.forEach((t) => { t.done = true; }); } },
+      { k: 'wait', t: 0.9 },
+      { k: 'say', lines: [MK('He was going to bite me.', 'shock'), MK('I just shot Mr. Hale. What is happening to this street?', 'shock')] },
+    ];
+  };
+
+  // Mark runs back to the house and finds his wife.
+  SM.CINES.back = (g, S, G) => {
+    const p = g.player, outside = G.pt(-60), door = G.pt(0), mid = G.pt(12), wk = Math.min(G.depth - 16, 30), wpos = G.pt(wk, 6), zpos = G.pt(wk + 10, -8), beside = G.pt(wk - 14, 6), R = {};
+    return [
+      { k: 'fade', fn: () => { p.x = outside.x; p.y = outside.y; p.angle = G.ang(outside, door); p.moving = false; p.hp = p.maxHp; R.w = SM.actor('wife', wpos.x, wpos.y, G.ang(wpos, door)); R.z = mkZ(g, zpos.x, zpos.y, G.ang(zpos, wpos)); } },
+      { k: 'wait', t: 0.5 },
+      { k: 'move', a: p, x: door.x, y: door.y, sp: 95 },
+      { k: 'say', lines: [MK('The door... it is broken down.', 'shock')] },
+      { k: 'move', a: p, x: mid.x, y: mid.y, sp: 70 },
+      { k: 'do', fn: () => { p.angle = G.ang(p, R.z); R.z.angle = G.ang(R.z, R.w); ZS.Audio.play('groan'); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Something is hunched over his wife *' }, MK('Get away from her! GET AWAY FROM HER!', 'angry')] },
+      { k: 'wait', t: 0.25 },
+      { k: 'do', fn: () => { shoot(g, R.z); } },
+      { k: 'wait', t: 0.22 },
+      { k: 'do', fn: () => { shoot(g, R.z); dropZombie(g, R.z); R.z = null; } },
+      { k: 'wait', t: 0.7 },
+      { k: 'move', a: p, x: beside.x, y: beside.y, sp: 90 },
+      { k: 'do', fn: () => { R.w.angle = G.ang(wpos, p); p.angle = G.ang(p, wpos); } },
+      { k: 'say', lines: [
+        WF('Mark... you came back.', 'scared'),
+        MK('I am here. I am here. Let me see.', 'shock'),
+        WF('It bit me. I am so sorry.', 'grief'),
+        WF('Jake ran out the back. I told him not to stop. Find him, Mark.', 'grief'),
+        WF('Promise me.', 'grief'),
+        MK('I promise. I promise. Stay with me, please.', 'grief'),
+        WF('I love you both...', 'smile'),
+      ] },
+      { k: 'wait', t: 0.8 },
+      { k: 'do', fn: () => { R.w.frame = 2; g.fx.pool(wpos.x, wpos.y, 12); g.fx.splat(wpos.x, wpos.y, 4, null); } },
+      { k: 'wait', t: 1.6 },
+      { k: 'say', lines: [
+        NR('She closes her eyes. She does not open them again.'),
+        MK('No... no, no, no. Please. Please wake up.', 'grief'),
+        MK('I am so sorry. I should never have left you.', 'grief'),
+        MK('The back door is open. Small footprints in the blood, heading into the street.', 'grief'),
+        MK('Jake ran. He is eight years old and he ran out into that. There is no way he made it. There is no way.', 'grief'),
+        MK('Whoever did this... I will find every one of them.', 'angry'),
+      ] },
+      { k: 'fade', fn: () => { p.x = outside.x; p.y = outside.y; p.angle = G.ang(door, outside); p.moving = false; R.w.frame = 2; } },
+    ];
   };
   ZS.StoryMode = SM;
 })();

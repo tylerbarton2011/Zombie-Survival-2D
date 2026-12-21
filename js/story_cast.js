@@ -139,5 +139,27 @@ window.StoryCast = (function () {
     g.save(); g.translate(0, -24); tableFront(g); g.restore();
     const v = g.createRadialGradient(160, 90, 60, 160, 90, 220); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(10,6,20,0.45)'); g.fillStyle = v; g.fillRect(0, 0, 320, 180);
   }
-  return { jake, wife, kitchen: KITCHEN, drawScene };
+  function wifeTop(g, f) {
+    const S = 28, c = 14; g.clearRect(0, 0, S, S);
+    const SK = '#efc0a0', SD = '#d09c7c', HR = '#4a2418', HL = '#6e3a28';
+    if (f === 2) { // fallen on her side, hair spread, blood under her
+      ell(g, '#7a1414', c, 14, 11, 8); ell(g, '#a02020', c - 1, 14, 8, 5);
+      px(g, '#245f66', c - 9, 9, 13, 10); px(g, '#2f7a82', c - 8, 10, 11, 8); px(g, '#e8dcc4', c - 3, 11, 3, 6);
+      px(g, SK, c + 3, 8, 3, 2); px(g, SK, c + 4, 18, 3, 2);
+      ell(g, HR, c + 5, 14, 6, 5.5); px(g, HR, c - 2, 12, 8, 6); px(g, HR, c - 6, 17, 6, 3); px(g, HL, c + 3, 11, 2, 1);
+      px(g, SK, c + 8, 14, 2, 3); px(g, '#2a1a12', c + 9, 14, 1, 1);
+      return;
+    }
+    const w = [0, 1, 0][f];
+    px(g, '#3a3a52', c - 4 + w, 5, 6, 3); px(g, '#3a3a52', c - 4 - w, 20, 6, 3); // trousers
+    px(g, '#241c1c', c + 1 + w, 5, 3, 3); px(g, '#241c1c', c + 1 - w, 20, 3, 3);
+    px(g, '#2f7a82', c - 5, 8, 10, 12); px(g, '#245f66', c - 5, 8, 2, 12); px(g, '#e8dcc4', c - 1, 10, 3, 8); // teal cardigan
+    px(g, '#2f7a82', c + 1, 8, 5, 2); px(g, '#2f7a82', c + 1, 18, 5, 2);
+    px(g, SK, c + 5, 9, 3, 2); px(g, SK, c + 5, 17, 3, 2);
+    px(g, HR, c - 9, 11, 7, 6); // long hair falling down her back
+    ell(g, SK, c + 1, 14, 4.6, 5.4);
+    ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
+    px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
+  }
+  return { jake, wife, wifeTop, kitchen: KITCHEN, drawScene };
 })();

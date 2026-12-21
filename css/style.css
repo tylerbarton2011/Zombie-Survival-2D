@@ -587,3 +587,9 @@ body.hud-xl #hud-left, body.hud-xl #hud-right, body.hud-xl #ammo-box, body.hud-x
 @keyframes ssc { 0% { opacity: 0; } 18% { opacity: 1; } 78% { opacity: 1; } 100% { opacity: 0; } }
 #story-dlg.narr .sd-tx { font-style: italic; color: var(--dim); font-weight: normal; }
 #story-dlg.narr .sd-nm { display: none; }
+#story-scene.black { background: #000; }
+#story-scene.black canvas { opacity: 0; }
+#story-bars i { position: fixed; left: 0; right: 0; height: 0; background: #000; z-index: 40; transition: height .5s; pointer-events: none; }
+#story-bars i:first-child { top: 0; } #story-bars i:last-child { bottom: 0; }
+#story-bars.on i { height: 9vh; }
+body.story-cine #hud { visibility: hidden; }

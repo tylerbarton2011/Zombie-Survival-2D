@@ -315,6 +315,7 @@
       if (this.mode === 'base' && ZS.Tutorial && ZS.Tutorial.active && !this.mp) { ZS.Input.reset(); this.updateCamera(dt); return; } // tutorial: solo pauses the world
       if (this.mode === 'base' && ZS.UI.current === 'shop') { ZS.Input.reset(); if (!this.mp) return; } // armoury overlay: solo pauses the world
       if (this.state === 'paused' || this.state === 'shop' || this.state === 'gameover') { if (this.mp) this.updateHost(dt); return; }
+      if (this.story && ZS.StoryMode.cineOn()) { ZS.Input.reset(); ZS.StoryMode.cineUpdate(this, dt); World.updateRoofs(this.player.x, this.player.y, dt); this.fx.update(dt); this.updateCamera(dt); return; }
       if (this.story && ZS.StoryMode.talking()) { ZS.Input.reset(); this.fx.update(dt); this.updateCamera(dt); return; }
 
       const p = this.player;

@@ -62,6 +62,12 @@
       const f = this.cardCb; this.cardCb = null; if (f) f();
     },
 
+    // fade to black, run mid() while the screen is black, then fade back in and call cb()
+    fade(mid, cb) {
+      this.build(); const sc = this.scn; sc.classList.add('on', 'black'); sc.style.transition = 'none'; sc.style.opacity = 0; void sc.offsetWidth; sc.style.transition = 'opacity .45s'; sc.style.opacity = 1;
+      setTimeout(() => { if (mid) mid(); sc.style.opacity = 0; setTimeout(() => { sc.classList.remove('on', 'black'); sc.style.transition = ''; sc.style.opacity = ''; if (cb) cb(); }, 500); }, 520);
+    },
+
     // lines: [{ who: 'mark', expr: 'grief', text: '...' }]. opts.scene: 'kitchen' shows a background with the cast behind the box.
     say(lines, onDone, opts) {
       this.build(); this.queue = lines.slice(); this.onDone = onDone || null;

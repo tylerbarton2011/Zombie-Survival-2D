@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.30.2 - Story in-world cutscenes (admin accounts only)
+
+Chapter 1 now has a scripted scene of Mark leaving his house to meet the first zombie, and one of him returning to find his wife. Zoomed camera, cinema bars, scripted actors. Still only visible to admin accounts.
+
 ## v2.30.1 - Story opening cutscene (admin accounts only)
 
 Chapter 1 opens with a title card and a kitchen cutscene with faces for Jake, the wife and Mark, talk beeps, and a revised ending. Still only visible to admin accounts.

@@ -83,6 +83,7 @@
     }
 
     update(dt, game, all) {
+      if (this.script) return; // held still by a story cutscene
       const base = game.mode === 'base';
       const p = base ? ZS.Base.targetFor(this, game) : game.nearestPlayer(this.x, this.y);
       const dx = p.x - this.x, dy = p.y - this.y;
