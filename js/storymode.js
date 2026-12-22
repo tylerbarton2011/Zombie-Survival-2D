@@ -58,7 +58,7 @@
           { who: 'narr', text: 'The square falls silent. Black smoke is rising to the north-east, and something is burning over there.' },
           M('Smoke means people. Or trouble. Either way, that is where I am going.'),
         ] },
-        { goto: { fx: 0.76, fy: 0.3, r: 40, horde: 8 }, obj: 'Follow the smoke', ammo: 36 },
+        { goto: { fx: 0.76, fy: 0.3, r: 40 }, obj: 'Follow the smoke', ammo: 36 },
         { cine: 'soldier', grant: { rifle: true } },
         { doc: { title: 'PROJECT DEAD SECTOR - PHASE 3 BRIEFING', paras: [
           'TO: Containment Command, Ashbury Sector',

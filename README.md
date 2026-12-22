@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.31.3 - Story Chapter 2 pacing (admin accounts only)
+
+No zombies on the walk to the soldier any more; after the smoke line it goes straight to the soldier scene. Still only visible to admin accounts.
+
 ## v2.31.2 - Story pendant fix (admin accounts only)
 
 The dropped pendant is smaller and drawn on the ground layer, under the player and zombies. Still only visible to admin accounts.
