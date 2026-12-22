@@ -127,10 +127,10 @@ window.StoryCast = (function () {
     px(g, '#9a1010', 56, 20, 6, 4); px(g, '#7a0a0a', 58, 23, 3, 2); // blood on the door
     return c;
   }
-  function pendant(big) {
-    const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
-    px(g, '#8a6a20', 2, 2, 8, 1); px(g, '#8a6a20', 1, 3, 1, 4); px(g, '#8a6a20', 10, 3, 1, 4); // broken chain
-    ell(g, '#000', 6, 8, 4, 4); ell(g, '#e8c040', 6, 8, 3.4, 3.4); ell(g, '#fff0a0', 5, 7, 1.2, 1.2); px(g, '#b8902a', 6, 6, 1, 4);
+  function pendant() { // small: a short broken chain and a gold locket, 8x8
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8; const g = c.getContext('2d');
+    px(g, '#8a6a20', 0, 3, 1, 1); px(g, '#a8842a', 1, 2, 1, 1); px(g, '#8a6a20', 2, 2, 1, 1); px(g, '#a8842a', 3, 3, 1, 1);
+    px(g, '#5a4410', 3, 4, 4, 4); px(g, '#5a4410', 4, 3, 2, 6); px(g, '#e0b838', 4, 4, 2, 3); px(g, '#e0b838', 3, 5, 4, 1); px(g, '#fff0a0', 4, 4, 1, 1);
     return c;
   }
   const _truck = { img: null };

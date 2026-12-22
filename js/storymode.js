@@ -282,11 +282,12 @@
       for (let cy = Math.max(0, Math.floor(y / CELL)); cy <= Math.min(World.rows - 1, Math.floor((y + h) / CELL)); cy++) for (let cx = Math.max(0, Math.floor(x / CELL)); cx <= Math.min(World.cols - 1, Math.floor((x + w) / CELL)); cx++) World.grid[cx + cy * World.cols].push(ob);
     },
     leaveBody(g, z) { const S = this.S; if (S) (S.bodies = S.bodies || []).push({ x: z.x, y: z.y, angle: z.angle, type: z.type }); },
+    drawGround(ctx, cx, cy) { this.drawActors(ctx, cx, cy); },
     drawActors(ctx, cx, cy) {
       const S = this.S; if (!S) return;
       (S.props || []).forEach((q) => { ctx.save(); ctx.translate(Math.round(q.x - cx), Math.round(q.y - cy)); ctx.rotate(q.angle || 0); ctx.drawImage(q.img, -q.img.width / 2, -q.img.height / 2); ctx.restore();
         if (q.smoke) { const t = performance.now() / 1000; for (let i = 0; i < 5; i++) { const k = (t * 0.45 + i / 5) % 1; ctx.fillStyle = 'rgba(40,40,40,' + (0.5 * (1 - k)).toFixed(2) + ')'; const r = 3 + k * 9; ctx.beginPath(); ctx.arc(Math.round(q.x - cx + 8 + Math.sin(t + i) * 4), Math.round(q.y - cy - 10 - k * 40), r, 0, 7); ctx.fill(); } } });
-      (S.items || []).forEach((it) => { const t = performance.now() / 1000; ctx.drawImage(it.img, Math.round(it.x - cx - 6), Math.round(it.y - cy - 6)); if (Math.sin(t * 5 + it.x) > 0.7) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(Math.round(it.x - cx + 2), Math.round(it.y - cy - 5), 1, 3); ctx.fillRect(Math.round(it.x - cx + 1), Math.round(it.y - cy - 4), 3, 1); } });
+      (S.items || []).forEach((it) => { const t = performance.now() / 1000; ctx.drawImage(it.img, Math.round(it.x - cx - 4), Math.round(it.y - cy - 4)); if (Math.sin(t * 4 + it.x) > 0.85) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(Math.round(it.x - cx + 1), Math.round(it.y - cy - 3), 1, 1); } });
       (S.bodies || []).forEach((b) => { const img = ZS.S && ZS.S.corpse && ZS.S.corpse[b.type]; if (!img) return; ctx.save(); ctx.translate(Math.round(b.x - cx), Math.round(b.y - cy)); ctx.rotate(b.angle); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); });
       if (!S.actors || !S.actors.length) return; const sp = this.sprites();
       S.actors.forEach((a) => {
@@ -298,7 +299,6 @@
 
     // ---- drawing: objective marker + pointer ----
     draw(ctx, cx, cy, g) {
-      this.drawActors(ctx, cx, cy);
       const S = this.S; if (!S || !S.target || S.done) return;
       const t = performance.now() / 1000, x = Math.round(S.target.x - cx), y = Math.round(S.target.y - cy);
       ctx.save(); ctx.strokeStyle = '#f1c40f'; ctx.fillStyle = 'rgba(241,196,15,0.18)'; ctx.lineWidth = 2;
@@ -441,8 +441,8 @@
       { k: 'wait', t: 0.18 },
       { k: 'do', fn: () => {
         shoot(g, R.z); dropZombie(g, R.z); S.cine.tw.forEach((t) => { t.done = true; });
-        const a = p.angle + Math.PI; p.x += Math.cos(a) * 9; p.y += Math.sin(a) * 9; g.addShake && g.addShake(4);
-        S.items.push({ x: p.x - 8, y: p.y + 6, img: window.StoryCast.pendant() }); ZS.Audio.play('pickup');
+        const a = p.angle + Math.PI, ox = p.x, oy = p.y; p.x += Math.cos(a) * 12; p.y += Math.sin(a) * 12; g.addShake && g.addShake(4);
+        S.items.push({ x: ox, y: oy + 7, img: window.StoryCast.pendant() }); ZS.Audio.play('pickup');
       } },
       { k: 'wait', t: 0.8 },
       { k: 'say', lines: [

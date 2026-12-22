@@ -37,6 +37,7 @@
     this.fx.drawDecals(ctx, camX, camY, vw, vh);
     if (this.mode === 'base') ZS.Base.draw(ctx, camX, camY, vw, vh, this, performance.now() / 1000);
     this.drawPickups(ctx, camX, camY);
+    ZS.StoryMode.drawGround(ctx, camX, camY, this);
     this.drawMines(ctx, camX, camY);
     this.drawTraps(ctx, camX, camY);
     this.drawScenery(ctx, camX, camY, p);
