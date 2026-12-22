@@ -95,7 +95,59 @@
         { end: true },
       ],
     },
-    { id: 3, part: 1, title: 'Marked for Death', sub: 'Coming soon', locked: true },
+    {
+      id: 3, part: 1, title: 'Marked for Death', sub: 'The Undercity', map: 'metro', level: 5, kit: { rifle: true, grenades: 3 }, mods: { hp: 1.25, speed: 1.05, dmg: 1.1 }, light: 1.7,
+      steps: [
+        { card: { title: 'MARKED FOR DEATH', sub: 'The Undercity  -  Beneath Ashbury Hospital' } },
+        { talk: [
+          { who: 'narr', text: 'The hospital is sealed behind a ring of concrete barriers. Behind it, a maintenance shaft has been left open. Fresh boot prints lead down into the dark.' },
+          M('Beneath the hospital. Cole was telling the truth.'),
+          M('Jake... if there is any chance you came through here, hold on. I am coming.', 'grief'),
+          { who: 'sfx', text: '* Something shifts in the dark below. Water drips. *' },
+        ] },
+        { goto: { fx: 0.25, fy: 0.34, r: 36, horde: 6 }, obj: 'Follow the tunnel', ammo: 60 },
+        { talk: [
+          { who: 'narr', text: 'A technician is slumped against the wall, an ID badge around his neck and a bloody clipboard in his hands.' },
+          M('Lab staff. He did not die from a bite.', 'shock'),
+        ] },
+        { doc: { title: 'FIELD NOTES - RECOVERED FROM A TECHNICIAN', paras: [
+          'Level B, Containment Wing. Day 11.',
+          'Subject 0 was stable for nine days. Then the restraints failed. We did not tell Command.',
+          'Command already knew. The Ashbury evacuation routes were cut a week BEFORE the breach. This was never a leak. It was a release.',
+          'The lab is east of the main tunnel. The door code is on the back of this badge: [[REDACTED CODE]].',
+          'They are cleaning house. Anyone who has seen the truth is being marked. Do not trust the uniforms.' ] } },
+        { talk: [
+          M('A release. They did this on purpose.', 'angry'),
+          M('Marked. That word again. Whatever is down here, they do not want anyone walking out with it.'),
+        ] },
+        { kill: 12, obj: 'Clear the tunnel', rate: 1.0, alive: 6, ammo: 60 },
+        { goto: { fx: 0.74, fy: 0.34, r: 36, horde: 6 }, obj: 'Find the lab entrance', ammo: 60, prop: 'labdoor' },
+        { talk: [
+          { who: 'narr', text: 'A heavy steel door stands half open. Cold white light spills into the tunnel. Rows of empty cells line the room beyond.' },
+          M('The lab. Somebody left in a hurry.'),
+          { who: 'narr', text: 'One cell has been burst open from the inside. The glass has been clawed away.' },
+          M('Patient Zero. It got out. And it is somewhere down here with me.', 'shock'),
+          { who: 'narr', text: 'A terminal still has power. A file is open on the screen.' },
+        ] },
+        { doc: { title: 'DEAD SECTOR - SECURITY ORDER', paras: [
+          'TO: All personnel, Ashbury Sector',
+          'FROM: Operation Director [[REDACTED NAME HERE]]',
+          'RE: Armed civilian, male',
+          'This individual is responsible for the loss of Burn Team 3 and has entered the Containment Wing. Status: MARKED.',
+          'Terminate on sight. The Director will oversee extraction personally.',
+          '- PROJECT DEAD SECTOR' ] } },
+        { talk: [
+          M('They know about me. I am on their list.', 'shock'),
+          { who: 'sfx', text: '* ALARM. Red lights flood the tunnel. *' },
+          M('Time to go.', 'angry'),
+        ] },
+        { kill: 14, obj: 'Hold the lab', rate: 0.9, alive: 7, ammo: 60, banner: ['ALARM', 'Something is coming'] },
+        { goto: { fx: 0.74, fy: 0.67, r: 40, horde: 6 }, obj: 'Reach the exit shaft', ammo: 60 },
+        { cine: 'capture' },
+        { card: { title: 'MARK IS CAPTURED', sub: 'His fate is unknown.' } },
+        { end: true },
+      ],
+    },
   ];
 
   const SM = {
@@ -131,6 +183,9 @@
       p.storyList = ['pistol']; p.setWeapon('pistol');
       p.reserve.pistol = 36; p.mag.pistol = p.magSize('pistol');
       p.items.grenade = 0; p.items.mine = 0;
+      if (ch.mods) Object.assign(g.mods, ch.mods);
+      if (ch.light) g.darkMul = ch.light; // the tunnels are dark, but you can still see what is coming
+      if (ch.kit) { if (ch.kit.rifle) this.grantWeapon(p, 'rifle', 120); if (ch.kit.grenades) p.items.grenade = ch.kit.grenades; }
       this.restore(g, ch, pd.step);
       this.enter(g);
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
@@ -147,9 +202,13 @@
       const S = this.S; if (S.truckAdded) return; S.truckAdded = true; const T = this.truckSpot();
       S.props.push({ x: T.x, y: T.y, angle: 0.18, img: window.StoryCast.truck(), smoke: true }); this.addSolid(T.x - 40, T.y - 14, 80, 28);
     },
+    setupLabDoor() {
+      const S = this.S; if (S.doorAdded) return; S.doorAdded = true; const D = this.spot(World.w * 0.74, World.h * 0.34 - 46);
+      S.props.push({ x: D.x, y: D.y, angle: 0, img: window.StoryCast.labDoor() });
+    },
     restore(g, ch, step) {
       const p = g.player; let gren = 0;
-      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
+      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.prop === 'labdoor') this.setupLabDoor(); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
       if (gren) p.items.grenade = gren;
     },
     end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
@@ -172,6 +231,7 @@
       const p = g.player;
       if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
       if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
+      if (st.prop === 'labdoor') this.setupLabDoor();
       if (st.cine) { this.runCine(g, st.cine); return; }
       if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
@@ -251,6 +311,7 @@
       if (this.spr) return this.spr; this.spr = { wife: [] };
       [0, 1, 2].forEach((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.wifeTop(c.getContext('2d'), f); this.spr.wife.push(c); });
       this.spr.soldier = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.soldierTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
+      this.spr.guard = [0, 1, 0].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.guardTop(c.getContext('2d'), f); return c; });
       return this.spr;
     },
     actor(kind, x, y, ang) { const a = { kind, x, y, angle: ang || 0, moving: false, anim: 0, frame: 0 }; this.S.actors.push(a); return a; },
@@ -463,6 +524,38 @@
       { k: 'do', fn: () => { p.angle = 0; } },
       { k: 'move', a: p, x: t2.x, y: t2.y, sp: 70, bg: true },
       { k: 'wait', t: 3.2 },
+      { k: 'fade' },
+    ];
+  };
+
+  // Chapter 3 ending: soldiers close in at the exit shaft and Mark is taken.
+  SM.CINES.capture = (g, S, G) => {
+    const p = g.player, R = { s: [] };
+    const ring = [[-80, -10], [80, 8], [6, -56]];
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; p.hp = Math.max(p.hp, p.maxHp * 0.6); g.darkMul = 4.5; } }, // the searchlights light the whole shaft
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Boots on metal. Many of them. A searchlight sweeps down the shaft. *' }, MK('Stairs... the exit. Almost there.', 'shock')] },
+      { k: 'do', fn: () => {
+        ring.forEach((o, i) => {
+          const st = SM.spot(p.x + o[0] * 2.2, p.y + o[1] * 2.2), a = SM.actor('guard', st.x, st.y, G.ang(st, p)); R.s.push({ a, to: SM.spot(p.x + o[0], p.y + o[1]) });
+        });
+      } },
+      { k: 'do', fn: () => { R.s.forEach((e) => { S.cine.tw.push({ a: e.a, x: e.to.x, y: e.to.y, sp: 70, done: false }); }); } },
+      { k: 'wait', t: 1.9 },
+      { k: 'do', fn: () => { p.angle = G.ang(p, R.s[1].a); R.s.forEach((e) => { e.a.angle = G.ang(e.a, p); e.a.moving = false; }); } },
+      { k: 'say', lines: [
+        { who: 'trooper', text: 'Drop the weapon! Hands where we can see them!' },
+        MK('Get back! I am not infected! I just want to know what you did to my town!', 'angry'),
+        { who: 'unk', text: 'Hold your fire. The Director wants him alive.' },
+        MK('Who is that? Who is the Director? Where is my son?!', 'angry'),
+        { who: 'unk', text: 'You were never supposed to get this far, Mark. You killed Burn Team 3. You walked through the lab. You read the order.' },
+        { who: 'unk', text: 'Sedate him.' },
+        { who: 'sfx', text: '* A dart hits Mark in the neck. *' },
+        MK('Jake...', 'grief'),
+      ] },
+      { k: 'do', fn: () => { p.moving = false; g.addShake && g.addShake(8); ZS.Audio.play('hurt'); } },
+      { k: 'wait', t: 0.8 },
       { k: 'fade' },
     ];
   };

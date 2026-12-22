@@ -113,6 +113,32 @@ window.StoryCast = (function () {
     ell(g, '#d6a07c', c + 1, 14, 4, 4.8); ell(g, '#5c6e3a', c, 14, 4.6, 5.4); px(g, '#2a3220', c + 3, 10, 1, 8);
   }
 
+  // ---------------------------------------------------------------- PROJECT DEAD SECTOR trooper (top down, 28x28, faces right, 0 stand / 1 stride)
+  function guardTop(g, f) {
+    const c = 14; g.clearRect(0, 0, 28, 28);
+    const a = f ? 2 : 0;
+    px(g, '#16161a', c - 7 + a, 8, 6, 4); px(g, '#16161a', c - 7 - a, 16, 6, 4); // boots
+    px(g, '#242830', c - 4, 7, 8, 14); px(g, '#16191f', c - 4, 7, 2, 14); px(g, '#3a3f4a', c, 9, 3, 3); px(g, '#3a3f4a', c, 16, 3, 3); // black tactical vest with pouches
+    px(g, '#d0b020', c - 3, 6, 2, 1); px(g, '#d0b020', c - 3, 21, 2, 1); // shoulder tags
+    px(g, '#242830', c + 2, 8, 6, 3); px(g, '#242830', c + 2, 17, 6, 3); px(g, '#101014', c + 7, 9, 2, 2); px(g, '#101014', c + 7, 17, 2, 2); // arms and gloves
+    px(g, '#14141a', c + 3, 13, 10, 2); px(g, '#4a4a54', c + 9, 13, 4, 1); px(g, '#5a5a64', c + 5, 12, 3, 1); // rifle
+    ell(g, '#3a4048', c + 1, 14, 5, 5.5); ell(g, '#2a3036', c + 1, 14, 4, 4.5); // helmet
+    px(g, '#0a1218', c + 4, 11, 2, 6); px(g, '#6ac8ff', c + 5, 12, 1, 1); px(g, '#6ac8ff', c + 5, 15, 1, 1); // dark visor with a cold glint
+  }
+
+  // ---------------------------------------------------------------- Undercity lab entrance (top down, 64x44)
+  function labDoor() {
+    const c = document.createElement('canvas'); c.width = 64; c.height = 44; const g = c.getContext('2d');
+    g.fillStyle = 'rgba(210,235,255,0.22)'; g.fillRect(20, 24, 24, 20); g.fillStyle = 'rgba(210,235,255,0.14)'; g.fillRect(14, 34, 36, 10); // cold light spilling out
+    px(g, '#2a3036', 0, 12, 22, 14); px(g, '#2a3036', 42, 12, 22, 14); px(g, '#4a5258', 0, 12, 22, 2); px(g, '#4a5258', 42, 12, 22, 2); px(g, '#1a1e22', 0, 24, 22, 2); px(g, '#1a1e22', 42, 24, 22, 2); // concrete wall
+    px(g, '#d8d0e0', 22, 14, 20, 12); px(g, '#eef6ff', 24, 16, 16, 8); px(g, '#cfe0ee', 22, 14, 20, 1); // bright lab floor
+    px(g, '#7a8490', 40, 2, 4, 22); px(g, '#5a636e', 40, 2, 1, 22); px(g, '#9aa4b0', 43, 4, 1, 18); // heavy steel door swung open
+    px(g, '#7a8490', 20, 12, 2, 14); px(g, '#7a8490', 42, 24, 2, 2); // frame
+    for (let i = 0; i < 5; i++) px(g, i % 2 ? '#14140e' : '#d8b020', 3 + i * 4, 19, 3, 4); // hazard stripes
+    px(g, '#d02020', 31, 10, 3, 3); px(g, '#ff6060', 32, 11, 1, 1); // warning light
+    return c;
+  }
+
   // ---------------------------------------------------------------- crashed army truck (top down, ~84x34) and the pendant
   function truck() {
     const c = document.createElement('canvas'); c.width = 88; c.height = 40; const g = c.getContext('2d');
@@ -219,5 +245,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, wife, wifeTop, soldier, soldierTop, truck, pendant, kitchen: KITCHEN, drawScene };
+  return { jake, wife, wifeTop, soldier, soldierTop, guardTop, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
 })();
