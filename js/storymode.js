@@ -34,6 +34,7 @@
         { kill: 16, obj: 'Fight your way out of the suburb', rate: 1.0, alive: 6, ammo: 36 },
         { goto: { x: 520, y: 0, r: 30, far: true }, obj: 'Reach the edge of town', ammo: 24 },
         { talk: [{ who: 'narr', text: 'A police riot van is parked across the road out of town. One of the officers is still standing, shield raised.' }, M('Officer? Hey! Are you hurt?'), { who: 'sfx', text: '* The officer turns. His eyes are wrong. *' }, M('Oh no. Not you too.', 'shock')] },
+        { cine: 'bossIntro' },
         { boss: 'riot', obj: 'Defeat the riot police officer', ammo: 120, grenades: 3 },
         { talk: [
           M('This was not an accident. Somebody started this.', 'angry'),
@@ -113,7 +114,7 @@
         if (st.goto.far) S.target = this.spot(World.w - 120, World.h / 2);
       }
       if (st.grenades) p.items.grenade = Math.max(p.items.grenade, st.grenades);
-      if (st.boss) { g.zombies.length = 0; g.wave = S.ch.level; S.boss = null; S.bossT = 0.6; }
+      if (st.boss) { g.wave = S.ch.level; S.boss = g.zombies.find((z) => z.type === st.boss) || null; S.bossT = 0.6; S.deadT = 0; if (S.boss) g.bossIntro(S.boss); }
       if (st.end) this.complete(g);
     },
     next(g) { const S = this.S; if (!S) return; S.i++; this.enter(g); },
@@ -132,8 +133,11 @@
       }
       if (st.boss) {
         S.bossT -= dt;
-        if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) S.boss = g.zombies.find((z) => z.type === st.boss) || null; else S.bossT = 0.5; }
-        if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
+        if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) { S.boss = g.zombies.find((z) => z.type === st.boss) || null; if (S.boss) S.boss.keepBody = true; } else S.bossT = 0.5; }
+        if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) {
+          if (!S.deadT) S.deadT = 2.2; // let the body lie there for a moment
+          S.deadT -= dt; if (S.deadT <= 0) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
+        }
         return;
       }
       if (st.kill) {
@@ -212,8 +216,11 @@
       }
       if (c.i >= c.acts.length && !c.tw.some((t) => !t.done)) { S.cine = null; S.actors.length = 0; this.zoom(g, false); this.bars(false); g.zombies.forEach((z) => { z.script = false; }); this.next(g); }
     },
+    leaveBody(g, z) { const S = this.S; if (S) (S.bodies = S.bodies || []).push({ x: z.x, y: z.y, angle: z.angle, type: z.type }); },
     drawActors(ctx, cx, cy) {
-      const S = this.S; if (!S || !S.actors || !S.actors.length) return; const sp = this.sprites();
+      const S = this.S; if (!S) return;
+      (S.bodies || []).forEach((b) => { const img = ZS.S && ZS.S.corpse && ZS.S.corpse[b.type]; if (!img) return; ctx.save(); ctx.translate(Math.round(b.x - cx), Math.round(b.y - cy)); ctx.rotate(b.angle); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); });
+      if (!S.actors || !S.actors.length) return; const sp = this.sprites();
       S.actors.forEach((a) => {
         const f = a.frame === 2 ? 2 : (a.moving ? 1 + (Math.floor(a.anim) % 2 ? 0 : 0) : 0);
         const img = sp[a.kind][a.frame === 2 ? 2 : (a.moving && Math.floor(a.anim) % 2 ? 1 : 0)];
@@ -324,6 +331,25 @@
         MK('Whoever did this... I will find every one of them.', 'angry'),
       ] },
       { k: 'fade', fn: () => { p.x = outside.x; p.y = outside.y; p.angle = G.ang(door, outside); p.moving = false; R.w.frame = 2; } },
+    ];
+  };
+
+  // The riot police officer marches into view and slams his shield down.
+  SM.CINES.bossIntro = (g, S, G) => {
+    const p = g.player, R = {};
+    return [
+      { k: 'do', fn: () => {
+        const dir = p.x + g.vw / 2 + 60 < World.w - 20 ? 1 : -1, sx = p.x + dir * (g.vw / 2 + 40), at = SM.spot(sx, p.y), stop = { x: p.x + dir * 80, y: p.y };
+        R.stop = SM.spot(stop.x, stop.y);
+        const z = new ZS.Zombie('riot', at.x, at.y, S.ch.level, g.mods); z.script = true; z.keepBody = true; z.angle = Math.atan2(p.y - at.y, p.x - at.x); g.zombies.push(z); R.z = z;
+        p.angle = Math.atan2(at.y - p.y, at.x - p.x);
+      } },
+      { k: 'wait', t: 1.0 },
+      { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
+      { k: 'move', a: () => R.z, get x() { return R.stop.x; }, get y() { return R.stop.y; }, sp: 38 },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, '#7ab8e0'); } },
+      { k: 'wait', t: 0.9 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The officer slams his shield into the road. *' }, MK('Stay back! I do not want to hurt you!', 'shock')] },
     ];
   };
   ZS.StoryMode = SM;

@@ -448,7 +448,8 @@
       if (z.variant) { ZS.Variants.onDeath(z, this); this.stats.special++; }
       ZS.UI.feed(z.boss ? d.name + ' defeated' : ZS.Variants.name(z) + d.name, z.boss ? 'boss' : z.minion ? 'minion' : '', Math.round((d.score + this.wave) * this.mods.score));
       this.score += Math.round((d.score + this.wave) * this.mods.score);
-      if (z.boss) {
+      if (z.keepBody) { this.stats.bosses++; this.addShake(6); ZS.Audio.play('bossRoar'); }
+      else if (z.boss) {
         this.stats.bosses++; if (z.mapboss) ZS.MapBoss.onBossDeath(this, z);
         ZS.UI.banner('BOSS DEFEATED', d.name + ' is dead');
         this.addShake(9); ZS.Audio.play('explosion');
@@ -460,8 +461,11 @@
         for (let i = 0; i < nrew; i++) this.addPickup('ammo', z.x, z.y, { w: this.randomOwnedWeapon(), life: 60 });
       }
       const kind = z.type === 'spitter' ? 'acid' : 'blood';
-      const big = z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6;
-      if (big) {
+      const big = !z.keepBody && (z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6);
+      if (z.keepBody) {
+        ZS.StoryMode.leaveBody(this, z);
+        this.fx.goreBurst(z.x, z.y, z.angle, false, kind); this.fx.pool(z.x, z.y, 15); ZS.Audio.play('zdie');
+      } else if (big) {
         this.fx.goreBurst(z.x, z.y, z.angle, true, kind);
         ZS.Audio.play('gib');
       } else {
@@ -480,7 +484,7 @@
       // Coins
       const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (z.boss ? 1 : 1 + 0.04 * (this.wave - 1)) * p.B.coinMul * this.mods.coins * (z.minion ? 0.3 : 1) * ZS.Variants.coins(z));
       const pieces = Math.min(z.boss ? 12 : 4, Math.max(1, Math.ceil(total / (z.boss ? 25 : 6))));
-      for (let i = 0; i < pieces; i++) {
+      for (let i = 0; i < (z.keepBody ? 0 : pieces); i++) {
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
       }
       // Ammo / health drops
