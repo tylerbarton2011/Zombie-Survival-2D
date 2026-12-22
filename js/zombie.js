@@ -67,15 +67,16 @@
         const gs = this.wary ? game.grenades : []; for (let i = 0; i < gs.length; i++) { const g = gs[i]; if (g.tx === undefined) continue; const dd = Math.hypot(x - g.tx, y - g.ty); if (dd < 75 && dd > 0.1) { vx += ((x - g.tx) / dd) * 1.8; vy += ((y - g.ty) / dd) * 1.8; } }
         // Runners dodge: when a bullet is flying straight at them they sidestep with a burst of speed.
         this.dodgeT -= dt;
-        if (this.type === 'runner' && this.dodgeT <= 0 && d > 40) {
+        if (this.type === 'runner' && this.dodgeT <= 0 && d > 40 && this.id % 4 === 0) { // only about one runner in four can dodge at all
           const bs = game.bullets;
           for (let i = 0; i < bs.length; i++) {
             const b = bs[i], rx = x - b.x, ry = y - b.y, dist = Math.hypot(rx, ry), sp = Math.hypot(b.vx, b.vy) || 1;
-            if (dist > 90 || (rx * b.vx + ry * b.vy) / (dist * sp) < 0.97) continue;
-            const side = Math.random() < 0.5 ? -1 : 1; this.dodgeV = [(-b.vy / sp) * side, (b.vx / sp) * side]; this.dodgeUntil = 0.22; this.dodgeT = 1.4; this.lunge = 0.25; break;
+            if (dist > 55 || (rx * b.vx + ry * b.vy) / (dist * sp) < 0.985) continue;
+            if (Math.random() > 0.4) { this.dodgeT = 0.5; break; } // often it just fails to react
+            const side = Math.random() < 0.5 ? -1 : 1; this.dodgeV = [(-b.vy / sp) * side, (b.vx / sp) * side]; this.dodgeUntil = 0.14; this.dodgeT = 3.2; break;
           }
         }
-        if (this.dodgeUntil > 0) { this.dodgeUntil -= dt; vx += this.dodgeV[0] * 2.2; vy += this.dodgeV[1] * 2.2; }
+        if (this.dodgeUntil > 0) { this.dodgeUntil -= dt; vx += this.dodgeV[0] * 1.3; vy += this.dodgeV[1] * 1.3; }
       }
       vx += this.rx * 0.7; vy += this.ry * 0.7; // spread out instead of walking in a conga line
       const l = Math.hypot(vx, vy) || 1;

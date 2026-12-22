@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.30.5 - Runners are easier to hit
+
+Runner bullet dodging nerfed: only about one in four runners can dodge, they only react 40% of the time and only to bullets that are close, the sidestep is shorter and weaker, the cooldown is 3.2s (was 1.4s) and the speed burst is gone.
+
 ## v2.30.4 - Story boss cutscene (admin accounts only)
 
 The Chapter 1 riot police boss now marches into view in a cutscene, and his body stays on the ground when he dies (no explosion or loot). Still only visible to admin accounts.
