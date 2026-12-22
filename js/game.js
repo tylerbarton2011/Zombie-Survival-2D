@@ -461,16 +461,17 @@
         for (let i = 0; i < nrew; i++) this.addPickup('ammo', z.x, z.y, { w: this.randomOwnedWeapon(), life: 60 });
       }
       const kind = z.type === 'spitter' ? 'acid' : 'blood';
+      const hitA = z.hitAng !== undefined ? z.hitAng : z.angle; // blood goes the way the killing blow was travelling
       const big = !z.keepBody && (z.forceGib || z.type === 'bloater' || z.hp <= -z.maxHp * 0.6);
       if (z.keepBody) {
         ZS.StoryMode.leaveBody(this, z);
-        this.fx.goreBurst(z.x, z.y, z.angle, false, kind); this.fx.pool(z.x, z.y, 15); ZS.Audio.play('zdie');
+        this.fx.goreBurst(z.x, z.y, hitA, false, kind); this.fx.pool(z.x, z.y, 15); ZS.Audio.play('zdie');
       } else if (big) {
-        this.fx.goreBurst(z.x, z.y, z.angle, true, kind);
+        this.fx.goreBurst(z.x, z.y, hitA, true, kind);
         ZS.Audio.play('gib');
       } else {
         this.fx.corpse(z);
-        this.fx.goreBurst(z.x, z.y, z.angle, false, kind);
+        this.fx.goreBurst(z.x, z.y, hitA, false, kind);
         ZS.Audio.play('zdie');
       }
       if (z.type === 'bloater') {

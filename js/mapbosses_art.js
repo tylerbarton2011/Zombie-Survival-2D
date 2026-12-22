@@ -69,6 +69,16 @@
         [[-3, -3, 3, 2], [0, 4, 2, 3], [-5, 9, 3, 2]].forEach(([x, y, w2, h2]) => { rc(g, B, c + x, c + y, w2, h2); rc(g, B2, c + x + 1, c + y + 1, 1, 1); });
         [K.yT, K.yB].forEach((y) => { rc(g, B, K.hx - 2, y - 1, 3, 3); rc(g, B2, K.hx - 1, y, 1, 1); });
       } },
+    burner: { size: 22, skin: '#8a9484', shirt: '#c8651a', shade: '#8a4210', hair: '#2a2a2a', boot: '#141414', tw: 8, th: 12, foot: 5, al: 6, at: 3, hw: 7, stride: 2, eye: '#ffd040', // fire-suit trooper: only a little bigger than a normal zombie, orange suit and silver hood so he is not mistaken for Cinder
+      extra(g, c, f, w, o, K) {
+        rc(g, '#8a1c1c', c - 8, c - 4, 4, 8); rc(g, '#f0c030', c - 7, c - 4, 1, 8); rc(g, '#d0d0d0', c - 7, c - 5, 2, 1); rc(g, '#ff9a2a', c - 9, c + 1, 1, 2); // red fuel tank with a yellow band
+        rc(g, '#3a1a08', c - 3, c - 4, 2, 1); rc(g, '#3a1a08', c - 1, c + 2, 2, 2); // scorch marks
+        rc(g, '#f0c030', c - 3, c - 6, 3, 1); rc(g, '#f0c030', c - 3, c + 5, 3, 1); // reflective bands
+        ell(g, '#b8bcc4', c + 1, c, 4, 4); ell(g, '#8a8e96', c + 1, c, 2, 2); // silver fire hood
+        rc(g, '#101014', c + 3, c - 2, 2, 4); rc(g, '#ffb020', c + 3, c - 1, 1, 1); rc(g, '#ffb020', c + 3, c + 1, 1, 1); // dark visor, glowing
+        ln(g, '#2a2a30', c - 4, c + 2, K.hx, K.yB, 1); rc(g, '#9a9aa2', K.hx - 1, K.yB - 1, 5, 2); rc(g, '#ff7a18', K.hx + 4, K.yB - 1, 2, 2); rc(g, '#ffe080', K.hx + 5, K.yB - 1, 1, 1); // flamethrower
+        rc(g, '#9a1414', c - 1, c - 1, 1, 1);
+      } },
     // ---------------- Pine Hollow: the forest taking over ----------------
     pine1: { size: 42, skin: '#5f8a3a', shirt: '#4a3a22', shade: '#32260f', hair: '#2e5a1e', boot: '#2a2014', tw: 20, th: 28, foot: 7, al: 12, at: 6, hw: 12, stride: 2, eye: '#ffb020', // Old Mossback
       extra(g, c, f, w, o, K) {

@@ -37,6 +37,8 @@
   add('riot', 'Riot Police Officer', 800, 20, 30, 14, [0, 0], 1500);
   // Story mode boss (Chapter 2): Cinder, the last trooper of an army burn team, with a flamethrower.
   add('cinder', 'Cinder', 1300, 21, 30, 14, [0, 0], 2500);
+  // Story mode (Chapter 2): the smaller flamethrower troopers who arrive with Cinder.
+  Z.burner = { name: 'Burn Trooper', hp: 200, speed: 32, dmg: 12, radius: 6, coins: [0, 0], score: 150 };
   // Helper monsters the bosses create.
   Z.pod = { name: 'Sap Pod', hp: 160, speed: 0, dmg: 0, radius: 6, coins: [6, 10], score: 25 };
   Z.decoy = { name: 'Scarecrow Decoy', hp: 130, speed: 24, dmg: 18, radius: 11, coins: [4, 8], score: 20 };
@@ -551,6 +553,8 @@
   };
 
   // Visibility: the Blind King is nearly invisible until hit, the burrowed leech fades.
+  // A short squirt of flame from a burn trooper.
+  MB.burnerFire = function (z, g, p) { TYPES.fan.fire(z, g, p, {}, { n: 4, spread: 0.5, spd: 215, r: 4, f: 0.7, st: 'fireball', life: 0.6 }); };
   MB.alpha = function (z) {
     if (z.type === 'metro4') { const left = ((z.revUntil || 0) - performance.now()) / 1000; return left > 0 ? Math.min(1, 0.4 + left) : 0.1 + 0.04 * Math.sin(performance.now() / 220); }
     if (z.hidden) return 0.22;

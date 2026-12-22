@@ -46,6 +46,9 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.33.0 - Directional blood, Cinder's escort
+Blood now sprays the way the shot was travelling, both on hits and on deaths, with long streaks on the ground; the death pool still forms. In Story Mode (admin only) Cinder now arrives with two smaller burn troopers in orange fire suits who squirt short cones of flame, with an orange cone as a warning.
+
 ## v2.32.1 - Story Chapter 2 polish (admin accounts only)
 No coin drops in Story Mode. Cinder's flamethrower now shows an orange cone as its warning, so it looks different from the red line of his Fuel Rush. Chapter 2 ends with a cutscene of Mark leaving Ashbury.
 

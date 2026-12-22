@@ -59,11 +59,26 @@
     // Spray in a direction, with ground splatter. kind: 'blood' | 'acid'
     blood(x, y, angle, n, kind) {
       const pal = kind === 'acid' || kind === '#5a8a2a' ? ACID : BLOOD;
+      // Exit spray: a tight fan of droplets in the direction the shot was travelling, some of which land as streaks.
       for (let i = 0; i < n * 2; i++) {
-        const a = angle + U.rand(-0.8, 0.8), s = U.rand(25, 110);
-        this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: U.rand(0.25, 0.6), max: 0.6, color: pal[Math.floor(Math.random() * 4)], size: U.rand(1, 2.6), drag: 3.5, drop: true, pal });
+        const a = angle + U.rand(-0.45, 0.45), s = U.rand(35, 150);
+        this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: U.rand(0.25, 0.65), max: 0.65, color: pal[Math.floor(Math.random() * 4)], size: U.rand(1, 2.6), drag: 3.2, drop: true, pal, streak: Math.random() < 0.4 ? a : null });
       }
-      this.splat(x + Math.cos(angle) * 4, y + Math.sin(angle) * 4, 1.2 + n * 0.35, angle, pal);
+      // A little spatter back towards the shooter.
+      for (let i = 0; i < Math.ceil(n / 2); i++) {
+        const a = angle + Math.PI + U.rand(-0.7, 0.7), s = U.rand(15, 50);
+        this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: U.rand(0.15, 0.35), max: 0.35, color: pal[Math.floor(Math.random() * 4)], size: U.rand(1, 1.8), drag: 4, drop: true, pal });
+      }
+      this.streak(x, y, angle, 6 + n * 3, n, pal);
+    }
+
+    // A line of splashes on the ground running the way the blood was thrown.
+    streak(x, y, angle, len, n, pal) {
+      const steps = Math.max(2, Math.round(len / 7));
+      for (let k = 1; k <= steps; k++) {
+        const d = (k / steps) * len * U.rand(0.7, 1.0), j = U.rand(-2.5, 2.5) * (k / steps);
+        this.splat(x + Math.cos(angle) * d - Math.sin(angle) * j, y + Math.sin(angle) * d + Math.cos(angle) * j, Math.max(0.5, (1.5 + n * 0.3) * (1 - k / (steps + 1))), angle, pal);
+      }
     }
 
     gibs(x, y, n, power, angle) {
@@ -80,14 +95,21 @@
 
     // Death gore. big = overkill / explosion: bursts into pieces with no corpse.
     goreBurst(x, y, angle, big, kind) {
-      const pal = kind === 'acid' ? ACID : BLOOD;
+      const pal = kind === 'acid' ? ACID : BLOOD, dir = angle !== null && angle !== undefined;
       const n = big ? 36 : 16;
       for (let i = 0; i < n; i++) {
-        const a = U.rand(0, 6.283), s = U.rand(25, big ? 150 : 100);
-        this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: U.rand(0.3, 0.8), max: 0.8, color: pal[Math.floor(Math.random() * 4)], size: U.rand(1, 3), drag: 3, drop: true, pal });
+        // Most of the blood goes the way the killing blow was travelling; a little drops straight down.
+        const fwd = dir && Math.random() < (big ? 0.55 : 0.75);
+        const a = fwd ? angle + U.rand(-0.55, 0.55) : U.rand(0, 6.283);
+        const s = fwd ? U.rand(60, big ? 260 : 230) : U.rand(15, big ? 110 : 60);
+        this.add({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: U.rand(0.3, 0.8), max: 0.8, color: pal[Math.floor(Math.random() * 4)], size: U.rand(1, 3), drag: 3, drop: true, pal, streak: fwd && Math.random() < 0.5 ? a : null });
       }
       this.gibs(x, y, big ? U.randInt(10, 15) : U.randInt(3, 6), big ? 170 : 110, big ? null : angle);
       this.splat(x, y, big ? 9 : 5, null, pal);
+      if (dir) { // long streaks thrown out behind the death
+        const k = big ? 4 : 3;
+        for (let i = 0; i < k; i++) this.streak(x, y, angle + U.rand(-0.35, 0.35), U.rand(30, big ? 85 : 64), 4, pal);
+      }
       for (let i = 0; i < (big ? 6 : 3); i++) {
         const a = U.rand(0, 6.283), d = U.rand(4, big ? 20 : 12);
         this.splat(x + Math.cos(a) * d, y + Math.sin(a) * d, U.rand(2, big ? 5 : 3.5), a, pal);
@@ -172,6 +194,7 @@
         p.life -= dt;
         if (p.life <= 0) {
           if (p.gib) { g.fillStyle = p.color; g.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); this.splat(p.x, p.y, 1.8, null, BLOOD); }
+          else if (p.streak !== null && p.streak !== undefined) { this.splat(p.x, p.y, 0.9, p.streak, p.pal); }
           else if (p.drop && Math.random() < 0.5) { g.fillStyle = p.pal[Math.floor(Math.random() * 3)]; g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1); }
           this.parts.splice(i, 1);
           continue;

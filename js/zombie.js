@@ -118,6 +118,21 @@
         } else if (this.spitT <= 0 && d < 190 && ZS.World.lineClear(this.x, this.y, p.x, p.y)) {
           this.wind = 0.45; this.spitT = U.rand(2.2, 3.4);
         }
+      } else if (this.type === 'burner') {
+        // Keeps a short distance and squirts a cone of flame, warning with an orange cone first.
+        this.strafeT -= dt;
+        if (this.strafeT <= 0) { this.strafeT = U.rand(1.5, 3); this.strafe = -this.strafe; }
+        if (d < 55) { ux = -ux; uy = -uy; }
+        else if (d <= 105) { const t = ux; ux = -uy * this.strafe; uy = t * this.strafe; speedMul = 0.5; }
+        this.spitT -= dt;
+        if (this.wind > 0) {
+          this.wind -= dt; speedMul = 0; this.angle = Math.atan2(p.y - this.y, p.x - this.x);
+          if (this.tele) { this.tele.angle = this.angle; this.tele.x = this.x; this.tele.y = this.y; }
+          if (this.wind <= 0) { this.tele = null; ZS.MapBoss.burnerFire(this, game, p); }
+        } else if (this.spitT <= 0 && d < 125 && ZS.World.lineClear(this.x, this.y, p.x, p.y)) {
+          this.wind = 0.65; this.spitT = U.rand(2.6, 3.6); this.angle = Math.atan2(p.y - this.y, p.x - this.x);
+          this.tele = game.fx.teleCone(this.x, this.y, this.angle, 130, 0.31, 0.65);
+        }
       } else if (this.type === 'screamer') {
         // Keeps its distance and screams: nearby zombies run faster and more arrive.
         if (d < 95) { ux = -ux; uy = -uy; } else if (d <= 150) speedMul = 0.25;
@@ -356,6 +371,7 @@
         amount *= front ? 0.2 : 1.5;
         if (front) game.fx.burst(this.x + Math.cos(this.angle) * this.radius, this.y + Math.sin(this.angle) * this.radius, 2, '#d6dce2');
       }
+      if (isFinite(angle)) this.hitAng = angle;
       this.hp -= amount; this.flashT = 0.07; if (this.mapboss) ZS.MapBoss.reveal(this);
       if (ZS.Settings.v.dmgNums && !(opts && opts.silent)) game.fx.dmgNum(this.x, this.y - this.radius, amount, this.id);
       const kb = (opts && opts.knock !== undefined ? opts.knock : 55) / (this.boss ? 14 : this.type === 'brute' || this.type === 'bloater' ? 3 : 1);

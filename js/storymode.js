@@ -83,7 +83,7 @@
           { who: 'sfx', text: '* A roar of fire rolls through the street ahead. Something is hissing in the smoke. *' },
         ] },
         { cine: 'cinderIntro' },
-        { boss: 'cinder', obj: 'Defeat the burn team trooper', ammo: 120, grenades: 3 },
+        { boss: 'cinder', escort: ['burner', 'burner'], obj: 'Defeat the burn team', ammo: 120, grenades: 3 },
         { talk: [
           { who: 'narr', text: 'The flames die down. A dog tag hangs from the trooper\'s neck. BURN TEAM 3.' },
           M('The men who burned this town. Somebody sent them in, and somebody left them here to die.', 'angry'),
@@ -210,7 +210,7 @@
       }
       if (st.boss) {
         S.bossT -= dt;
-        if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) { S.boss = g.zombies.find((z) => z.type === st.boss) || null; if (S.boss) S.boss.keepBody = true; } else S.bossT = 0.5; }
+        if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) { S.boss = g.zombies.find((z) => z.type === st.boss) || null; if (S.boss) { S.boss.keepBody = true; (st.escort || []).forEach((t, k) => { const q = SM.spot(S.boss.x + (k ? 28 : -28), S.boss.y + 24); const e = new ZS.Zombie(t, q.x, q.y, S.ch.level, g.mods); g.zombies.push(e); }); } } else S.bossT = 0.5; }
         if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) {
           if (!S.deadT) S.deadT = 2.2; // let the body lie there for a moment
           S.deadT -= dt; if (S.deadT <= 0) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
@@ -417,7 +417,7 @@
   };
 
   // A boss marches into view, stops in front of Mark and announces himself.
-  const bossIntro = (type, ring, sfxLine, markLine, speed) => (g, S, G) => {
+  const bossIntro = (type, ring, sfxLine, markLine, speed, escort) => (g, S, G) => {
     const p = g.player, R = {};
     return [
       { k: 'do', fn: () => {
@@ -425,9 +425,14 @@
         R.stop = SM.spot(stop.x, stop.y);
         const z = new ZS.Zombie(type, at.x, at.y, S.ch.level, g.mods); z.script = true; z.keepBody = true; z.angle = Math.atan2(p.y - at.y, p.x - at.x); g.zombies.push(z); R.z = z;
         p.angle = Math.atan2(at.y - p.y, at.x - p.x);
+        R.es = (escort || []).map((t, k) => { // the smaller troopers walk in beside him
+          const side = k ? 1 : -1, a2 = SM.spot(at.x - dir * 14, at.y + side * 30), z2 = new ZS.Zombie(t, a2.x, a2.y, S.ch.level, g.mods);
+          z2.script = true; z2.angle = z.angle; g.zombies.push(z2); return { z: z2, stop: SM.spot(stop.x - dir * 18, stop.y + side * 34) };
+        });
       } },
       { k: 'wait', t: 1.0 },
       { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
+      { k: 'do', fn: () => { R.es.forEach((e) => { S.cine.tw.push({ a: e.z, x: e.stop.x, y: e.stop.y, sp: speed, done: false }); }); } },
       { k: 'move', a: () => R.z, get x() { return R.stop.x; }, get y() { return R.stop.y; }, sp: speed },
       { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, ring); if (type === 'cinder') g.fx.burst(R.z.x + 12, R.z.y, 10, '#ff9a2a'); } },
       { k: 'wait', t: 0.9 },
@@ -437,7 +442,7 @@
   // The riot police officer marches into view and slams his shield down.
   SM.CINES.bossIntro = bossIntro('riot', '#7ab8e0', '* The officer slams his shield into the road. *', 'Stay back! I do not want to hurt you!', 38);
   // Cinder, the last trooper of Burn Team 3, steps out of the flames.
-  SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire. Fuel drips from the tank on his back. Behind the gas mask, two orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34);
+  SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire, two smaller troopers in the same gear at his sides. Fuel drips from their tanks. Behind the gas masks, orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34, ['burner', 'burner']);
 
   // Chapter 2 ending: Mark walks out of Ashbury.
   SM.CINES.leave = (g, S, G) => {
