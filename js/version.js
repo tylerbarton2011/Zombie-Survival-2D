@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.31.0';
+  ZS.VERSION = '2.31.1';
   ZS.CHANGELOG = [
+    { v: '2.31.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.31.0', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.30.5', name: 'Runners are easier to hit', notes: ['Only about one runner in four can dodge bullets now, they often fail to react, and the dodge is shorter and weaker with a much longer cooldown.'] },
     { v: '2.30.4', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },

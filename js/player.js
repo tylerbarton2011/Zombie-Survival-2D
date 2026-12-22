@@ -185,8 +185,8 @@
       return true;
     }
 
-    weaponList() { return this.extra ? C.WEAPON_ORDER.concat(this.extra) : C.WEAPON_ORDER; }
-    weaponAt(i) { const k = i < 0 ? this.extra : C.WEAPON_ORDER[i]; return k ? this.setWeapon(k) : false; }
+    weaponList() { if (this.storyList && ZS.Game && ZS.Game.story) return this.storyList; return this.extra ? C.WEAPON_ORDER.concat(this.extra) : C.WEAPON_ORDER; }
+    weaponAt(i) { if (this.storyList && ZS.Game && ZS.Game.story) { const k = i < 0 ? null : this.storyList[i]; return k && this.owned[k] ? this.setWeapon(k) : false; } const k = i < 0 ? this.extra : C.WEAPON_ORDER[i]; return k ? this.setWeapon(k) : false; }
 
     cycleWeapon(dir) {
       const order = this.weaponList().filter((k) => this.owned[k]);

@@ -32,7 +32,7 @@
         { kill: 8, obj: 'Hold the street', rate: 1.4, alive: 4, ammo: 36, banner: ['PISTOL + 3 GRENADES', 'Press G to throw a grenade'] },
         { cine: 'back' },
         { kill: 16, obj: 'Fight your way out of the suburb', rate: 1.0, alive: 6, ammo: 36 },
-        { goto: { x: 520, y: 0, r: 30, far: true }, obj: 'Reach the edge of town', ammo: 24 },
+        { goto: { x: 520, y: 0, r: 30, far: true, horde: 8 }, obj: 'Reach the edge of town', ammo: 24 },
         { talk: [{ who: 'narr', text: 'A police riot van is parked across the road out of town. One of the officers is still standing, shield raised.' }, M('Officer? Hey! Are you hurt?'), { who: 'sfx', text: '* The officer turns. His eyes are wrong. *' }, M('Oh no. Not you too.', 'shock')] },
         { cine: 'bossIntro' },
         { boss: 'riot', obj: 'Defeat the riot police officer', ammo: 120, grenades: 3 },
@@ -51,14 +51,14 @@
           { who: 'narr', text: 'Two days of walking, hiding and sleeping in ditches. The radio promised a safe zone in Ashbury Town.' },
           M('Please let it be true. Please let somebody here be alive.'),
         ] },
-        { goto: { fx: 0.5, fy: 0.5, r: 34, horde: true }, obj: 'Cross the town square', ammo: 36, grenades: 3 },
+        { goto: { fx: 0.5, fy: 0.5, r: 34, horde: 8 }, obj: 'Cross the town square', ammo: 36, grenades: 3 },
         { cine: 'pendant' },
         { kill: 12, obj: 'Survive the horde', rate: 1.0, alive: 6, ammo: 48 },
         { talk: [
           { who: 'narr', text: 'The square falls silent. Black smoke is rising to the north-east, and something is burning over there.' },
           M('Smoke means people. Or trouble. Either way, that is where I am going.'),
         ] },
-        { goto: { fx: 0.76, fy: 0.3, r: 40, horde: true }, obj: 'Follow the smoke', ammo: 36 },
+        { goto: { fx: 0.76, fy: 0.3, r: 40, horde: 8 }, obj: 'Follow the smoke', ammo: 36 },
         { cine: 'soldier', grant: { rifle: true } },
         { doc: { title: 'PROJECT DEAD SECTOR - PHASE 3 BRIEFING', paras: [
           'TO: Containment Command, Ashbury Sector',
@@ -114,12 +114,18 @@
       this.S = { ch, i: pd.step, ready: false, kills0: 0, spawnT: 1, t: 0, target: null, done: false, props: [], items: [] };
       const hx = World.spawn.x, hy = World.spawn.y; this.home = { x: hx, y: hy };
       Object.keys(C.WEAPONS).forEach((k) => { p.owned[k] = k === 'pistol'; });
-      p.weaponAt && p.weaponAt(0);
+      p.storyList = ['pistol']; p.setWeapon('pistol');
       p.reserve.pistol = 36; p.mag.pistol = p.magSize('pistol');
       p.items.grenade = 0; p.items.mine = 0;
       this.restore(g, ch, pd.step);
       this.enter(g);
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
+    },
+    // Story loadout: weapons only appear once Mark has them, numbered in the order he got them.
+    grantWeapon(p, k, reserve) {
+      p.owned[k] = true; if (p.storyList.indexOf(k) < 0) p.storyList.push(k);
+      p.reserve[k] = Math.max(p.reserve[k] || 0, reserve || 0); p.mag[k] = p.magSize(k);
+      return p.storyList.indexOf(k) + 1;
     },
     // coming back from a checkpoint: give back what Mark picked up earlier in the chapter
     truckSpot() { return this.spot(World.w * 0.76, World.h * 0.3); },
@@ -129,7 +135,7 @@
     },
     restore(g, ch, step) {
       const p = g.player; let gren = 0;
-      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) { p.owned.rifle = true; p.reserve.rifle = 120; p.mag.rifle = p.magSize('rifle'); } if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
+      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
       if (gren) p.items.grenade = gren;
     },
     end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
@@ -148,7 +154,7 @@
     // ---- step runner ----
     enter(g) {
       const S = this.S, st = S.ch.steps[S.i]; if (!st) return;
-      S.t = 0; S.target = null; S.kills0 = g.stats.kills; S.ready = true;
+      S.t = 0; S.target = null; S.kills0 = g.stats.kills; S.ready = true; S.spawned = 0; S.spawnT = 1;
       const p = g.player;
       if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
       if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
@@ -177,10 +183,16 @@
       const S = this.S; if (!S || S.done || !S.ready) return;
       const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.cine || st.doc || st.end) return;
       const p = g.player; S.t += dt;
+      const alive = g.zombies.filter((z) => !z.dead).length;
       if (st.goto) {
-        const d = Math.hypot(p.x - S.target.x, p.y - S.target.y);
-        if (d < (st.goto.r || 26) + 6) { ZS.Audio.play('clear'); this.next(g); return; }
-        if (S.ch.steps[S.i + 1] && !S.ch.steps[S.i + 1].kill && !st.goto.far && !st.goto.horde) return;
+        const total = st.goto.horde || 0, d = Math.hypot(p.x - S.target.x, p.y - S.target.y), here = d < (st.goto.r || 26) + 6;
+        // a fixed number of zombies shows up on the way; the step only finishes once they have all been killed
+        S.spawnT -= dt;
+        if (S.spawned < total && S.spawnT <= 0 && alive < 5) { S.spawnT = 2.0; S.spawned++; g.spawnZombie(g.pickType(g.wave)); }
+        const cleared = S.spawned >= total && alive === 0;
+        if (here && cleared) { ZS.Audio.play('clear'); this.next(g); return; }
+        const o = $('story-obj'); if (o) o.textContent = 'OBJECTIVE: ' + (here && !cleared ? 'Kill the remaining zombies (' + (alive + total - S.spawned) + ' left)' : st.obj);
+        return;
       }
       if (st.boss) {
         S.bossT -= dt;
@@ -192,14 +204,11 @@
         return;
       }
       if (st.kill) {
-        const k = g.stats.kills - S.kills0; $('story-obj').textContent = 'OBJECTIVE: ' + st.obj + '  (' + Math.min(k, st.kill) + ' / ' + st.kill + ')';
-        if (k >= st.kill) { g.zombies.forEach((z) => { if (!z.dead) z.hp = 0; }); ZS.Audio.play('clear'); this.next(g); return; }
+        // exactly st.kill zombies come, a few at a time, and the step ends when every one of them is dead
+        const total = st.kill, k = S.spawned - alive; $('story-obj').textContent = 'OBJECTIVE: ' + st.obj + '  (' + Math.min(k, total) + ' / ' + total + ')';
+        if (S.spawned >= total && alive === 0) { ZS.Audio.play('clear'); this.next(g); return; }
         S.spawnT -= dt;
-        const alive = g.zombies.filter((z) => !z.dead).length;
-        if (S.spawnT <= 0 && alive < (st.alive || 5) && k + alive < st.kill + 2) { S.spawnT = st.rate || 1.2; g.spawnZombie(g.pickType(g.wave)); }
-      } else if (st.goto && (st.goto.far || st.goto.horde)) {
-        S.spawnT -= dt; const alive = g.zombies.filter((z) => !z.dead).length;
-        if (S.spawnT <= 0 && alive < 5) { S.spawnT = 2.2; g.spawnZombie(g.pickType(g.wave)); }
+        if (S.spawned < total && S.spawnT <= 0 && alive < (st.alive || 5)) { S.spawnT = st.rate || 1.2; S.spawned++; g.spawnZombie(g.pickType(g.wave)); }
       }
     },
     complete(g) {
@@ -478,7 +487,7 @@
         MK('Rest easy, soldier. I will find them.', 'grief'),
         NR('Mark takes the rifle and the manifest from the wrecked truck.'),
       ] },
-      { k: 'do', fn: () => { p.owned.rifle = true; p.reserve.rifle = Math.max(p.reserve.rifle || 0, 120); p.mag.rifle = p.magSize('rifle'); ZS.UI.banner('ASSAULT RIFLE', 'Press 5 to switch weapons'); } },
+      { k: 'do', fn: () => { const n = SM.grantWeapon(p, 'rifle', 120); ZS.UI.banner('ASSAULT RIFLE', 'Press ' + n + ' to switch weapons'); } },
       { k: 'wait', t: 0.6 },
     ];
   };

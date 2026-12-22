@@ -537,8 +537,11 @@
       const sp = p.special && !w.heat && !w.flame && !w.explosive ? p.special : null;
       set('ammo-name', sp ? w.name + ' - ' + C.SPECIAL[sp].name + ' x' + p.spec[sp] : w.name);
       $('ammo-name').style.color = sp ? C.SPECIAL[sp].color : '';
+      const sl = G.story && p.storyList ? p.storyList : null;
       C.WEAPON_ORDER.forEach((id) => {
-        const el = $('slot-' + id);
+        const el = $('slot-' + id), n = sl ? sl.indexOf(id) : -1;
+        if (sl) { el.style.display = n < 0 ? 'none' : ''; el.style.order = n; const b = el.firstChild; if (b && b.textContent !== '' + (n + 1)) b.textContent = n + 1; }
+        else if (el.style.display === 'none' || el.style.order) { el.style.display = ''; el.style.order = ''; el.firstChild.textContent = C.WEAPON_ORDER.indexOf(id) + 1; }
         el.classList.toggle('owned', p.owned[id]);
         el.classList.toggle('active', id === k);
       });
