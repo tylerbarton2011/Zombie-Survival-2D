@@ -106,10 +106,7 @@
           { who: 'sfx', text: '* Something shifts in the dark below. Water drips. *' },
         ] },
         { goto: { fx: 0.25, fy: 0.34, r: 36, horde: 6 }, obj: 'Follow the tunnel', ammo: 60 },
-        { talk: [
-          { who: 'narr', text: 'A technician is slumped against the wall, an ID badge around his neck and a bloody clipboard in his hands.' },
-          M('Lab staff. He did not die from a bite.', 'shock'),
-        ] },
+        { cine: 'technician' },
         { doc: { title: 'FIELD NOTES - RECOVERED FROM A TECHNICIAN', paras: [
           'Level B, Containment Wing. Day 11.',
           'Subject 0 was stable for nine days. Then the restraints failed. We did not tell Command.',
@@ -311,6 +308,7 @@
       if (this.spr) return this.spr; this.spr = { wife: [] };
       [0, 1, 2].forEach((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.wifeTop(c.getContext('2d'), f); this.spr.wife.push(c); });
       this.spr.soldier = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.soldierTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
+      this.spr.tech = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.techTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
       this.spr.guard = [0, 1, 0].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.guardTop(c.getContext('2d'), f); return c; });
       return this.spr;
     },
@@ -374,7 +372,8 @@
 
     // ---- drawing: objective marker + pointer ----
     draw(ctx, cx, cy, g) {
-      const S = this.S; if (!S || !S.target || S.done) return;
+      const S = this.S; if (S && S.bag && g.player) { if (!this.bagImg) this.bagImg = window.StoryCast.bag(); ctx.drawImage(this.bagImg, Math.round(g.player.x - cx) - 5, Math.round(g.player.y - cy) - 5, 10, 10); }
+      if (!S || !S.target || S.done) return;
       const t = performance.now() / 1000, x = Math.round(S.target.x - cx), y = Math.round(S.target.y - cy);
       ctx.save(); ctx.strokeStyle = '#f1c40f'; ctx.fillStyle = 'rgba(241,196,15,0.18)'; ctx.lineWidth = 2;
       const r = 14 + Math.sin(t * 4) * 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.stroke();
@@ -531,6 +530,8 @@
   // Chapter 3 ending: soldiers close in at the exit shaft and Mark is taken.
   SM.CINES.capture = (g, S, G) => {
     const p = g.player, R = { s: [] };
+    // Mark thrashing against the hands holding him: n jolts, getting weaker
+    const struggle = (n, amp) => { const out = []; for (let i = 0; i < n; i++) { const a = amp * (1 - i / (n + 2)), d = i % 2 ? 1 : -1; out.push({ k: 'do', fn: () => { p.angle = R.ba + d * (0.35 + a * 0.25); p.x = R.bx + d * a; p.y = R.by + (i % 3 - 1) * a * 0.6; g.addShake && g.addShake(3); R.s.forEach((e, j) => { e.a.angle = G.ang(e.a, p) + (j % 2 ? 0.2 : -0.2) * d; }); } }, { k: 'wait', t: 0.14 }); } return out; };
     const ring = [[-80, -10], [80, 8], [6, -56]];
     return [
       { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; p.hp = Math.max(p.hp, p.maxHp * 0.6); g.darkMul = 4.5; } }, // the searchlights light the whole shaft
@@ -552,10 +553,61 @@
         { who: 'unk', text: 'You were never supposed to get this far, Mark. You killed Burn Team 3. You walked through the lab. You read the order.' },
         { who: 'unk', text: 'Sedate him.' },
         { who: 'sfx', text: '* A dart hits Mark in the neck. *' },
-        MK('Jake...', 'grief'),
+        MK('What... what did you...', 'shock'),
       ] },
-      { k: 'do', fn: () => { p.moving = false; g.addShake && g.addShake(8); ZS.Audio.play('hurt'); } },
+      { k: 'do', fn: () => { g.addShake && g.addShake(8); ZS.Audio.play('hurt'); R.bx = p.x; R.by = p.y; R.ba = p.angle; R.s.forEach((e, i) => { const o = ring[i]; S.cine.tw.push({ a: e.a, x: p.x + o[0] * 0.3, y: p.y + o[1] * 0.3, sp: 80, done: false }); }); } },
+      ...struggle(5, 3),
+      { k: 'say', lines: [
+        { who: 'trooper', text: 'He is still on his feet! Grab him!' },
+        MK('Get your hands off me! Jake! JAKE!', 'angry'),
+        { who: 'sfx', text: '* Two troopers pin his arms. A third pulls a rough sack over his head. *' },
+      ] },
+      { k: 'do', fn: () => { S.bag = true; g.addShake && g.addShake(8); ZS.Audio.play('hurt'); } },
+      ...struggle(9, 2.4),
+      { k: 'say', lines: [
+        MK('Mmph! Let me go! My son... he is still out there!', 'angry'),
+        { who: 'unk', text: 'Put him in the transport. Nobody finds him. Nobody asks.' },
+        { who: 'sfx', text: '* Mark stops fighting. The troopers drag him up the stairs, out of sight. *' },
+      ] },
+      { k: 'do', fn: () => { p.moving = false; } },
       { k: 'wait', t: 0.8 },
+      { k: 'fade' },
+    ];
+  };
+
+  // Chapter 3: a dying lab technician hands Mark his notes.
+  SM.CINES.technician = (g, S, G) => {
+    const p = g.player, R = {};
+    return [
+      { k: 'fade', fn: () => {
+        g.zombies.length = 0; p.moving = false;
+        const t = SM.spot(p.x + 54, p.y - 6); R.t = SM.actor('tech', t.x, t.y, Math.PI); R.t.frame = 0; R.pos = t;
+        p.angle = G.ang(p, t);
+      } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'narr', text: 'A man in a white coat is slumped against the tunnel wall. An ID badge hangs around his neck and a bloody clipboard is clutched to his chest.' }] },
+      { k: 'move', a: p, get x() { return R.pos.x - 24; }, get y() { return R.pos.y + 4; }, sp: 50 },
+      { k: 'do', fn: () => { p.angle = G.ang(p, R.t); R.t.angle = G.ang(R.t, p); } },
+      { k: 'say', lines: [
+        { who: 'tech', expr: 'grief', text: 'Stay back! Please... are you one of them?' },
+        MK('No. I am alive. Easy. Who are you?', 'shock'),
+        { who: 'tech', expr: 'grief', text: 'Thank God. I worked down here. Level B, Containment Wing. I was a technician. I just wrote things down.' },
+        MK('What is this place? What did they do to Ashbury?', 'angry'),
+        { who: 'tech', expr: 'grief', text: 'Subject Zero got out eleven days ago. But Command already knew it would. They cut the roads before the breach. They wanted it to spread.' },
+        { who: 'tech', expr: 'grief', text: 'Now they are cleaning house. Anyone who has seen the truth gets marked. They will find you too.' },
+        MK('Come with me. I can get you out of here.', 'grief'),
+        { who: 'tech', expr: 'grief', text: 'It found me first. Too late. Take my notes. The lab is to the east and the door code is on my badge. Make them pay.' },
+      ] },
+      { k: 'wait', t: 0.6 },
+      { k: 'do', fn: () => { R.t.frame = 2; g.fx.pool(R.pos.x, R.pos.y, 10); ZS.Audio.play('zdie'); } },
+      { k: 'wait', t: 1.3 },
+      { k: 'say', lines: [
+        { who: 'narr', text: 'The technician stops breathing.' },
+        MK('I will. I promise.', 'grief'),
+        { who: 'narr', text: 'Mark takes the notes and the badge.' },
+      ] },
+      { k: 'do', fn: () => { S.props.push({ x: R.pos.x, y: R.pos.y, angle: 0, img: SM.sprites().tech[2] }); } }, // his body stays where it fell
+      { k: 'wait', t: 0.5 },
       { k: 'fade' },
     ];
   };

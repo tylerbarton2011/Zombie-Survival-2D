@@ -113,6 +113,48 @@ window.StoryCast = (function () {
     ell(g, '#d6a07c', c + 1, 14, 4, 4.8); ell(g, '#5c6e3a', c, 14, 4.6, 5.4); px(g, '#2a3220', c + 3, 10, 1, 8);
   }
 
+  // ---------------------------------------------------------------- Lab technician (dying, Chapter 3)
+  function tech(g, expr, nobg) {
+    expr = expr || 'neutral';
+    if (!nobg) { const gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, '#5a6670'); gr.addColorStop(1, '#2e363c'); g.fillStyle = gr; g.fillRect(0, 0, 40, 44); }
+    const SK = '#e0b898', SD = '#b88c6c', HR = '#4a3626', HL = '#6a5038';
+    ell(g, '#d8dce0', 20, 48, 17, 14); px(g, '#aab0b6', 6, 38, 28, 1); px(g, '#aab0b6', 19, 34, 2, 10); // white lab coat, open collar
+    px(g, '#3a5a8a', 15, 36, 10, 8); px(g, '#2a4670', 15, 36, 1, 8); // blue shirt under it
+    px(g, '#e8d070', 26, 38, 5, 4); px(g, '#7a6a20', 27, 39, 3, 1); // ID badge on a lanyard
+    px(g, '#9a1010', 9, 40, 5, 4); px(g, '#c42020', 10, 40, 2, 3); // blood on the coat
+    px(g, SD, 16, 31, 8, 5);
+    ell(g, SD, 8.5, 22, 1.8, 3); ell(g, SD, 31.5, 22, 1.8, 3);
+    ell(g, SK, 20, 21, 10.5, 11.5);
+    ell(g, HR, 20, 12, 12, 8); px(g, HR, 8, 13, 3, 8); px(g, HR, 29, 13, 3, 8); px(g, HL, 13, 6, 5, 1); px(g, HL, 22, 7, 5, 1); px(g, HR, 11, 4, 3, 3); px(g, HR, 26, 5, 3, 2); // messy hair
+    px(g, '#9a1010', 25, 15, 2, 7); px(g, '#c42020', 25, 15, 1, 3); px(g, '#7a5a4a', 12, 27, 5, 2); // blood trickle and a bruise
+    px(g, '#2a2a30', 10, 19, 9, 1); px(g, '#2a2a30', 21, 19, 9, 1); px(g, '#2a2a30', 10, 24, 9, 1); px(g, '#2a2a30', 21, 24, 9, 1); px(g, '#2a2a30', 10, 20, 1, 4); px(g, '#2a2a30', 18, 20, 1, 4); px(g, '#2a2a30', 21, 20, 1, 4); px(g, '#2a2a30', 29, 20, 1, 4); px(g, '#2a2a30', 19, 21, 2, 1); // glasses frames
+    px(g, 'rgba(200,230,255,0.35)', 11, 20, 7, 4); px(g, 'rgba(200,230,255,0.35)', 22, 20, 7, 4); // lenses
+    face(g, { lx: 13, rx: 24, ey: 22, ew: 3, eh: 2, brow: '#3a2a20', iris: '#3a4a5a', skinD: SD, mouthY: 30, lip: '#9a5a50' }, expr === 'neutral' ? 'neutral' : 'grief');
+    px(g, SD, 19, 25, 2, 3);
+  }
+  function techTop(g, f) { // 28x28, faces right. 0 sitting against the wall, 2 dead
+    const c = 14; g.clearRect(0, 0, 28, 28);
+    if (f === 2) {
+      ell(g, '#7a1414', c, 15, 11, 8); ell(g, '#a02020', c - 1, 15, 8, 5);
+      px(g, '#d8dce0', c - 9, 9, 13, 11); px(g, '#aab0b6', c - 9, 9, 3, 11); px(g, '#8a8e92', c - 3, 9, 1, 11); px(g, '#3a5a8a', c - 1, 9, 5, 4);
+      px(g, '#e0b898', c + 3, 8, 2, 2); px(g, '#e0b898', c + 4, 19, 2, 2); ell(g, '#4a3626', c + 6, 14, 4.5, 5.5); px(g, '#2a2a30', c + 7, 12, 2, 1); px(g, '#2a2a30', c + 7, 15, 2, 1);
+      px(g, '#2a2a22', c - 12, 8, 5, 3); px(g, '#2a2a22', c - 12, 17, 5, 3); return;
+    }
+    px(g, '#3a3a40', c - 11, 6, 7, 4); px(g, '#3a3a40', c - 11, 18, 7, 4); px(g, '#4a4a52', c - 5, 7, 6, 3); px(g, '#4a4a52', c - 5, 18, 6, 3);
+    px(g, '#d8dce0', c - 4, 8, 9, 12); px(g, '#aab0b6', c - 4, 8, 2, 12); px(g, '#8a8e92', c, 8, 1, 12); px(g, '#9a1010', c + 1, 12, 3, 5);
+    px(g, '#e0b898', c + 3, 10, 4, 2); px(g, '#e0b898', c + 3, 16, 4, 2); px(g, '#9a1010', c + 4, 14, 3, 2);
+    ell(g, '#e0b898', c + 1, 14, 4, 4.8); ell(g, '#4a3626', c, 14, 4.6, 5.4); px(g, '#2a2a30', c + 4, 11, 1, 6);
+  }
+
+  // ---------------------------------------------------------------- burlap sack pulled over a head (top down, 14x14)
+  function bag() {
+    const c = document.createElement('canvas'); c.width = 14; c.height = 14; const g = c.getContext('2d');
+    ell(g, '#2a1e12', 7, 7, 7, 7); ell(g, '#9a7a4e', 7, 7, 6, 6); ell(g, '#b08c5a', 6, 6, 4, 4);
+    px(g, '#7a5c36', 2, 5, 1, 4); px(g, '#7a5c36', 5, 2, 4, 1); px(g, '#7a5c36', 11, 6, 1, 3); px(g, '#7a5c36', 6, 11, 3, 1); px(g, '#c8a468', 4, 4, 2, 1); px(g, '#c8a468', 8, 7, 2, 1); // weave and folds
+    px(g, '#4a3420', 3, 10, 8, 1); px(g, '#4a3420', 4, 11, 6, 1); // rope tied round the neck
+    return c;
+  }
+
   // ---------------------------------------------------------------- PROJECT DEAD SECTOR trooper (top down, 28x28, faces right, 0 stand / 1 stride)
   function guardTop(g, f) {
     const c = 14; g.clearRect(0, 0, 28, 28);
@@ -245,5 +287,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, wife, wifeTop, soldier, soldierTop, guardTop, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
+  return { jake, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
 })();

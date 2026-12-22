@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.34.0';
+  ZS.VERSION = '2.34.1';
   ZS.CHANGELOG = [
+    { v: '2.34.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.34.0', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.33.0', name: 'Blood and more', notes: ['Blood now sprays in the direction you shot from, with longer splatters on the ground. The pool still forms when a zombie dies.', 'More groundwork for something new. Nothing else changes in the normal game yet.'] },
     { v: '2.32.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },

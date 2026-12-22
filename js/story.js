@@ -8,6 +8,7 @@
     jake: (g, e, n) => window.StoryCast.jake(g, e, n),
     wife: (g, e, n) => window.StoryCast.wife(g, e, n),
     soldier: (g, e, n) => window.StoryCast.soldier(g, e, n),
+    tech: (g, e, n) => window.StoryCast.tech(g, e, n),
   };
 
   const Story = {
@@ -16,6 +17,7 @@
       jake: { name: 'Jake', art: ART.jake, voice: [420, 560, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
       wife: { name: 'Wife', art: ART.wife, voice: [250, 330, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
       soldier: { name: 'Sgt. Cole', art: ART.soldier, voice: [90, 125, 'square', 0.05], expr: ['neutral', 'grief'] },
+      tech: { name: 'Lab Technician', art: ART.tech, voice: [190, 250, 'triangle', 0.07], expr: ['neutral', 'grief'] },
       trooper: { name: 'Soldier', voice: [85, 120, 'square', 0.05] },
       unk: { name: 'Unknown Voice', voice: [70, 95, 'sawtooth', 0.04] },
       narr: { name: '', narr: true }, sfx: { name: '', narr: true },
