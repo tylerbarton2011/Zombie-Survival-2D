@@ -43,7 +43,44 @@
         { end: true },
       ],
     },
-    { id: 2, part: 1, title: 'Ashes of Ashbury', sub: 'Coming soon', locked: true },
+    {
+      id: 2, part: 1, title: 'Ashes of Ashbury', sub: 'Ashbury Town', map: 'town', level: 6,
+      steps: [
+        { card: { title: 'ASHES OF ASHBURY', sub: 'Ashbury Town  -  Two days later' } },
+        { talk: [
+          { who: 'narr', text: 'Two days of walking, hiding and sleeping in ditches. The radio promised a safe zone in Ashbury Town.' },
+          M('Please let it be true. Please let somebody here be alive.'),
+        ] },
+        { goto: { fx: 0.5, fy: 0.5, r: 34, horde: true }, obj: 'Cross the town square', ammo: 36, grenades: 3 },
+        { cine: 'pendant' },
+        { kill: 12, obj: 'Survive the horde', rate: 1.0, alive: 6, ammo: 48 },
+        { talk: [
+          { who: 'narr', text: 'The square falls silent. Black smoke is rising to the north-east, and something is burning over there.' },
+          M('Smoke means people. Or trouble. Either way, that is where I am going.'),
+        ] },
+        { goto: { fx: 0.76, fy: 0.3, r: 40, horde: true }, obj: 'Follow the smoke', ammo: 36 },
+        { cine: 'soldier', grant: { rifle: true } },
+        { doc: { title: 'PROJECT DEAD SECTOR - PHASE 3 BRIEFING', paras: [
+          'TO: Containment Command, Ashbury Sector',
+          'FROM: Operation Director [[REDACTED NAME HERE]]',
+          'RE: Transfer of Patient Zero',
+          'Phase 3 is underway. The Ashbury outbreak is NOT to be contained. It is to be allowed to spread along Sector Line 4 for observation.',
+          'Civilian evacuation is not authorised. Survivors are to be treated as [[REDACTED TERM]]. Roads are to be sealed at 0600.',
+          'Patient Zero remains in the facility beneath Ashbury. Under no circumstances is it to be released.',
+          '- PROJECT DEAD SECTOR' ] } },
+        { talk: [
+          M('They let it spread. They sealed the roads and let it spread.', 'angry'),
+          M('Ashbury was never an accident. My family... Jake... all of them. It was a test.', 'grief'),
+        ] },
+        { kill: 14, obj: 'Fight your way out of the square', rate: 0.9, alive: 7, ammo: 60, grenades: 3 },
+        { talk: [
+          { who: 'sfx', text: '* A helicopter is circling overhead. *' },
+          M('Somebody heard the shooting. Somebody is watching.', 'shock'),
+          M('Beneath the hospital, he said. Whatever they are hiding down there, I am going to find it.', 'angry'),
+        ] },
+        { end: true },
+      ],
+    },
     { id: 3, part: 1, title: 'Marked for Death', sub: 'Coming soon', locked: true },
   ];
 
@@ -74,14 +111,26 @@
       const pd = this.pending; this.pending = null;
       const p = g.player, ch = pd.ch;
       g.wave = ch.level; g.waveState = 'story'; g.spawnQueue = []; g.bossType = null; g.bossT = 0; g.coins = 0; g.score = 0;
-      this.S = { ch, i: pd.step, ready: false, kills0: 0, spawnT: 1, t: 0, target: null, done: false };
+      this.S = { ch, i: pd.step, ready: false, kills0: 0, spawnT: 1, t: 0, target: null, done: false, props: [], items: [] };
       const hx = World.spawn.x, hy = World.spawn.y; this.home = { x: hx, y: hy };
       Object.keys(C.WEAPONS).forEach((k) => { p.owned[k] = k === 'pistol'; });
       p.weaponAt && p.weaponAt(0);
       p.reserve.pistol = 36; p.mag.pistol = p.magSize('pistol');
       p.items.grenade = 0; p.items.mine = 0;
+      this.restore(g, ch, pd.step);
       this.enter(g);
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
+    },
+    // coming back from a checkpoint: give back what Mark picked up earlier in the chapter
+    truckSpot() { return this.spot(World.w * 0.76, World.h * 0.3); },
+    setupTruck() {
+      const S = this.S; if (S.truckAdded) return; S.truckAdded = true; const T = this.truckSpot();
+      S.props.push({ x: T.x, y: T.y, angle: 0.18, img: window.StoryCast.truck(), smoke: true }); this.addSolid(T.x - 40, T.y - 14, 80, 28);
+    },
+    restore(g, ch, step) {
+      const p = g.player; let gren = 0;
+      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) { p.owned.rifle = true; p.reserve.rifle = 120; p.mag.rifle = p.magSize('rifle'); } if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
+      if (gren) p.items.grenade = gren;
     },
     end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
     talking() { return !!(this.S && ZS.Story.busy()); },
@@ -108,7 +157,9 @@
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
       if (st.banner) ZS.UI.banner(st.banner[0], st.banner[1]);
       if (st.obj) this.setObj(st.obj);
-      if (st.goto) {
+      if (st.doc) { this.setObj(''); ZS.Input.reset(); ZS.Story.doc(st.doc.title, st.doc.paras, () => this.next(g)); return; }
+      if (st.goto && st.goto.fx !== undefined) S.target = this.spot(World.w * st.goto.fx, World.h * st.goto.fy);
+      else if (st.goto) {
         const base = st.goto.far ? { x: p.x, y: p.y } : this.home;
         S.target = this.spot(st.goto.far ? Math.min(World.w - 80, p.x + st.goto.x) : base.x + st.goto.x, st.goto.far ? p.y + st.goto.y : base.y + st.goto.y);
         if (st.goto.far) S.target = this.spot(World.w - 120, World.h / 2);
@@ -124,12 +175,12 @@
     },
     update(g, dt) {
       const S = this.S; if (!S || S.done || !S.ready) return;
-      const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.cine || st.end) return;
+      const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.cine || st.doc || st.end) return;
       const p = g.player; S.t += dt;
       if (st.goto) {
         const d = Math.hypot(p.x - S.target.x, p.y - S.target.y);
         if (d < (st.goto.r || 26) + 6) { ZS.Audio.play('clear'); this.next(g); return; }
-        if (S.ch.steps[S.i + 1] && !S.ch.steps[S.i + 1].kill && !st.goto.far) return;
+        if (S.ch.steps[S.i + 1] && !S.ch.steps[S.i + 1].kill && !st.goto.far && !st.goto.horde) return;
       }
       if (st.boss) {
         S.bossT -= dt;
@@ -146,7 +197,7 @@
         S.spawnT -= dt;
         const alive = g.zombies.filter((z) => !z.dead).length;
         if (S.spawnT <= 0 && alive < (st.alive || 5) && k + alive < st.kill + 2) { S.spawnT = st.rate || 1.2; g.spawnZombie(g.pickType(g.wave)); }
-      } else if (st.goto && st.goto.far) {
+      } else if (st.goto && (st.goto.far || st.goto.horde)) {
         S.spawnT -= dt; const alive = g.zombies.filter((z) => !z.dead).length;
         if (S.spawnT <= 0 && alive < 5) { S.spawnT = 2.2; g.spawnZombie(g.pickType(g.wave)); }
       }
@@ -176,13 +227,14 @@
     sprites() {
       if (this.spr) return this.spr; this.spr = { wife: [] };
       [0, 1, 2].forEach((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.wifeTop(c.getContext('2d'), f); this.spr.wife.push(c); });
+      this.spr.soldier = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.soldierTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
       return this.spr;
     },
     actor(kind, x, y, ang) { const a = { kind, x, y, angle: ang || 0, moving: false, anim: 0, frame: 0 }; this.S.actors.push(a); return a; },
     runCine(g, name) {
       const S = this.S, G = this.geo();
       g.zombies.length = 0; g.bullets.length = 0; g.spits.length = 0;
-      S.actors = S.actors || []; S.actors.length = 0;
+      S.actors = S.actors || []; S.actors.length = 0; if (!S.props) { S.props = []; S.items = []; }
       S.cine = { acts: this.CINES[name](g, S, G), i: 0, tw: [] };
       this.zoom(g, true); this.setObj(''); this.bars(true);
     },
@@ -216,9 +268,16 @@
       }
       if (c.i >= c.acts.length && !c.tw.some((t) => !t.done)) { S.cine = null; S.actors.length = 0; this.zoom(g, false); this.bars(false); g.zombies.forEach((z) => { z.script = false; }); this.next(g); }
     },
+    addSolid(x, y, w, h) { // an obstacle people and zombies cannot walk through (cleared when the map is rebuilt)
+      const CELL = World.cell || 64, ob = { x, y, w, h };
+      for (let cy = Math.max(0, Math.floor(y / CELL)); cy <= Math.min(World.rows - 1, Math.floor((y + h) / CELL)); cy++) for (let cx = Math.max(0, Math.floor(x / CELL)); cx <= Math.min(World.cols - 1, Math.floor((x + w) / CELL)); cx++) World.grid[cx + cy * World.cols].push(ob);
+    },
     leaveBody(g, z) { const S = this.S; if (S) (S.bodies = S.bodies || []).push({ x: z.x, y: z.y, angle: z.angle, type: z.type }); },
     drawActors(ctx, cx, cy) {
       const S = this.S; if (!S) return;
+      (S.props || []).forEach((q) => { ctx.save(); ctx.translate(Math.round(q.x - cx), Math.round(q.y - cy)); ctx.rotate(q.angle || 0); ctx.drawImage(q.img, -q.img.width / 2, -q.img.height / 2); ctx.restore();
+        if (q.smoke) { const t = performance.now() / 1000; for (let i = 0; i < 5; i++) { const k = (t * 0.45 + i / 5) % 1; ctx.fillStyle = 'rgba(40,40,40,' + (0.5 * (1 - k)).toFixed(2) + ')'; const r = 3 + k * 9; ctx.beginPath(); ctx.arc(Math.round(q.x - cx + 8 + Math.sin(t + i) * 4), Math.round(q.y - cy - 10 - k * 40), r, 0, 7); ctx.fill(); } } });
+      (S.items || []).forEach((it) => { const t = performance.now() / 1000; ctx.drawImage(it.img, Math.round(it.x - cx - 6), Math.round(it.y - cy - 6)); if (Math.sin(t * 5 + it.x) > 0.7) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(Math.round(it.x - cx + 2), Math.round(it.y - cy - 5), 1, 3); ctx.fillRect(Math.round(it.x - cx + 1), Math.round(it.y - cy - 4), 3, 1); } });
       (S.bodies || []).forEach((b) => { const img = ZS.S && ZS.S.corpse && ZS.S.corpse[b.type]; if (!img) return; ctx.save(); ctx.translate(Math.round(b.x - cx), Math.round(b.y - cy)); ctx.rotate(b.angle); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); });
       if (!S.actors || !S.actors.length) return; const sp = this.sprites();
       S.actors.forEach((a) => {
@@ -350,6 +409,77 @@
       { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, '#7ab8e0'); } },
       { k: 'wait', t: 0.9 },
       { k: 'say', lines: [{ who: 'sfx', text: '* The officer slams his shield into the road. *' }, MK('Stay back! I do not want to hurt you!', 'shock')] },
+    ];
+  };
+
+  // Chapter 2: Mark opens his pendant, a walker lunges, and the chain snaps. He never notices it fall.
+  SM.CINES.pendant = (g, S, G) => {
+    const p = g.player, R = {}, ahead = SM.spot(p.x + 40, p.y + 6);
+    return [
+      { k: 'fade', fn: () => { g.zombies.length = 0; R.zx = p.x; } },
+      { k: 'move', a: p, x: ahead.x, y: ahead.y, sp: 40 },
+      { k: 'wait', t: 0.5 },
+      { k: 'say', lines: [
+        NR('A silver pendant hangs from his neck. Inside it, a tiny photograph of his wife and his son.'),
+        MK('Hold on, buddy. Hold on, wherever you are. I am coming.', 'grief'),
+      ] },
+      { k: 'do', fn: () => { const a = Math.PI * 0.75; R.z = mkZ(g, p.x + Math.cos(a) * 110, p.y + Math.sin(a) * 110, 0); R.z.angle = Math.atan2(p.y - R.z.y, p.x - R.z.x); ZS.Audio.play('groan'); } },
+      { k: 'wait', t: 0.4 },
+      { k: 'do', fn: () => { p.angle = Math.atan2(R.z.y - p.y, R.z.x - p.x); } },
+      { k: 'move', a: () => R.z, get x() { return p.x - 14; }, get y() { return p.y + 10; }, sp: 130, bg: true },
+      { k: 'wait', t: 0.45 },
+      { k: 'do', fn: () => { shoot(g, R.z); } },
+      { k: 'wait', t: 0.18 },
+      { k: 'do', fn: () => {
+        shoot(g, R.z); dropZombie(g, R.z); S.cine.tw.forEach((t) => { t.done = true; });
+        const a = p.angle + Math.PI; p.x += Math.cos(a) * 9; p.y += Math.sin(a) * 9; g.addShake && g.addShake(4);
+        S.items.push({ x: p.x - 8, y: p.y + 6, img: window.StoryCast.pendant() }); ZS.Audio.play('pickup');
+      } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [
+        MK('That was close. Too close.', 'shock'),
+        NR('The chain has snapped. A small golden glint lies in the dust behind him, and Mark does not see it.'),
+        { who: 'sfx', text: '* Groaning from every street around the square *' },
+        MK('Oh no. There are hundreds of them.', 'shock'),
+      ] },
+    ];
+  };
+
+  // Chapter 2: the wrecked army truck and the dying soldier.
+  SM.CINES.soldier = (g, S, G) => {
+    const p = g.player, R = {};
+    const T = SM.truckSpot(), sold = { x: T.x - 6, y: T.y + 34 };
+    return [
+      { k: 'fade', fn: () => {
+        g.zombies.length = 0;
+        SM.setupTruck();
+        p.x = T.x - 70; p.y = T.y + 52; p.angle = -0.3; p.moving = false; p.hp = Math.max(p.hp, p.maxHp * 0.6);
+        R.s = SM.actor('soldier', sold.x, sold.y, 0); R.s.frame = 0;
+      } },
+      { k: 'wait', t: 0.8 },
+      { k: 'move', a: p, x: sold.x - 22, y: sold.y, sp: 50 },
+      { k: 'do', fn: () => { p.angle = G.ang(p, R.s); } },
+      { k: 'say', lines: [
+        { who: 'soldier', expr: 'grief', text: 'Easy... do not point that at me, civilian. I am not one of them. Not yet.' },
+        MK('You are army. What happened here? My family was...', 'shock'),
+        { who: 'soldier', expr: 'grief', text: 'Everyone had a family. Ashbury was never a mistake. It was a test.' },
+        MK('A test?', 'shock'),
+        { who: 'soldier', expr: 'grief', text: 'PROJECT DEAD SECTOR. They told us it was containment. It was never containment. They wanted it to spread.' },
+        { who: 'soldier', expr: 'grief', text: 'They sealed the roads. They left us in the town with the dead. The manifest is in the truck. Take it. Take my rifle too.' },
+        MK('Who is giving the orders?', 'angry'),
+        { who: 'soldier', expr: 'grief', text: 'Nobody you would recognise. They are underground, beneath the hospital. Do not go in alone.' },
+        { who: 'soldier', expr: 'grief', text: 'Tell my sister... tell her I did not run...' },
+      ] },
+      { k: 'wait', t: 0.7 },
+      { k: 'do', fn: () => { R.s.frame = 2; g.fx.pool(sold.x, sold.y, 11); ZS.Audio.play('zdie'); } },
+      { k: 'wait', t: 1.4 },
+      { k: 'say', lines: [
+        NR('Sergeant Cole stops breathing.'),
+        MK('Rest easy, soldier. I will find them.', 'grief'),
+        NR('Mark takes the rifle and the manifest from the wrecked truck.'),
+      ] },
+      { k: 'do', fn: () => { p.owned.rifle = true; p.reserve.rifle = Math.max(p.reserve.rifle || 0, 120); p.mag.rifle = p.magSize('rifle'); ZS.UI.banner('ASSAULT RIFLE', 'Press 5 to switch weapons'); } },
+      { k: 'wait', t: 0.6 },
     ];
   };
   ZS.StoryMode = SM;

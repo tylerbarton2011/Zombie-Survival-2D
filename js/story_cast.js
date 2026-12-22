@@ -77,6 +77,64 @@ window.StoryCast = (function () {
     px(g, '#e88a80', 12, 25, 3, 1); px(g, '#e88a80', 26, 25, 3, 1);
   }
 
+
+  // ---------------------------------------------------------------- Sergeant Cole (dying soldier, Chapter 2)
+  function soldier(g, expr, nobg) {
+    expr = expr || 'neutral';
+    if (!nobg) { const gr = g.createLinearGradient(0, 0, 0, 44); gr.addColorStop(0, '#6a6a52'); gr.addColorStop(1, '#3e4030'); g.fillStyle = gr; g.fillRect(0, 0, 40, 44); }
+    const SK = '#d6a07c', SD = '#b07e5c', HL = '#5c6e3a', HD = '#3c4a26';
+    ell(g, '#566a3c', 20, 48, 17, 14); px(g, '#3c4a26', 6, 38, 28, 1); px(g, '#8a8a6a', 10, 36, 2, 8); px(g, '#8a8a6a', 28, 36, 2, 8); // vest + straps
+    px(g, '#2a2a22', 16, 40, 8, 4); px(g, '#9a1010', 14, 38, 4, 5); px(g, '#c42020', 15, 38, 2, 3); // wound
+    px(g, SD, 16, 31, 8, 5);
+    ell(g, SD, 8.5, 22, 1.8, 3); ell(g, SD, 31.5, 22, 1.8, 3);
+    ell(g, SK, 20, 21, 10.5, 11.5);
+    px(g, SD, 12, 29, 16, 1);
+    ell(g, HL, 20, 12, 12.5, 8.5); px(g, HL, 7, 13, 3, 7); px(g, HL, 30, 13, 3, 7); // helmet
+    for (let x = 9; x < 32; x += 4) px(g, HD, x, 7 + (x % 8 ? 1 : 0), 2, 1); px(g, HD, 12, 11, 3, 1); px(g, HD, 22, 10, 4, 1); px(g, HD, 17, 13, 3, 1);
+    px(g, '#2a3220', 8, 16, 24, 2); // helmet band
+    px(g, '#8a6a50', 12, 19, 3, 1); px(g, '#8a6a50', 25, 27, 4, 1); px(g, '#8a6a50', 14, 28, 3, 1); // dirt
+    px(g, '#9a1010', 24, 18, 2, 6); px(g, '#c42020', 24, 18, 1, 3); px(g, '#9a1010', 26, 23, 1, 3); // blood trickle
+    for (let i = 0; i < 9; i++) px(g, '#9a7a60', 13 + i * 2, 29 + (i % 2), 1, 1); // stubble
+    const sad = expr !== 'neutral';
+    face(g, { lx: 12, rx: 24, ey: 20, ew: 4, eh: 2, brow: '#3a2a20', iris: '#3a2a20', skinD: SD, mouthY: 30, lip: '#8a4a40' }, sad ? 'grief' : 'neutral');
+    px(g, SD, 19, 24, 2, 3);
+  }
+  function soldierTop(g, f) { // 28x28, faces right. 0 sitting, 2 dead
+    const c = 14; g.clearRect(0, 0, 28, 28);
+    if (f === 2) {
+      ell(g, '#7a1414', c, 15, 11, 8); ell(g, '#a02020', c - 1, 15, 8, 5);
+      px(g, '#566a3c', c - 9, 9, 13, 11); px(g, '#3c4a26', c - 9, 9, 3, 11); px(g, '#8a8a6a', c - 3, 9, 1, 11); px(g, '#2a3220', c - 1, 9, 5, 4);
+      px(g, '#d6a07c', c + 3, 8, 2, 2); px(g, '#d6a07c', c + 4, 19, 2, 2); ell(g, '#5c6e3a', c + 6, 14, 4.5, 5.5); px(g, '#3c4a26', c + 4, 12, 3, 1);
+      px(g, '#2a2a22', c - 12, 8, 5, 3); px(g, '#2a2a22', c - 12, 17, 5, 3); return;
+    }
+    px(g, '#2a2a22', c - 11, 6, 7, 4); px(g, '#2a2a22', c - 11, 18, 7, 4); px(g, '#3c4a26', c - 5, 7, 6, 3); px(g, '#3c4a26', c - 5, 18, 6, 3); // legs out in front of him
+    px(g, '#566a3c', c - 4, 8, 9, 12); px(g, '#3c4a26', c - 4, 8, 2, 12); px(g, '#8a8a6a', c, 8, 1, 12); px(g, '#9a1010', c + 1, 12, 3, 5); // vest, wound
+    px(g, '#d6a07c', c + 3, 10, 4, 2); px(g, '#d6a07c', c + 3, 16, 4, 2); px(g, '#9a1010', c + 4, 14, 3, 2);
+    ell(g, '#d6a07c', c + 1, 14, 4, 4.8); ell(g, '#5c6e3a', c, 14, 4.6, 5.4); px(g, '#2a3220', c + 3, 10, 1, 8);
+  }
+
+  // ---------------------------------------------------------------- crashed army truck (top down, ~84x34) and the pendant
+  function truck() {
+    const c = document.createElement('canvas'); c.width = 88; c.height = 40; const g = c.getContext('2d');
+    px(g, '#000', 2, 4, 84, 32); px(g, '#4a5a30', 4, 6, 80, 28); px(g, '#3c4a26', 4, 6, 80, 3); px(g, '#3c4a26', 4, 31, 80, 3);
+    px(g, '#6a7a4a', 6, 10, 52, 20); for (let x = 12; x < 56; x += 8) px(g, '#566a3c', x, 10, 1, 20); // tarp over the bed
+    px(g, '#7a8a58', 8, 12, 48, 2);
+    px(g, '#2a3220', 60, 8, 22, 24); px(g, '#4a5a30', 62, 10, 18, 20); px(g, '#8ab4c8', 72, 11, 6, 18); px(g, '#cfe8f4', 73, 12, 1, 14); // cab + windscreen
+    px(g, '#1a1a14', 84, 10, 3, 6); px(g, '#1a1a14', 84, 24, 3, 6); px(g, '#e8d070', 85, 11, 2, 3); px(g, '#e8d070', 85, 25, 2, 3);
+    [[10, 2], [30, 2], [50, 2], [10, 36], [30, 36], [50, 36]].forEach(([x, y]) => px(g, '#14140e', x, y, 12, 3)); // wheels
+    px(g, '#e8e8e0', 22, 17, 8, 6); px(g, '#3c4a26', 25, 19, 2, 2); // star
+    px(g, '#1a1a14', 38, 12, 10, 8); px(g, '#2a2a22', 14, 22, 8, 6); px(g, '#1a1a14', 66, 12, 4, 6); // scorching
+    px(g, '#9a1010', 56, 20, 6, 4); px(g, '#7a0a0a', 58, 23, 3, 2); // blood on the door
+    return c;
+  }
+  function pendant(big) {
+    const c = document.createElement('canvas'); c.width = 12; c.height = 12; const g = c.getContext('2d');
+    px(g, '#8a6a20', 2, 2, 8, 1); px(g, '#8a6a20', 1, 3, 1, 4); px(g, '#8a6a20', 10, 3, 1, 4); // broken chain
+    ell(g, '#000', 6, 8, 4, 4); ell(g, '#e8c040', 6, 8, 3.4, 3.4); ell(g, '#fff0a0', 5, 7, 1.2, 1.2); px(g, '#b8902a', 6, 6, 1, 4);
+    return c;
+  }
+  const _truck = { img: null };
+
   // ---------------------------------------------------------------- kitchen background (320x180)
   function kitchen() {
     const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
@@ -161,5 +219,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, wife, wifeTop, kitchen: KITCHEN, drawScene };
+  return { jake, wife, wifeTop, soldier, soldierTop, truck, pendant, kitchen: KITCHEN, drawScene };
 })();

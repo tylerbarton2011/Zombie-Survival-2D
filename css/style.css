@@ -593,3 +593,11 @@ body.hud-xl #hud-left, body.hud-xl #hud-right, body.hud-xl #ammo-box, body.hud-x
 #story-bars i:first-child { top: 0; } #story-bars i:last-child { bottom: 0; }
 #story-bars.on i { height: 9vh; }
 body.story-cine #hud { visibility: hidden; }
+#story-doc { position: fixed; inset: 0; background: rgba(0,0,0,0.78); z-index: 70; display: none; align-items: center; justify-content: center; padding: 16px; }
+#story-doc.on { display: flex; }
+.sdoc { position: relative; max-width: 620px; width: 100%; max-height: 90vh; overflow: auto; background: #d4ccb2; color: #1c1c14; border: 4px solid #000; outline: 3px solid #8a8466; box-shadow: 0 10px 0 rgba(0,0,0,0.5); padding: 26px 30px 34px; font-family: "Courier New", Courier, monospace; transform: rotate(-0.6deg); }
+.sdoc h3 { margin: 0 0 14px; font-size: 15px; letter-spacing: 3px; border-bottom: 3px double #1c1c14; padding-bottom: 8px; text-transform: uppercase; }
+.sdoc p { margin: 0 0 11px; font-size: 14px; line-height: 1.55; font-weight: bold; }
+.sdoc s { text-decoration: none; background: #111; color: #111; padding: 0 3px; user-select: none; }
+.sdoc-st { position: absolute; top: 14px; right: 18px; color: #b01818; border: 3px solid #b01818; padding: 2px 8px; font-weight: bold; letter-spacing: 3px; font-size: 13px; transform: rotate(7deg); opacity: 0.85; }
+.sdoc u { position: absolute; right: 18px; bottom: 10px; text-decoration: none; font-size: 11px; letter-spacing: 2px; color: #6a6650; }

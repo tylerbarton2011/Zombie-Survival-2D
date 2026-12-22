@@ -7,6 +7,7 @@
     mark: (g, e, n) => window.MarkArt.portrait(g, e, n),
     jake: (g, e, n) => window.StoryCast.jake(g, e, n),
     wife: (g, e, n) => window.StoryCast.wife(g, e, n),
+    soldier: (g, e, n) => window.StoryCast.soldier(g, e, n),
   };
 
   const Story = {
@@ -14,11 +15,12 @@
       mark: { name: 'Mark', art: ART.mark, td: true, voice: [105, 150, 'square', 0.045], expr: ['neutral', 'angry', 'shock', 'grief', 'smile'] },
       jake: { name: 'Jake', art: ART.jake, voice: [420, 560, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
       wife: { name: 'Wife', art: ART.wife, voice: [250, 330, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
+      soldier: { name: 'Sgt. Cole', art: ART.soldier, voice: [90, 125, 'square', 0.05], expr: ['neutral', 'grief'] },
       narr: { name: '', narr: true }, sfx: { name: '', narr: true },
     },
     allowed() { return !!(ZS.AdminUI && ZS.AdminUI.isAdmin()); },
     syncMenu() { const b = $('btn-story'); if (b) b.hidden = !this.allowed(); },
-    busy() { return !!(this.cur || this.cardOn); },
+    busy() { return !!(this.cur || this.cardOn || this.docOn); },
 
     // ---------------------------------------------------------------- talk sound: short blips, no real words
     blip(c) {
@@ -40,9 +42,10 @@
       d.addEventListener('click', () => this.next());
       sc.addEventListener('click', () => { if (this.cardOn) this.endCard(); });
       window.addEventListener('keydown', (e) => {
-        if (!this.cur && !this.cardOn) return;
+        if (!this.cur && !this.cardOn && !this.docOn) return;
         const k = e.code === 'Escape' || e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space'; if (!k) return;
         e.preventDefault(); e.stopPropagation();
+        if (this.docOn) { this.closeDoc(); return; }
         if (this.cardOn) { this.endCard(); return; }
         if (e.code === 'Escape') this.skip(); else this.next();
       }, true);
@@ -60,6 +63,19 @@
       if (!this.cardOn) return; this.cardOn = false; clearTimeout(this.cardT);
       this.scn.classList.remove('card'); if (!this.cur) this.scn.classList.remove('on');
       const f = this.cardCb; this.cardCb = null; if (f) f();
+    },
+
+    // a found document: paper on a dark screen. doc('TITLE', ['paragraph', ...], cb). [[text]] is blacked out.
+    doc(title, paras, cb) {
+      this.build(); let d = $('story-doc');
+      if (!d) { d = document.createElement('div'); d.id = 'story-doc'; document.body.appendChild(d); d.addEventListener('click', () => this.closeDoc()); }
+      const esc = (x) => x.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      d.innerHTML = '<div class="sdoc"><div class="sdoc-st">CLASSIFIED</div><h3>' + esc(title) + '</h3>' + paras.map((p) => '<p>' + esc(p).replace(/\[\[(.*?)\]\]/g, '<s>$1</s>') + '</p>').join('') + '<u>[E] CLOSE</u></div>';
+      d.classList.add('on'); this.docOn = true; this.docCb = cb || null;
+    },
+    closeDoc() {
+      if (!this.docOn) return; this.docOn = false; const d = $('story-doc'); if (d) d.classList.remove('on');
+      const f = this.docCb; this.docCb = null; if (f) f();
     },
 
     // fade to black, run mid() while the screen is black, then fade back in and call cb()
