@@ -46,6 +46,9 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.32.1 - Story Chapter 2 polish (admin accounts only)
+No coin drops in Story Mode. Cinder's flamethrower now shows an orange cone as its warning, so it looks different from the red line of his Fuel Rush. Chapter 2 ends with a cutscene of Mark leaving Ashbury.
+
 ## v2.32.0 - Story Chapter 2 boss: Cinder (admin accounts only)
 Chapter 2 now ends with a boss fight. Cinder is the last trooper of Burn Team 3, an infected soldier with a flamethrower: a cone of flame, a fuel rush that leaves fire behind him, and ground that he sets alight. Sgt. Cole now hands Mark a second classified page, Field Order 7, about the burn teams sent to destroy the evidence. Only visible to admin accounts.
 

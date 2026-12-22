@@ -144,6 +144,7 @@
 
     // Boss attack warnings and shockwaves (visual only; damage is done by the host in Game.updateShocks).
     tele(x, y, r, dur, color) { this.teles.push({ x, y, r, t: 0, dur, color: color || '#ff2a2a' }); }
+    teleCone(x, y, angle, len, half, dur) { const e = { x, y, angle, len, half, t: 0, dur, cone: true, color: '#ff9a2a' }; this.teles.push(e); return e; }
     teleLine(x, y, angle, len, dur) { this.teles.push({ x, y, angle, len, t: 0, dur, line: true, color: '#ff2a2a' }); }
     shock(x, y, max, speed, color) { this.shocks.push({ x, y, max, sp: speed, t: 0, color: color || '#ffe0a0' }); }
 
@@ -261,7 +262,13 @@
       for (let i = 0; i < this.teles.length; i++) {
         const e = this.teles[i], k = e.t / e.dur, pulse = 0.5 + 0.5 * Math.sin(e.t * 16);
         const x = Math.round(e.x - cx), y = Math.round(e.y - cy);
-        if (e.line) {
+        if (e.cone) { // an orange fan of flame: clearly not the red line of a dash
+          ctx.save(); ctx.translate(x, y); ctx.rotate(e.angle);
+          ctx.fillStyle = 'rgba(255,140,30,' + (0.12 + 0.16 * pulse) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, e.len, -e.half, e.half); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,200,80,' + (0.18 + 0.2 * k) + ')'; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, e.len * k, -e.half, e.half); ctx.closePath(); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,170,60,' + (0.6 + 0.35 * pulse) + ')'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(-e.half) * e.len, Math.sin(-e.half) * e.len); ctx.arc(0, 0, e.len, -e.half, e.half); ctx.lineTo(0, 0); ctx.stroke();
+          ctx.restore();
+        } else if (e.line) {
           ctx.save(); ctx.translate(x, y); ctx.rotate(e.angle);
           ctx.fillStyle = 'rgba(255,40,40,' + (0.12 + 0.2 * pulse) + ')'; ctx.fillRect(0, -7, e.len, 14);
           ctx.fillStyle = 'rgba(255,90,60,' + (0.5 + 0.4 * pulse) + ')'; ctx.fillRect(0, -7, e.len, 1); ctx.fillRect(0, 6, e.len, 1);

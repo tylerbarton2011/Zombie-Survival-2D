@@ -58,7 +58,7 @@
     dash: { type: 'charge', spd: 330, wind: 0.9, wide: 6, text: 'SHIELD CHARGE!' },
     bash: { type: 'slam', r: 80, f: 0.3, wind: 1.1, col: '#7ab8e0' } });
   SL('cinder', 'Burn team trooper. Sweeps a cone of flame, rushes you leaving fire behind him and sets the ground alight', ['flame', 'fuel', 'ignite'], {
-    flame: { type: 'fan', n: 7, spread: 0.85, spd: 230, r: 5, f: 0.25, st: 'fireball', life: 0.7, maxd: 190, wind: 0.8, text: 'FLAMETHROWER!', tc: '#ff9a2a' },
+    flame: { type: 'fan', n: 7, spread: 0.85, spd: 230, r: 5, f: 0.25, st: 'fireball', life: 0.7, maxd: 190, cone: 175, wind: 0.8, text: 'FLAMETHROWER!', tc: '#ff9a2a' },
     fuel: { type: 'charge', trail: 'fire', spd: 300, wind: 1.0, text: 'FUEL RUSH!' },
     ignite: { type: 'spots', pat: 'player', n: 4, rad: 95, rr: 24, persist: 5, tick: 0.5, f: 0.2, bf: 0.4, st: 'fire', wind: 1.0, step: 0.15, text: 'IGNITE!', tc: '#ff9a2a' } }, { enrage: 0.35 });
   // ---- Pine Hollow
@@ -347,8 +347,8 @@
     },
     fan: {
       wind: 0.9,
-      start(z, g, p, c, M) { c.ang = Math.atan2(p.y - z.y, p.x - z.x); g.fx.teleLine(z.x, z.y, c.ang, 190, c.wind); },
-      aim(z, g, p, c) { z.angle = c.ang; },
+      start(z, g, p, c, M) { c.ang = Math.atan2(p.y - z.y, p.x - z.x); if (M.cone) c.tele = g.fx.teleCone(z.x, z.y, c.ang, M.cone, M.spread / 2 + 0.06, c.wind); else g.fx.teleLine(z.x, z.y, c.ang, 190, c.wind); },
+      aim(z, g, p, c, M) { if (M.cone) { c.ang = Math.atan2(p.y - z.y, p.x - z.x); if (c.tele) { c.tele.angle = c.ang; c.tele.x = z.x; c.tele.y = z.y; } } z.angle = c.ang; },
       fire(z, g, p, c, M) {
         const base = Math.atan2(p.y - z.y, p.x - z.x);
         for (let i = 0; i < M.n; i++) {

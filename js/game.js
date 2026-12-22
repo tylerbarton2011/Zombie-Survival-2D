@@ -484,7 +484,7 @@
       // Coins
       const total = Math.round(U.randInt(d.coins[0], d.coins[1]) * (z.boss ? 1 : 1 + 0.04 * (this.wave - 1)) * p.B.coinMul * this.mods.coins * (z.minion ? 0.3 : 1) * ZS.Variants.coins(z));
       const pieces = Math.min(z.boss ? 12 : 4, Math.max(1, Math.ceil(total / (z.boss ? 25 : 6))));
-      for (let i = 0; i < (z.keepBody ? 0 : pieces); i++) {
+      for (let i = 0; i < (z.keepBody || this.story ? 0 : pieces); i++) {
         this.addPickup('coin', z.x, z.y, { v: Math.max(1, Math.round(total / pieces)) });
       }
       // Ammo / health drops

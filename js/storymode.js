@@ -91,6 +91,7 @@
           M('Somebody heard the shooting. Somebody is watching.', 'shock'),
           M('Beneath the hospital, he said. Whatever they are hiding down there, I am going to find it.', 'angry'),
         ] },
+        { cine: 'leave' },
         { end: true },
       ],
     },
@@ -437,6 +438,29 @@
   SM.CINES.bossIntro = bossIntro('riot', '#7ab8e0', '* The officer slams his shield into the road. *', 'Stay back! I do not want to hurt you!', 38);
   // Cinder, the last trooper of Burn Team 3, steps out of the flames.
   SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire. Fuel drips from the tank on his back. Behind the gas mask, two orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34);
+
+  // Chapter 2 ending: Mark walks out of Ashbury.
+  SM.CINES.leave = (g, S, G) => {
+    const p = g.player, t1 = SM.spot(Math.min(p.x + 110, World.w - 260), World.h * 0.5), t2 = SM.spot(World.w - 60, World.h * 0.5);
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; } },
+      { k: 'wait', t: 0.6 },
+      { k: 'say', lines: [NR('The fire in the square is dying down. Ashbury is a graveyard now.'), MK('There is nothing left for me here.', 'grief')] },
+      { k: 'move', a: p, x: t1.x, y: t1.y, sp: 60 },
+      { k: 'do', fn: () => { p.angle = Math.PI; p.moving = false; } },
+      { k: 'wait', t: 1.2 },
+      { k: 'say', lines: [
+        { who: 'sfx', text: '* The helicopter passes low over the burning rooftops. *' },
+        MK('Jake... if you somehow got out of this, I am coming. I promise.', 'grief'),
+        MK('And whoever is under that hospital is going to answer to me.', 'angry'),
+        NR('Mark leaves Ashbury behind and follows the road toward the hospital.'),
+      ] },
+      { k: 'do', fn: () => { p.angle = 0; } },
+      { k: 'move', a: p, x: t2.x, y: t2.y, sp: 70, bg: true },
+      { k: 'wait', t: 3.2 },
+      { k: 'fade' },
+    ];
+  };
 
   // Chapter 2: Mark opens his pendant, a walker lunges, and the chain snaps. He never notices it fall.
   SM.CINES.pendant = (g, S, G) => {
