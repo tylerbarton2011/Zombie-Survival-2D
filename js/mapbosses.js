@@ -35,6 +35,8 @@
   add('metro4', 'The Blind King', 6100, 21, 43, 14, [440, 540], 4200);
   // Story mode boss (Chapter 1): a riot police officer, bigger than any normal zombie, with a shield dash.
   add('riot', 'Riot Police Officer', 800, 20, 30, 14, [0, 0], 1500);
+  // Story mode boss (Chapter 2): Cinder, the last trooper of an army burn team, with a flamethrower.
+  add('cinder', 'Cinder', 1300, 21, 30, 14, [0, 0], 2500);
   // Helper monsters the bosses create.
   Z.pod = { name: 'Sap Pod', hp: 160, speed: 0, dmg: 0, radius: 6, coins: [6, 10], score: 25 };
   Z.decoy = { name: 'Scarecrow Decoy', hp: 130, speed: 24, dmg: 18, radius: 11, coins: [4, 8], score: 20 };
@@ -55,6 +57,10 @@
   SL('riot', 'Dashes at you behind a riot shield and slams down with his baton', ['dash', 'bash'], {
     dash: { type: 'charge', spd: 330, wind: 0.9, wide: 6, text: 'SHIELD CHARGE!' },
     bash: { type: 'slam', r: 80, f: 0.3, wind: 1.1, col: '#7ab8e0' } });
+  SL('cinder', 'Burn team trooper. Sweeps a cone of flame, rushes you leaving fire behind him and sets the ground alight', ['flame', 'fuel', 'ignite'], {
+    flame: { type: 'fan', n: 7, spread: 0.85, spd: 230, r: 5, f: 0.25, st: 'fireball', life: 0.7, maxd: 190, wind: 0.8, text: 'FLAMETHROWER!', tc: '#ff9a2a' },
+    fuel: { type: 'charge', trail: 'fire', spd: 300, wind: 1.0, text: 'FUEL RUSH!' },
+    ignite: { type: 'spots', pat: 'player', n: 4, rad: 95, rr: 24, persist: 5, tick: 0.5, f: 0.2, bf: 0.4, st: 'fire', wind: 1.0, step: 0.15, text: 'IGNITE!', tc: '#ff9a2a' } }, { enrage: 0.35 });
   // ---- Pine Hollow
   SL('pine1', 'Roots burst from the ground in a line and a ground slam', ['roots', 'slam'], {
     roots: { type: 'spots', pat: 'line', n: 7, rr: 15, step: 0.1, wind: 0.9, f: 0.8, st: 'root', text: 'ROOTS!', tc: '#8acf5a' },
@@ -520,7 +526,7 @@
       z.wind = 0; z.hidden = false;
       z.bcd -= dt;
       if (z.bcd > 0 || d > 380) return B.kite && d < B.kite ? -0.8 : 1;
-      const opts = B.abil.filter((a) => a !== z.lastAbil && !(B.moves[a].type === 'charge' && d < 50));
+      const opts = B.abil.filter((a) => a !== z.lastAbil && !(B.moves[a].type === 'charge' && d < 50) && !(B.moves[a].maxd && d > B.moves[a].maxd));
       const kind = U.pick(opts.length ? opts : B.abil); z.lastAbil = kind;
       const M = B.moves[kind], T = TYPES[M.type];
       c = z.cast = { kind, M, T, t: 0, phase: 'wind', wind: (M.wind || T.wind || 1) * (z.enraged ? 0.85 : 1), ang: Math.atan2(p.y - z.y, p.x - z.x) };

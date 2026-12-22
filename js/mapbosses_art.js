@@ -43,6 +43,32 @@
         [K.yT, K.yB].forEach((y) => { rc(g, B, K.hx - 2, y - 1, 3, 3); rc(g, B2, K.hx - 1, y, 1, 1); }); // blood on the hands
         rc(g, '#4a6a2e', c - 8, c - 13, 2, 2); rc(g, '#4a6a2e', c - 8, c + 11, 2, 2); // green patches of exposed rot at the shoulders
       } },
+    // ---------------- Story mode: Chapter 2 boss ----------------
+    cinder: { size: 50, skin: '#6a7a48', shirt: '#4a5230', shade: '#2e341c', hair: '#14110e', boot: '#1c1812', tw: 22, th: 30, foot: 7, al: 13, at: 5, hw: 10, stride: 2, eye: '#ff8a1a', // Cinder, burn team trooper
+      extra(g, c, f, w, o, K) {
+        // leaking fuel tank on the back
+        rc(g, '#2e3a22', c - 18, c - 9, 10, 18); rc(g, '#4a5e3a', c - 18, c - 9, 10, 2); rc(g, '#4a5e3a', c - 18, c + 7, 10, 2); rc(g, '#e8742a', c - 15, c - 9, 2, 18); rc(g, '#8a8a8a', c - 14, c - 12, 3, 3);
+        rc(g, '#ff9a2a', c - 19, c + 1, 1, 4); rc(g, '#ffd060', c - 19, c + 2, 1, 1); rc(g, '#ff7a18', c - 20, c + 5, 2, 2); rc(g, '#ffd060', c - 20, c + 5, 1, 1); // fuel dripping and burning
+        // scorched, sooty fatigues
+        [[-6, -9, 4, 3], [-2, 3, 5, 3], [-8, 7, 3, 3], [0, -5, 3, 2], [-4, -1, 2, 2]].forEach(([x, y, w2, h2]) => rc(g, '#17130f', c + x, c + y, w2, h2));
+        [[-3, -11, 2, 1], [1, 9, 2, 1], [-7, 1, 1, 2]].forEach(([x, y, w2, h2]) => rc(g, '#ff7a18', c + x, c + y, w2, h2)); // glowing embers in the cloth
+        rc(g, '#e8742a', c - 6, c - 14, 6, 2); rc(g, '#e8742a', c - 6, c + 12, 6, 2); // orange burn-team shoulder bands
+        // helmet and gas mask
+        ell(g, '#2a3020', c + 2, c, 8, 8); ell(g, '#3a4430', c + 2, c, 6, 6); rc(g, '#4a5a3a', c, c - 7, 4, 1);
+        ell(g, '#1c1c20', c + 6, c, 6, 6); ell(g, '#2a2a30', c + 5, c - 1, 4, 4);
+        rc(g, '#ff8a1a', c + 8, c - 5, 2, 3); rc(g, '#ff8a1a', c + 8, c + 2, 2, 3); rc(g, '#ffe0a0', c + 8, c - 5, 1, 1); rc(g, '#ffe0a0', c + 8, c + 2, 1, 1); // glowing lenses
+        rc(g, '#4a4a52', c + 11, c - 1, 4, 3); rc(g, '#2a2a30', c + 13, c, 1, 1); // filter canister
+        rc(g, '#6a7a48', c - 1, c + 6, 3, 2); rc(g, '#9a1414', c - 1, c + 7, 2, 1); // rotting skin showing under the strap
+        ln(g, '#22222a', c - 8, c - 2, c, c - 5, 1); // hose from the tank to the mask
+        // flamethrower
+        ln(g, '#2a2a30', c - 8, c + 4, K.hx, K.yB, 1);
+        rc(g, '#5a5a62', K.hx - 1, K.yB - 2, 10, 3); rc(g, '#2a2a30', K.hx + 8, K.yB - 2, 2, 3); rc(g, '#8a8a92', K.hx, K.yB - 2, 3, 1);
+        rc(g, '#ff7a18', K.hx + 10, K.yB - 1, 3, 2); rc(g, '#ffe080', K.hx + 11, K.yB - 1, 1, 1); // pilot flame
+        // blood on the hands and chest
+        const B = '#9a1414', B2 = '#6a0a0a';
+        [[-3, -3, 3, 2], [0, 4, 2, 3], [-5, 9, 3, 2]].forEach(([x, y, w2, h2]) => { rc(g, B, c + x, c + y, w2, h2); rc(g, B2, c + x + 1, c + y + 1, 1, 1); });
+        [K.yT, K.yB].forEach((y) => { rc(g, B, K.hx - 2, y - 1, 3, 3); rc(g, B2, K.hx - 1, y, 1, 1); });
+      } },
     // ---------------- Pine Hollow: the forest taking over ----------------
     pine1: { size: 42, skin: '#5f8a3a', shirt: '#4a3a22', shade: '#32260f', hair: '#2e5a1e', boot: '#2a2014', tw: 20, th: 28, foot: 7, al: 12, at: 6, hw: 12, stride: 2, eye: '#ffb020', // Old Mossback
       extra(g, c, f, w, o, K) {

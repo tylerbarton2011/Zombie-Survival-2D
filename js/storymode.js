@@ -60,7 +60,7 @@
         ] },
         { goto: { fx: 0.76, fy: 0.3, r: 40 }, obj: 'Follow the smoke', ammo: 36 },
         { cine: 'soldier', grant: { rifle: true } },
-        { doc: { title: 'PROJECT DEAD SECTOR - PHASE 3 BRIEFING', paras: [
+        { doc: { title: 'DEAD SECTOR - PHASE 3 BRIEFING (PAGE 1/2)', paras: [
           'TO: Containment Command, Ashbury Sector',
           'FROM: Operation Director [[REDACTED NAME HERE]]',
           'RE: Transfer of Patient Zero',
@@ -68,12 +68,25 @@
           'Civilian evacuation is not authorised. Survivors are to be treated as [[REDACTED TERM]]. Roads are to be sealed at 0600.',
           'Patient Zero remains in the facility beneath Ashbury. Under no circumstances is it to be released.',
           '- PROJECT DEAD SECTOR' ] } },
+        { doc: { title: 'DEAD SECTOR - FIELD ORDER 7 (PAGE 2/2)', paras: [
+          'TO: Burn Teams 1 to 4, Ashbury Sector',
+          'FROM: Operation Director [[REDACTED NAME HERE]]',
+          'RE: Destruction of evidence',
+          'On the Director\'s order, Burn Teams will enter Ashbury and incinerate every structure, record and remains within Sector Line 4. Nothing is to be left standing that proves the test took place.',
+          'Civilians and infected are not to be distinguished. Team members who show symptoms are to be left behind. Retrieval is not authorised.',
+          'Burn Team 3 will hold the town square until the fires reach the hospital annex. Radio silence is to be kept.',
+          '- PROJECT DEAD SECTOR' ] } },
         { talk: [
           M('They let it spread. They sealed the roads and let it spread.', 'angry'),
+          M('And when they were done, they sent in the burn teams to wipe it off the map. Every house, every record, every person.', 'angry'),
           M('Ashbury was never an accident. My family... Jake... all of them. It was a test.', 'grief'),
+          { who: 'sfx', text: '* A roar of fire rolls through the street ahead. Something is hissing in the smoke. *' },
         ] },
-        { kill: 14, obj: 'Fight your way out of the square', rate: 0.9, alive: 7, ammo: 60, grenades: 3 },
+        { cine: 'cinderIntro' },
+        { boss: 'cinder', obj: 'Defeat the burn team trooper', ammo: 120, grenades: 3 },
         { talk: [
+          { who: 'narr', text: 'The flames die down. A dog tag hangs from the trooper\'s neck. BURN TEAM 3.' },
+          M('The men who burned this town. Somebody sent them in, and somebody left them here to die.', 'angry'),
           { who: 'sfx', text: '* A helicopter is circling overhead. *' },
           M('Somebody heard the shooting. Somebody is watching.', 'shock'),
           M('Beneath the hospital, he said. Whatever they are hiding down there, I am going to find it.', 'angry'),
@@ -402,24 +415,28 @@
     ];
   };
 
-  // The riot police officer marches into view and slams his shield down.
-  SM.CINES.bossIntro = (g, S, G) => {
+  // A boss marches into view, stops in front of Mark and announces himself.
+  const bossIntro = (type, ring, sfxLine, markLine, speed) => (g, S, G) => {
     const p = g.player, R = {};
     return [
       { k: 'do', fn: () => {
         const dir = p.x + g.vw / 2 + 60 < World.w - 20 ? 1 : -1, sx = p.x + dir * (g.vw / 2 + 40), at = SM.spot(sx, p.y), stop = { x: p.x + dir * 80, y: p.y };
         R.stop = SM.spot(stop.x, stop.y);
-        const z = new ZS.Zombie('riot', at.x, at.y, S.ch.level, g.mods); z.script = true; z.keepBody = true; z.angle = Math.atan2(p.y - at.y, p.x - at.x); g.zombies.push(z); R.z = z;
+        const z = new ZS.Zombie(type, at.x, at.y, S.ch.level, g.mods); z.script = true; z.keepBody = true; z.angle = Math.atan2(p.y - at.y, p.x - at.x); g.zombies.push(z); R.z = z;
         p.angle = Math.atan2(at.y - p.y, at.x - p.x);
       } },
       { k: 'wait', t: 1.0 },
       { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
-      { k: 'move', a: () => R.z, get x() { return R.stop.x; }, get y() { return R.stop.y; }, sp: 38 },
-      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, '#7ab8e0'); } },
+      { k: 'move', a: () => R.z, get x() { return R.stop.x; }, get y() { return R.stop.y; }, sp: speed },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, ring); if (type === 'cinder') g.fx.burst(R.z.x + 12, R.z.y, 10, '#ff9a2a'); } },
       { k: 'wait', t: 0.9 },
-      { k: 'say', lines: [{ who: 'sfx', text: '* The officer slams his shield into the road. *' }, MK('Stay back! I do not want to hurt you!', 'shock')] },
+      { k: 'say', lines: [{ who: 'sfx', text: sfxLine }, MK(markLine, 'shock')] },
     ];
   };
+  // The riot police officer marches into view and slams his shield down.
+  SM.CINES.bossIntro = bossIntro('riot', '#7ab8e0', '* The officer slams his shield into the road. *', 'Stay back! I do not want to hurt you!', 38);
+  // Cinder, the last trooper of Burn Team 3, steps out of the flames.
+  SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire. Fuel drips from the tank on his back. Behind the gas mask, two orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34);
 
   // Chapter 2: Mark opens his pendant, a walker lunges, and the chain snaps. He never notices it fall.
   SM.CINES.pendant = (g, S, G) => {
@@ -477,6 +494,7 @@
         { who: 'soldier', expr: 'grief', text: 'They sealed the roads. They left us in the town with the dead. The manifest is in the truck. Take it. Take my rifle too.' },
         MK('Who is giving the orders?', 'angry'),
         { who: 'soldier', expr: 'grief', text: 'Nobody you would recognise. They are underground, beneath the hospital. Do not go in alone.' },
+        { who: 'soldier', expr: 'grief', text: 'There are two pages in that manifest. Read the second one. The burn teams are still out there. Team 3 never left the square.' },
         { who: 'soldier', expr: 'grief', text: 'Tell my sister... tell her I did not run...' },
       ] },
       { k: 'wait', t: 0.7 },
