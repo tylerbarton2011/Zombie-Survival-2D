@@ -225,6 +225,32 @@ window.StoryCast = (function () {
   }
   const _truck = { img: null };
 
+  // ---------------------------------------------------------------- Part 2 props
+  function gunCase(state) { // state 0: closed hard case, 1: open with the shotgun, 2: open and empty. 26x12, seen from above
+    const c = document.createElement('canvas'); c.width = 26; c.height = 12; const g = c.getContext('2d');
+    px(g, '#000', 0, 0, 26, 12); px(g, '#2a2c30', 1, 1, 24, 10);
+    if (state === 0) { px(g, '#3a3d42', 2, 2, 22, 8); px(g, '#4a4e54', 2, 2, 22, 1); px(g, '#a8a8a0', 5, 1, 2, 10); px(g, '#a8a8a0', 19, 1, 2, 10); px(g, '#6a6a64', 12, 4, 3, 4); px(g, '#c8b060', 12, 5, 3, 1); return c; }
+    px(g, '#5a2a22', 2, 2, 22, 8); px(g, '#7a3a2c', 2, 2, 22, 1); for (let x = 3; x < 23; x += 2) px(g, '#6a3026', x, 3, 1, 6); // red foam
+    if (state === 1) { px(g, '#1a1a1c', 3, 5, 18, 2); px(g, '#4a4a52', 3, 5, 12, 1); px(g, '#6a4a2a', 17, 4, 7, 4); px(g, '#8a6a3a', 17, 4, 7, 1); px(g, '#a02020', 4, 8, 2, 2); px(g, '#a02020', 8, 8, 2, 2); }
+    else { px(g, '#2a1410', 3, 5, 18, 3); px(g, '#2a1410', 17, 4, 7, 4); px(g, '#a02020', 4, 9, 2, 1); px(g, '#a02020', 8, 9, 2, 1); }
+    return c;
+  }
+  function itemKnife() { const c = document.createElement('canvas'); c.width = 10; c.height = 5; const g = c.getContext('2d'); px(g, '#4a3420', 0, 1, 4, 3); px(g, '#6a4a2a', 0, 1, 4, 1); px(g, '#8a8a90', 4, 1, 6, 3); px(g, '#d0d0d8', 4, 1, 5, 1); px(g, '#a0a0a8', 9, 2, 1, 1); return c; }
+  function itemPack() { const c = document.createElement('canvas'); c.width = 12; c.height = 10; const g = c.getContext('2d'); px(g, '#000', 0, 0, 12, 10); px(g, '#4a5a34', 1, 1, 10, 8); px(g, '#5a6a3e', 1, 1, 10, 2); px(g, '#3a4a28', 1, 6, 10, 3); px(g, '#8a7a4a', 4, 4, 4, 2); px(g, '#2a2a20', 5, 5, 2, 1); return c; }
+  function itemShells() { const c = document.createElement('canvas'); c.width = 9; c.height = 7; const g = c.getContext('2d'); px(g, '#000', 0, 0, 9, 7); px(g, '#b02828', 1, 1, 7, 5); px(g, '#d03a3a', 1, 1, 7, 1); px(g, '#e8d070', 2, 3, 5, 2); px(g, '#2a2a20', 3, 3, 3, 1); return c; }
+  function farmTruck() { // an old faded-red pickup facing +x, with supplies in the bed. 54x26
+    const c = document.createElement('canvas'); c.width = 54; c.height = 26; const g = c.getContext('2d');
+    [[6, 0], [34, 0], [6, 23], [34, 23]].forEach(([x, y]) => px(g, '#14140e', x, y, 11, 3)); // wheels
+    px(g, '#000', 1, 2, 52, 22); px(g, '#8a2e24', 2, 3, 50, 20); px(g, '#a8382c', 2, 3, 50, 2); px(g, '#6a2018', 2, 21, 50, 2); // body
+    px(g, '#3a2c20', 3, 5, 26, 16); px(g, '#5a4630', 4, 6, 24, 14); // bed
+    px(g, '#8a7a44', 6, 8, 8, 5); px(g, '#a89458', 6, 8, 8, 1); px(g, '#6a5a30', 16, 14, 8, 5); px(g, '#2a4a2a', 22, 7, 4, 6); px(g, '#4a7a4a', 22, 7, 4, 1); // hay, a box, a jerrycan
+    px(g, '#7a2018', 31, 5, 13, 16); px(g, '#c8b898', 33, 7, 9, 12); px(g, '#d8c8a8', 33, 7, 9, 1); // cab with a cream roof
+    px(g, '#14202a', 44, 6, 3, 14); px(g, '#8ab4c8', 44, 7, 2, 12); // windscreen
+    px(g, '#7a2018', 46, 4, 7, 18); px(g, '#6a1c14', 46, 11, 7, 1); px(g, '#e8d070', 52, 5, 2, 3); px(g, '#e8d070', 52, 18, 2, 3); px(g, '#2a2a22', 49, 10, 3, 6); // bonnet, headlights
+    px(g, '#6a4a20', 12, 3, 1, 1); px(g, '#6a4a20', 38, 21, 3, 1); px(g, '#5a3a14', 20, 4, 2, 1); // rust
+    return c;
+  }
+
   // ---------------------------------------------------------------- kitchen background (320x180)
   function kitchen() {
     const c = document.createElement('canvas'); c.width = 320; c.height = 180; const g = c.getContext('2d');
@@ -309,5 +335,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
+  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
 })();

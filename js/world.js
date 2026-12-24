@@ -297,7 +297,7 @@
     roads: [], houses: [], trees: [], props: [], fires: [], grid: [], cols: 0, rows: 0, ground: null, mini: null, preview: null,
 
     // Build every map once so switching and previews are instant.
-    buildAll() { ZS.MAP_ORDER.concat(['base', 'farm5']).forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
+    buildAll() { ZS.MAP_ORDER.concat(['base', 'farm5', 'farm5b']).forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
 
     use(id) {
       const L = this.levels[id];

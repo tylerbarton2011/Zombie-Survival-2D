@@ -289,6 +289,7 @@
     }
 
     drawBody(ctx, camX, camY) {
+      if (ZS.StoryMode && ZS.StoryMode.S && ZS.StoryMode.S.hidePlayer && this === ZS.Game.player) return; // e.g. Jake inside the truck
       const S = ZS.S;
       const frame = this.moving ? 1 + (Math.floor(this.anim) % 2) : 0;
       const SMd = ZS.StoryMode, jk = !!(SMd && SMd.S && SMd.S.ch.hero === 'jake' && ZS.Game.story && this === ZS.Game.player);

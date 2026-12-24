@@ -9,6 +9,7 @@
     for (let y = -r; y <= r; y++) { const half = Math.round(Math.sqrt(r * r - y * y)); g.fillRect(Math.round(cx) - half, Math.round(cy) + y, half * 2 + 1, 1); }
   }
 
+  function lcg(seed) { let v = seed; return () => (v = (v * 16807) % 2147483647) / 2147483647; }
   const YARD = { x: 380, y: 270, w: 900, h: 700 };
   // gates through the perimeter fence: [side, centre along the side, half width]
   const GATES = [['W', 607, 30], ['E', 607, 30], ['N', 814, 30], ['S', 814, 30]];
@@ -29,18 +30,31 @@
   const Farmstead = {
     YARD, OBJ,
     addStatic(L, rng) {
+      const dmg = !!L.map.damaged;
       const yard = { x: YARD.x - 20, y: YARD.y - 20, w: YARD.w + 40, h: YARD.h + 40 };
       L.trees = L.trees.filter((t) => !(t.x > yard.x && t.x < yard.x + yard.w && t.y > yard.y && t.y < yard.y + yard.h) && !FIELDS.some((f) => t.x > f.x - 10 && t.x < f.x + f.w + 10 && t.y > f.y - 10 && t.y < f.y + f.h + 10));
       const overlap = (a, b, m) => a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y;
       const boxes = [];
       OBJ.forEach((o) => {
         const [kind, x, y, w, h, r] = o;
+        if (dmg && kind === 'barricade' && x < 400) return; // the west gate barricades are smashed
         if (r) { L.props.push({ type: 'farmobj', kind, x, y, r, collide: 'circle', box: { x: x - r, y: y - r, w: r * 2, h: r * 2 }, v: Math.floor(rng() * 4) }); boxes.push({ x: x - r, y: y - r, w: r * 2, h: r * 2 }); }
         else { L.props.push({ type: 'farmobj', kind, x, y, w, h, collide: 'rect', box: { x, y, w, h }, v: Math.floor(rng() * 4) }); boxes.push({ x, y, w, h }); }
       });
       // scatter props (blood, rubble, bones, cars) must not sit on top of the farm objects
       L.props = L.props.filter((p) => p.type === 'farmobj' || !p.box || !boxes.some((b) => overlap(p.box, b, 6)));
       L.farmGraves = GRAVES;
+      if (dmg) { // after the breach: the west gate lies in splinters, things are burning, the yard is bloodied
+        const dr = lcg(9137), sc = (x, y, r) => L.props.push({ type: 'scorch', x, y, r });
+        for (let i = 0; i < 14; i++) L.props.push({ type: 'rubble', x: 362 + dr() * 50, y: 548 + dr() * 120, s: 1 + dr() * 1.6 });
+        for (let i = 0; i < 34; i++) { const west = i < 14; L.props.push({ type: 'blood', x: west ? 330 + dr() * 200 : 420 + dr() * 760, y: west ? 540 + dr() * 130 : 300 + dr() * 640, s: 2 + dr() * 5 }); }
+        for (let i = 0; i < 8; i++) L.props.push({ type: 'bones', x: 340 + dr() * 420, y: 540 + dr() * 130, a: dr() * 6.283 });
+        [[1049, 502, 1.2], [930, 654, 1.0], [1196, 436, 0.8], [640, 560, 1.0], [1150, 880, 1.1]].forEach(([x, y, z]) => { L.fires.push({ x, y, size: z + dr() * 0.4, seed: dr() * 100, big: true }); sc(x, y + 4, 8); });
+        L.fires.push({ x: 780, y: 330, size: 1.0, seed: 12, big: true }); sc(780, 334, 7);
+        L.props.filter((p) => p.type === 'car').forEach((p, i) => { if (i === 0) { p.burnt = true; L.fires.push({ x: p.x + p.w / 2, y: p.y + p.h / 2 - 4, size: 1.1, seed: 33 }); } });
+        L.trees.filter((t) => t.x < 420 || t.x > 1250).slice(0, 5).forEach((t) => { t.burning = true; L.fires.push({ x: t.x, y: t.y - 14, size: 1.2, seed: t.x }); });
+        L.farmBroken = true;
+      }
     },
   };
   ZS.Farmstead = Farmstead;
@@ -67,16 +81,16 @@
   }
 
   function fencePost(g, x, y, lean) { R(g, 'rgba(0,0,0,0.3)', x + 1, y + 2, 3, 2); R(g, '#7a5a38', x, y - (lean ? 1 : 3), 2, lean ? 4 : 6); R(g, '#9a7a50', x, y - (lean ? 1 : 3), 1, 2); }
-  function drawFence(g, rng) {
+  function drawFence(g, rng, dmg) {
     const Y = YARD, inGate = (side, v) => GATES.some((gt) => gt[0] === side && Math.abs(v - gt[1]) < gt[2] + 6);
     const run = (x0, y0, x1, y1, side) => {
       const horiz = y0 === y1, len = horiz ? x1 - x0 : y1 - y0;
       for (let d = 0; d < len; d += 12) {
         const x = horiz ? x0 + d : x0, y = horiz ? y0 : y0 + d, along = horiz ? x : y;
         if (inGate(side, along)) continue;
-        if (rng() < 0.16) continue; // a missing section
-        fencePost(g, x, y, rng() < 0.12);
-        if (rng() < 0.82) {
+        if (dmg && (rng() < 0.16 || (side === 'W' && along > 480 && along < 740))) continue; // missing sections after the breach
+        fencePost(g, x, y, dmg && rng() < 0.14);
+        if (!dmg || rng() < 0.82) {
           const col = rng() < 0.5 ? '#8a6a44' : '#6e5232';
           if (horiz) { R(g, col, x + 2, y - 2, 10, 1); R(g, col, x + 2, y, 10, 1); } else { R(g, col, x - 1, y + 2, 1, 10); R(g, col, x + 1, y + 2, 1, 10); }
         }
@@ -132,19 +146,24 @@
     }
   }
 
-  Q.drawFarmstead = function (g, rng) {
+  Q.drawFarmstead = function (g0) {
+    const g = g0, dmg = !!this.map.damaged, rng = lcg(5521); // a fixed local generator: both versions of the farm share identical fields and yard
     FIELDS.forEach((f) => drawField(g, f, rng));
     // trodden dirt in the yard: tracks from each gate and a worn circle in the middle
     for (let i = 0; i < 700; i++) R(g, rng() < 0.5 ? '#6a5236' : '#7c5f3e', YARD.x + 10 + rng() * (YARD.w - 20), YARD.y + 10 + rng() * (YARD.h - 20), 1 + (rng() < 0.2), 1);
     disc(g, 800, 600, 62, 'rgba(60,42,26,0.35)');
     for (let i = 0; i < 40; i++) R(g, 'rgba(30,22,14,0.5)', 720 + rng() * 160, 590 + rng() * 36, 3 + rng() * 6, 1);
-    drawFence(g, rng);
+    drawFence(g, lcg(dmg ? 77 : 78), dmg);
     // the graves Jake dug, with a few dry flowers
     (this.farmGraves || []).forEach(([x, y]) => {
       R(g, 'rgba(0,0,0,0.3)', x - 1, y + 5, 6, 2); R(g, '#5a4a34', x - 1, y + 2, 5, 3);
       R(g, '#a08a5c', x + 1, y - 5, 1, 8); R(g, '#a08a5c', x - 1, y - 3, 5, 1);
       R(g, '#c8a8d0', x - 2, y + 4, 1, 1); R(g, '#d0b040', x + 4, y + 4, 1, 1);
     });
+    if (dmg) { // burnt ground and trampled field after the horde
+      const dr = lcg(404); FIELDS.forEach((f) => { for (let i = 0; i < 6; i++) disc(g, f.x + dr() * f.w, f.y + dr() * f.h, 7 + Math.floor(dr() * 10), 'rgba(12,8,6,0.5)'); });
+      for (let i = 0; i < 70; i++) R(g, 'rgba(14,10,8,0.5)', 330 + dr() * 280, 560 + dr() * 110, 3 + dr() * 10, 1 + dr() * 2);
+    }
     this.props.filter((p) => p.type === 'farmobj').forEach((p) => drawObj(g, p, rng));
   };
 })();

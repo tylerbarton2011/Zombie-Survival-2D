@@ -203,10 +203,10 @@
         [470, 700, 60, 48, 'E'],    // tool shed
         [900, 730, 52, 44, 'N'],    // chicken coop
         [1180, 720, 60, 50, 'W'],   // old garage
-      ], ruin: 0.1 },
+      ], ruin: 0 },
       farmstead: { yard: { x: 380, y: 270, w: 900, h: 700 } },
-      trees: { count: 36, clumps: 4, border: true, variants: [0, 1, 2], burnChance: 0.12 },
-      props: { cars: 2, barrels: 6, barriers: 0, rubble: 8, bones: 10, craters: 0, blood: 26, fireChance: 0.35, fires: 1 },
+      trees: { count: 36, clumps: 4, border: true, variants: [0, 1, 2], burnChance: 0 },
+      props: { cars: 2, barrels: 6, barriers: 0, rubble: 0, bones: 0, craters: 0, blood: 0, fireChance: 0, fires: 0 },
       ground: {
         tiles: ['#8a8a46', '#929148', '#838340', '#98974c'], blades: ['#b39542', '#6c7836'], bladeDensity: 30,
         flowers: false, rocks: true, shadow: 0.3, patches: { col: '#6a5636', alt: '#a38a3a', count: 45, size: 20 },
@@ -214,7 +214,7 @@
         floor: '#8a6a40', plank: '#6e5230', wall: '#7a3a2a', wallHi: '#965444', wallLo: '#4e2218', soot: 1,
       },
       roofCols: ['#7a3226', '#5e4630', '#8a4a2e', '#4e4638'],
-      ambient: { tint: 'rgba(255,92,40,0.20)', ash: 46, embers: 8, motes: true },
+      ambient: { tint: 'rgba(255,150,80,0.12)', ash: 0, embers: 0, motes: true },
       mini: { grass: '#7a7a3e', tree: '#3e5a24', road: '#8c6e4a', house: '#8a4a2e' },
       mods: { hp: 1.05, speed: 1.0, dmg: 1.0, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
       notes: ['Story only'],
@@ -245,6 +245,9 @@
       notes: ['Defend the command building'],
     },
   };
+
+  // The same farm after the horde has broken in: gate smashed, fires, blood, scorch marks (see js/farmstead.js). Same layout, so the swap is seamless.
+  MAPS.farm5b = Object.assign({}, MAPS.farm5, { id: 'farm5b', damaged: true, farmstead: { yard: MAPS.farm5.farmstead.yard, damaged: true }, ambient: { tint: 'rgba(255,92,40,0.22)', ash: 46, embers: 8, motes: true } });
 
   ZS.MAPS = MAPS;
   ZS.MAP_ORDER = ['forest', 'town', 'waste', 'farm', 'frost', 'metro'];

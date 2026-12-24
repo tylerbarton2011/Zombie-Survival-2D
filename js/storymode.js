@@ -147,7 +147,7 @@
       ],
     },
     {
-      id: 4, no: 1, part: 2, hero: 'jake', title: 'Bloodline', sub: 'Sunset Farm', map: 'farm5', level: 4, mods: { hp: 1.1 },
+      id: 4, no: 1, part: 2, hero: 'jake', farmTruck: true, title: 'Bloodline', sub: 'Sunset Farm', map: 'farm5', level: 4, mods: { hp: 1.1 },
       steps: [
         { card: { title: 'PART TWO', sub: 'Sunset Farm  -  Five years later' } },
         { talk: [
@@ -168,14 +168,10 @@
           JT('Not somebody. Something. A lot of somethings.', 'scared'),
           JT('Grandpa\'s shotgun. It is in the barn. Go, go, go!', 'angry'),
         ] },
-        { goto: { fx: 0.612, fy: 0.372, r: 34, horde: 3 }, obj: 'Get the shotgun from the barn', ammo: 36, banner: ['THE FARM IS UNDER ATTACK', 'Get to the barn'] },
-        { give: 'shotgun', talk: [
-          { who: 'narr', text: 'The old shotgun hangs above the barn door with a box of shells on the shelf beneath.' },
-          JT('Grandpa said it was for emergencies. I guess this counts.', 'grief'),
-          { who: 'sfx', text: '* Wood splinters in the distance. *' },
-          JT('The west gate. They are coming in!', 'shock'),
-        ] },
-        { kill: 10, obj: 'Hold the yard', rate: 1.3, alive: 4, ammo: 60, banner: ['SHOTGUN', 'Press 2 to switch weapons'] },
+        { prop: 'gunCase', goto: { fx: 0.612, fy: 0.372, r: 34, horde: 3 }, obj: 'Get the shotgun from the barn', ammo: 36, banner: ['THE FARM IS UNDER ATTACK', 'Get to the barn'] },
+        { give: 'shotgun', cine: 'shotgunCase' },
+        { cine: 'breach' },
+        { variant: 'farm5b', kill: 10, obj: 'Hold the yard', rate: 1.3, alive: 4, ammo: 60, banner: ['SHOTGUN', 'Press 2 to switch weapons'] },
         { talk: [
           { who: 'sfx', text: '* The west barricade groans and splits. More shapes stagger out of the dead corn. *' },
           JT('There are too many. They are coming across the fields!', 'shock'),
@@ -253,13 +249,14 @@
       G.newGame('medium', this.mapFor(ch, step || 0));
     },
     // a step may carry map: 'xyz' to move the story to another map from that step on
-    mapFor(ch, step) { let m = ch.map; for (let i = 0; i <= step && i < ch.steps.length; i++) if (ch.steps[i].map) m = ch.steps[i].map; return m; },
+    mapFor(ch, step) { let m = ch.map; for (let i = 0; i <= step && i < ch.steps.length; i++) { const st = ch.steps[i]; if (st.map) m = st.map; if (st.variant) m = st.variant; } return m; },
     begin(g) {
       const pd = this.pending; this.pending = null;
       const p = g.player, ch = pd.ch;
       g.wave = ch.level; g.waveState = 'story'; g.spawnQueue = []; g.bossType = null; g.bossT = 0; g.coins = 0; g.score = 0;
       this.S = { ch, i: pd.step, ready: false, kills0: 0, spawnT: 1, t: 0, target: null, done: false, props: [], items: [] };
       const hx = World.spawn.x, hy = World.spawn.y; this.home = { x: hx, y: hy };
+      if (ch.farmTruck) this.setupFarmTruck();
       Object.keys(C.WEAPONS).forEach((k) => { p.owned[k] = k === 'pistol'; });
       p.storyList = ['pistol']; p.setWeapon('pistol');
       p.reserve.pistol = 36; p.mag.pistol = p.magSize('pistol');
@@ -282,6 +279,15 @@
     setupTruck() {
       const S = this.S; if (S.truckAdded) return; S.truckAdded = true; const T = this.truckSpot();
       S.props.push({ x: T.x, y: T.y, angle: 0.18, img: window.StoryCast.truck(), smoke: true }); this.addSolid(T.x - 40, T.y - 14, 80, 28);
+    },
+    // Part 2: the old farm pickup parked in the yard, and the gun case by the barn door
+    setupFarmTruck() {
+      const S = this.S; if (S.farmTruckAdded) return; S.farmTruckAdded = true; const T = this.spot(880, 552); S.farmTruck = { x: T.x, y: T.y, angle: 0, img: window.StoryCast.farmTruck(), key: 'truck' };
+      S.props.push(S.farmTruck); this.addSolid(T.x - 27, T.y - 13, 54, 26);
+    },
+    setupGunCase() {
+      const S = this.S; if (S.caseAdded) return; S.caseAdded = true; const T = this.spot(World.w * 0.612, World.h * 0.372);
+      S.gunCase = { x: T.x - 16, y: T.y + 18, angle: 0.08, img: window.StoryCast.gunCase(0), key: 'gunCase' }; S.props.push(S.gunCase);
     },
     setupLabDoor() {
       const S = this.S; if (S.doorAdded) return; S.doorAdded = true; const D = this.spot(World.w * 0.74, World.h * 0.34 - 46);
@@ -314,6 +320,7 @@
       if (st.ammo) { p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo); (p.storyList || []).forEach((k) => { if (k !== 'pistol' && p.owned[k]) p.reserve[k] = Math.max(p.reserve[k] || 0, Math.round(st.ammo * 0.5)); }); }
       if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
       if (st.prop === 'labdoor') this.setupLabDoor();
+      if (st.prop === 'gunCase') this.setupGunCase();
       if (st.cine) { this.runCine(g, st.cine); return; }
       if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
@@ -594,26 +601,91 @@
   // Cinder, the last trooper of Burn Team 3, steps out of the flames.
   SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire, two smaller troopers in the same gear at his sides. Fuel drips from their tanks. Behind the gas masks, orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34, ['burner', 'burner']);
 
+  // Part 2, Chapter 1: the horde hammers on the west gate, the barricade splinters and the farm is overrun. The farm turns into its damaged, burning version at the moment the gate bursts.
+  SM.CINES.breach = (g, S, G) => {
+    const p = g.player, gate = { x: 380, y: 607 }, watch = SM.spot(505, 606), R = { zs: [] };
+    const pound = (n, amp) => [{ k: 'do', fn: () => { ZS.Audio.play('hit'); g.addShake && g.addShake(amp); R.zs.forEach((z) => { z.x = z.px - 5 - Math.random() * 3; g.fx.dust(gate.x - 8, gate.y + (Math.random() - 0.5) * 50, 3); }); g.fx.burst && g.fx.burst(gate.x - 4, gate.y + (Math.random() - 0.5) * 40, 4, '#8a6a44'); } }, { k: 'wait', t: 0.55 - n * 0.05 }, { k: 'do', fn: () => { R.zs.forEach((z) => { z.x = z.px; }); } }, { k: 'wait', t: 0.25 }];
+    return [
+      { k: 'fade', fn: () => {
+        g.zombies.length = 0; p.x = watch.x; p.y = watch.y; p.angle = Math.PI; p.moving = false;
+        for (let i = 0; i < 9; i++) { const at = SM.spot(338 + (i % 3) * 14, 566 + i * 11), z = new ZS.Zombie(g.pickType(S.ch.level), at.x, at.y, S.ch.level, g.mods); z.script = true; z.keepBody = true; z.angle = 0; z.px = at.x; g.zombies.push(z); R.zs.push(z); }
+      } },
+      { k: 'wait', t: 0.9 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Beyond the gate the dead crowd together, pressing against the barricade. The bell rings and rings. *' }] },
+      ...pound(0, 2), ...pound(1, 2.5), ...pound(2, 3), ...pound(3, 3.5),
+      { k: 'say', lines: [JT('Hold... please hold...', 'scared')] },
+      ...pound(4, 4), ...pound(5, 5),
+      { k: 'do', fn: () => { // the gate gives way: swap to the damaged farm, burst of splinters, the dead pour in
+        ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6);
+        World.use('farm5b'); g.mapId = 'farm5b'; if (S.farmTruck) SM.addSolid(S.farmTruck.x - 27, S.farmTruck.y - 13, 54, 26);
+        for (let i = 0; i < 5; i++) g.fx.burst && g.fx.burst(gate.x + (Math.random() - 0.5) * 14, gate.y + (Math.random() - 0.5) * 70, 8, '#a0804e');
+        g.fx.dust(gate.x, gate.y, 14);
+        R.zs.forEach((z) => { z.x = z.px; });
+      } },
+      { k: 'do', fn: () => { R.zs.forEach((z, i) => { const t = SM.spot(gate.x + 70 + (i % 3) * 20, 580 + i * 8); S.cine.tw.push({ a: z, x: t.x, y: t.y, sp: 55, done: false }); }); } },
+      { k: 'wait', t: 1.6 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The west gate bursts apart. Fires catch in the hay and the dry fields as the horde floods the yard. *' }, JT('They are in! They are in the yard!', 'shock')] },
+    ];
+  };
+
   // Part 2, Chapter 1: Mr. Hargrove, the farmer next door, walks out of the corn.
   SM.CINES.harvesterIntro = bossIntro('harvester', '#e8c860', '* The Harvester stops a few paces away and lifts his scythe. A cloud of dust and chaff drifts across the yard. *', JT('Mr. Hargrove, please! It is me, Jake! Stop!', 'scared'), 30);
 
-  // Part 2, Chapter 1 ending: Jake says goodbye to the farm and walks out of the gate.
-  SM.CINES.farewell = (g, S, G) => {
-    const p = g.player, grave = SM.spot(560, 488), gate = SM.spot(1250, 607), out = SM.spot(1340, 607);
+  // Part 2, Chapter 1: Jake opens Grandpa's gun case and takes out the shotgun (kept short).
+  SM.CINES.shotgunCase = (g, S, G) => {
+    const p = g.player, cs = S.gunCase, at = SM.spot(cs.x + 14, cs.y - 12);
     return [
       { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; } },
+      { k: 'move', a: p, x: at.x, y: at.y, sp: 55 },
+      { k: 'do', fn: () => { p.angle = Math.atan2(cs.y - p.y, cs.x - p.x); p.moving = false; } },
+      { k: 'wait', t: 0.35 },
+      { k: 'do', fn: () => { ZS.Audio.play('clang'); } },
+      { k: 'wait', t: 0.25 },
+      { k: 'do', fn: () => { ZS.Audio.play('clang'); cs.img = window.StoryCast.gunCase(1); } },
       { k: 'wait', t: 0.6 },
+      { k: 'do', fn: () => { ZS.Audio.play('reloadDone'); cs.img = window.StoryCast.gunCase(2); } },
+      { k: 'wait', t: 0.4 },
+      { k: 'say', lines: [JT('Grandpa said it was for emergencies. I guess this counts.', 'grief')] },
+    ];
+  };
+
+  // Part 2, Chapter 1 ending: Jake gathers Grandpa's knife, pack and shells, says goodbye, climbs into the old farm truck and drives out of the gate.
+  SM.CINES.farewell = (g, S, G) => {
+    const p = g.player, tr = S.farmTruck, porch = SM.spot(666, 508), grave = SM.spot(560, 488), way = SM.spot(700, 500), cab = SM.spot(tr.x - 8, tr.y + 22), out = { x: 1350, y: 607 };
+    const items = [['knife', 652, 508, window.StoryCast.itemKnife()], ['pack', 668, 510, window.StoryCast.itemPack()], ['shells', 684, 508, window.StoryCast.itemShells()]];
+    const pick = (key, line) => [
+      { k: 'move', a: p, get x() { return items.find((i) => i[0] === key)[1]; }, get y() { return items.find((i) => i[0] === key)[2] + 8; }, sp: 40 },
+      { k: 'wait', t: 0.25 },
+      { k: 'do', fn: () => { ZS.Audio.play('pickup'); S.props = S.props.filter((q) => q.key !== key); } },
+      { k: 'say', lines: [line] },
+    ];
+    const dust = []; for (let i = 0; i < 16; i++) dust.push({ k: 'do', fn: () => { g.fx.dust(tr.x - 14, tr.y, 4); if (i % 4 === 0) ZS.Audio.play('groan'); } }, { k: 'wait', t: 0.33 });
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; items.forEach(([key, x, y, img]) => S.props.push({ x, y, angle: key === 'knife' ? 0.4 : 0.1, img, key })); } },
+      { k: 'wait', t: 0.5 },
+      { k: 'move', a: p, x: porch.x, y: porch.y, sp: 55 },
+      { k: 'say', lines: [{ who: 'narr', text: 'On the porch, where Grandpa always left them. His hunting knife, a pack, and the last box of shells.' }] },
+      ...pick('knife', JT('His knife. Sharper than I remember.', 'neutral')),
+      ...pick('pack', JT('Food, water, a map. Enough to get started.', 'neutral')),
+      ...pick('shells', JT('And every shell I have left.', 'neutral')),
       { k: 'move', a: p, x: grave.x, y: grave.y, sp: 60 },
       { k: 'do', fn: () => { p.angle = -Math.PI / 2; p.moving = false; } },
       { k: 'wait', t: 0.9 },
-      { k: 'say', lines: [JT('Bye, Grandpa. I will come back. I promise.', 'grief'), NR('He packs a small bag, a knife and every shell he has left.')] },
-      { k: 'move', a: p, x: gate.x, y: gate.y, sp: 60 },
-      { k: 'do', fn: () => { p.angle = Math.PI; p.moving = false; } },
-      { k: 'wait', t: 1.2 },
-      { k: 'say', lines: [{ who: 'sfx', text: '* Behind him the bell at the west gate swings and clinks. For the first time in five years, the farm is silent. *' }, JT('Goodbye, Sunset Farm.', 'grief')] },
-      { k: 'move', a: p, x: out.x, y: out.y, sp: 60 },
-      { k: 'wait', t: 0.5 },
-      { k: 'fade' },
+      { k: 'say', lines: [JT('Bye, Grandpa. I will come back. I promise.', 'grief')] },
+      { k: 'move', a: p, x: way.x, y: way.y, sp: 60 },
+      { k: 'move', a: p, x: cab.x, y: cab.y, sp: 60 },
+      { k: 'do', fn: () => { p.angle = -Math.PI / 2; p.moving = false; ZS.Audio.play('clang'); } },
+      { k: 'wait', t: 0.4 },
+      { k: 'do', fn: () => { S.hidePlayer = true; p.x = tr.x; p.y = tr.y; ZS.Audio.play('clang'); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
+      { k: 'wait', t: 0.7 },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.fx.dust(tr.x - 20, tr.y, 10); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The old pickup coughs, shudders, and then roars into life. *' }, JT('Come on, Grandpa\'s truck. One more time.', 'smile')] },
+      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: out.x, y: out.y, sp: 80, done: false })); } },
+      ...dust,
+      { k: 'say', lines: [{ who: 'sfx', text: '* The tail lights shrink down the dirt road. Behind the truck, Sunset Farm burns quietly in the dusk. *' }, JT('Hold on, Dad. I am coming.', 'neutral')] },
+      { k: 'fade', fn: () => { S.hidePlayer = false; } },
     ];
   };
 
