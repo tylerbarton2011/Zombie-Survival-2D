@@ -164,6 +164,43 @@
     for (let i = 0; i < 5; i++) vine(f, ri(0, W), 0, ri(16, 40)); for (let i = 0; i < 8; i++) bush(f, ri(0, W), H - 1, ri(14, 26), K.olive0, K.olive1);
   });
 
+  // Story Mode cover: a red dusk over Ashbury, a lit house, smoke on the horizon and a lone man on the road.
+  make('story', (g, f, s) => {
+    const HZ = 122;
+    const gr = g.createLinearGradient(0, 0, 0, HZ + 4); gr.addColorStop(0, '#140b1a'); gr.addColorStop(0.45, '#4a1e2a'); gr.addColorStop(0.8, '#b8502c'); gr.addColorStop(1, '#f0a050'); g.fillStyle = gr; g.fillRect(0, 0, W, HZ + 4);
+    seed(31); for (let i = 0; i < 40; i++) R(g, ri(0, W), ri(0, 50), 1, 1, i % 4 ? '#6a4a5a' : '#c8a8a0'); // first stars
+    glowSpot(g, 262, HZ, 120, '255,170,80', 0.45); R(g, 250, HZ - 14, 24, 14, '#f8c070'); R(g, 252, HZ - 16, 20, 2, '#f8c070'); R(g, 255, HZ - 18, 14, 2, '#f8c070'); // low sun
+    A(g, 0.9, () => { R(g, 0, HZ - 3, W, 3, 'rgba(255,200,120,.35)'); });
+    [[70, 60], [118, 70], [330, 50]].forEach(([x, h]) => { for (let j = 0; j < h; j++) { const w = 4 + j * 0.28, dx = Math.sin(j * 0.18 + x) * (j * 0.5); A(g, 0.5 - j / (h * 2.4), () => R(g, x + dx - w / 2, HZ - 6 - j, w, 2, '#1a1014')); } }); // smoke columns
+    treeline(g, HZ, 5, 16, '#26141a', 41); treeline(g, HZ + 4, 3, 10, '#1a0f14', 42);
+    // far roofs of the street
+    seed(8); for (let i = 0; i < 9; i++) { const x = 8 + i * 44 + ri(-6, 6), w = ri(22, 34), h = ri(10, 16); R(g, x, HZ - h + 4, w, h, '#190f14'); for (let k = 0; k < 6; k++) R(g, x + k * (w / 6), HZ - h - k + 3, w / 6 + 1, 1, '#190f14'); }
+    // the house
+    const hx = 128, hy = HZ + 8;
+    R(g, hx, hy - 34, 78, 34, '#120c10'); for (let k = 0; k < 20; k++) R(g, hx - 4 + k * 2, hy - 34 - 18 + Math.abs(k - 10) * 1.8, 2, 18 - Math.abs(k - 10) * 1.8 + 0, '#120c10'); R(g, hx - 6, hy - 36, 90, 3, '#120c10');
+    R(g, hx + 60, hy - 58, 7, 18, '#120c10'); // chimney
+    R(g, hx + 10, hy - 26, 12, 12, '#f0b050'); R(g, hx + 15, hy - 26, 1, 12, '#6a3a18'); R(g, hx + 10, hy - 21, 12, 1, '#6a3a18'); // lit window
+    R(g, hx + 52, hy - 26, 12, 12, '#a85a28'); R(g, hx + 57, hy - 26, 1, 12, '#3a1a10'); R(g, hx + 36, hy - 22, 10, 22, '#1c1216'); R(g, hx + 44, hy - 11, 1, 2, '#f0b050');
+    R(g, hx - 6, hy, 90, 3, '#0e090c'); // porch step shadow
+    seed(4); for (let i = 0; i < 8; i++) R(g, hx - 8 + i * 12, hy - 7, 2, 7, '#1a1014'), R(g, hx - 8 + i * 12, hy - 6, 14, 1, '#1a1014'); // picket fence
+    deadTree(g, 108, hy, 44, '#120c10'); deadTree(g, 330, HZ + 10, 34, '#120c10');
+    // street
+    R(g, 0, HZ + 6, W, H - HZ - 6, '#1c1417'); R(g, 0, HZ + 6, W, 2, '#2a1c20');
+    R(g, 0, HZ + 10, W, 24, '#2a2024'); R(g, 0, HZ + 10, W, 2, '#3a2c30'); R(g, 0, HZ + 32, W, 2, '#150f12'); for (let x = -4; x < W; x += 30) R(g, x, HZ + 21, 16, 2, '#b8842c');
+    for (let i = 0; i < 26; i++) R(g, ri(0, W), ri(HZ + 12, HZ + 31), ri(2, 6), 1, '#1a1216'); for (let i = 0; i < 6; i++) R(g, ri(0, W), ri(HZ + 14, HZ + 31), 2, 2, '#4a1a16');
+    // pole + wires, a wrecked car
+    R(g, 40, HZ - 36, 3, 80, '#150f12'); R(g, 28, HZ - 34, 28, 2, '#150f12'); R(g, 33, HZ - 28, 18, 2, '#150f12'); A(g, 0.6, () => { for (let x = 43; x < W; x += 1) R(g, x, HZ - 33 + Math.sin(x * 0.03) * 4 + (x - 43) * 0.01, 1, 1, '#150f12'); });
+    R(g, 292, HZ + 18, 46, 11, '#1a1216'); R(g, 300, HZ + 11, 28, 8, '#1a1216'); R(g, 303, HZ + 13, 9, 5, '#3a2018'); R(g, 316, HZ + 13, 9, 5, '#3a2018'); R(g, 298, HZ + 26, 8, 4, '#0e090c'); R(g, 324, HZ + 26, 8, 4, '#0e090c');
+    // Mark: a lone silhouette on the road with a rifle, long shadow stretching toward the viewer
+    const mx = 238, my = HZ + 28;
+    A(g, 0.5, () => { for (let k = 0; k < 40; k++) R(g, mx - 2 - k * 1.6, my + 2 + k * 0.05, 3, 2, '#0e090c'); });
+    R(g, mx - 3, my - 22, 7, 9, '#0e090c'); R(g, mx - 2, my - 24, 5, 3, '#0e090c'); R(g, mx - 3, my - 14, 3, 14, '#0e090c'); R(g, mx + 1, my - 14, 3, 14, '#0e090c'); R(g, mx - 8, my - 19, 18, 2, '#0e090c'); R(g, mx + 8, my - 22, 2, 8, '#0e090c'); // body, legs, rifle
+    A(g, 0.6, () => R(g, mx + 4, my - 22, 1, 8, '#f0a050')); // rim light from the sun
+    s.lights.push({ x: 70, y: HZ - 6, r: 60, rgb: '255,110,40', a: 0.4, fl: 4 }, { x: hx + 16, y: hy - 20, r: 34, rgb: '255,180,90', a: 0.4, fl: 1.2 }, { x: 262, y: HZ - 6, r: 90, rgb: '255,160,70', a: 0.3, fl: 0.4 });
+    s.fogY = 120; s.fogA = 0.22; s.dust = 1.2;
+    seed(9); for (let i = 0; i < 12; i++) R(f, ri(0, W), H - ri(0, 12), 1, ri(4, 9), i % 2 ? '#1c1a12' : '#14120c'); // dead grass at the edge of frame
+  });
+
   // ---------- fog / dust / runtime ----------
   const fogTex = mk(W * 2, 64);
   (function () { const g = fogTex.getContext('2d'); seed(99); for (let i = 0; i < 26; i++) { const x = ri(0, W * 2), y = ri(8, 56), r = ri(18, 44); const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(150,160,145,.34)'); gr.addColorStop(1, 'rgba(150,160,145,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2); g.fillRect(x - r - W * 2, y - r, r * 2, r * 2); g.fillRect(x - r + W * 2, y - r, r * 2, r * 2); } })();
@@ -206,7 +243,7 @@
   };
   BG.wire = function () {
     this.init(); const $ = (id) => document.getElementById(id);
-    [['mode-survival', 'street', 0, 40], ['mode-base', 'camp', 20, 70]].forEach(([id, sc, sx, sy]) => {
+    [['mode-survival', 'street', 0, 40], ['mode-base', 'camp', 20, 70], ['mode-story', 'story', 20, 70]].forEach(([id, sc, sx, sy]) => {
       const el = $(id); if (!el) return; const art = el.querySelector('.mode-art');
       if (art) { art.style.backgroundImage = 'url(' + this.thumb(sc, sx + 40, sy, 220, 80) + ')'; art.classList.add('pic'); }
       const on = () => this.scene(sc), off = () => this.scene('checkpoint');

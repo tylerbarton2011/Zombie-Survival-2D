@@ -203,3 +203,4 @@ body.bg-on #menu { background: linear-gradient(90deg, rgba(4,5,3,.82) 0%, rgba(4
 #modes .mode-cards { gap: 22px; flex-wrap: nowrap; }
 #modes .mode-card { width: 100%; max-width: 340px; min-width: 0; flex: 1 1 0; }
 @media (max-width: 900px) { #modes .mode-cards { flex-wrap: wrap; } #modes .mode-card { flex: 0 1 340px; } }
+.m-story .mode-art.pic { background-size: cover; background-position: center; background-repeat: no-repeat; }

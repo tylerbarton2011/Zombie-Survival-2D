@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.35.2 - Story cover
+
+- New procedural `story` scene in `js/menubg.js` (dusk over Ashbury) used as the Story card cover and as the menu backdrop on hover; Story card moved to the middle.
+
 ## v2.35.1 - Singleplayer & Story
 
 - Story Mode card moved from the main menu into the Singleplayer screen (hidden in the multiplayer mode picker); the menu and its title are renamed Singleplayer & Story. Back from the chapter list returns to it.
