@@ -260,45 +260,38 @@
         { talk: [
           { who: 'narr', text: 'Three days of snow. A black wall on the ridge, lit like a prison. Floodlights sweep the slope. Something is burning on the west side.' },
           JT('That has to be it.'),
-          { who: 'rhea', text: 'Hands where I can see them. Slowly.' },
-          JT('I am not one of them! I am looking for my dad!', 'scared'),
-          { who: 'rhea', text: 'A kid? Out here? Tomas, lower it.' },
-          { who: 'tomas', text: 'Another one looking for somebody inside. They all are.' },
-          { who: 'rhea', text: 'I am Rhea. I worked in that place until the night it went wrong. Tomas drove the trucks. We have been camped out here for a month, trying to find a way in.' },
-          JT('The soldiers took my dad to Cell Block C. Tell me you know where that is.'),
-          { who: 'rhea', text: 'I know every corridor. I have just never had the guns to walk them.' },
-          { who: 'tomas', text: 'You have got a shotgun and a lot of nerve. That is more than we had yesterday.' },
+          { who: 'narr', text: 'The camp by the road is empty. Cold ashes, a collapsed tent, and a notebook weighed down with a stone. Whoever left it never came back for it.' },
+          JT('Somebody else tried to get in.', 'neutral'),
+          JT('Nobody is coming to help. It is just me.', 'neutral'),
         ] },
-        { doc: { title: 'THE PLAN - RHEA\'S NOTES', paras: [
+        { doc: { title: 'THE PLAN - A SURVIVOR\'S NOTES', paras: [
           '1. South gate: main road, two towers, floodlights. Loud. Go in hard.',
           '2. Courtyard: motor pool, hangar, barracks. The guards that are left are infected. They do not stop.',
           '3. Cell Block C is the north building, behind the command yard. Warden Kessler keeps the keycard.',
           '4. When the alarm goes, every guard in the base comes for you. Do not stay. Go out through the east gap.',
-          '- Rhea' ] } },
+          '- R.' ] } },
         { talk: [
-          { who: 'rhea', text: 'We cover you. Rhea on the left, Tomas on the right. You get your father.' },
-          JT('Thank you. Both of you.'),
-          { who: 'tomas', text: 'Do not thank us yet. Move out.' },
+          JT('Gate, courtyard, cell block. East gap to get out.'),
+          JT('Hold on, Dad. I am coming.', 'angry'),
         ] },
-        { allies: ['rhea', 'tomas'], goto: { fx: 0.644, fy: 0.74, r: 44, horde: 5 }, obj: 'Approach the south gate', ammo: 70, banner: ['RAID BLACK RIDGE', 'Rhea and Tomas fight beside you'], pool: ['guard', 'walker', 'walker', 'runner'] },
+        { goto: { fx: 0.644, fy: 0.74, r: 44, horde: 5 }, obj: 'Approach the south gate', ammo: 70, banner: ['RAID BLACK RIDGE', 'Get to Cell Block C'], pool: ['guard', 'walker', 'walker', 'runner'] },
         { talk: [
           { who: 'sfx', text: '* The searchlights swing round and lock onto the road. Beyond the gate, a dozen shapes in black vests turn together. *' },
-          { who: 'tomas', text: 'Contact! They are infected, every one!' },
+          JT('Infected. Every one of them.', 'scared'),
           JT('Push through!', 'angry'),
         ] },
         { kill: 16, obj: 'Breach the south gate', rate: 1.0, alive: 6, ammo: 80, pool: ['guard', 'guard', 'guard', 'walker', 'runner', 'brute'] },
         { goto: { fx: 0.64, fy: 0.5, r: 44, horde: 6 }, obj: 'Cross the courtyard', ammo: 80, pool: ['guard', 'guard', 'runner', 'crawler', 'spitter'] },
         { kill: 14, obj: 'Clear the courtyard', rate: 0.9, alive: 7, ammo: 80, pool: ['guard', 'guard', 'guard', 'brute', 'runner'] },
         { talk: [
-          { who: 'rhea', text: 'The cell block is straight ahead. Brace yourselves.' },
+          JT('The cell block is straight ahead.'),
           { who: 'unk', text: 'ATTENTION ALL UNITS. UNAUTHORISED ENTRY IN THE COURTYARD. WARDEN KESSLER TO CELL BLOCK.' },
         ] },
         { cine: 'wardenIntro' },
         { boss: 'warden', escort: ['guard', 'guard'], obj: 'Defeat Warden Kessler', ammo: 110, grenades: 3 },
         { talk: [
-          { who: 'narr', text: 'Kessler hits the concrete and does not move again. A keycard skids out of his coat. Where Rhea and Tomas fell, the snow is blowing in through the broken door.' },
-          JT('Rhea. Tomas. You said you would cover me.', 'grief'),
-          JT('I will not waste it. Dad, I am coming.', 'angry'),
+          { who: 'narr', text: 'Kessler hits the concrete and does not move again. A keycard skids out of his coat. The way to the cell block is open.' },
+          JT('The keycard. Dad...', 'shock'),
         ] },
         { cine: 'reunion' },
         { allies: ['mark'], talk: [
@@ -325,7 +318,6 @@
         { talk: [
           { who: 'mark', expr: 'angry', text: 'Sector Zero. That is where it began. That is where it ends.' },
           JT('Then we go together.'),
-          { who: 'mark', expr: 'grief', text: 'Rhea and Tomas gave everything to get us out. We finish what they started.' },
         ] },
         { end: true },
       ],
@@ -335,8 +327,6 @@
   // Companions who fight beside the player (survivors and, later, Mark). Invulnerable, they shoot the nearest zombie in sight.
   const ALLY = {
     mark: { name: 'Mark', dmg: 20, iv: 0.4, range: 250, sp: 82, pal: { coat: '#6a5a3a', coatD: '#4a3e28', hair: '#2a1d12', pack: '#3a3a40' }, col: '#ffd84a' },
-    rhea: { name: 'Rhea', dmg: 11, iv: 0.55, range: 230, sp: 78, pal: { coat: '#4a6a4a', coatD: '#2e482e', hair: '#5a2a1a', scarf: '#c83a3a', pack: '#5a4a38' }, col: '#ffb84a' },
-    tomas: { name: 'Tomas', dmg: 11, iv: 0.62, range: 230, sp: 76, pal: { coat: '#4a5a7a', coatD: '#2e3a52', hair: '#1a1a20', hat: '#7a2a2a', hatD: '#5a1a1a', pack: '#3a4a3a' }, col: '#ffb84a' },
   };
 
   const SM = {
@@ -488,12 +478,6 @@
       if (st.boss) {
         S.bossT -= dt;
         if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) { S.boss = g.zombies.find((z) => z.type === st.boss) || null; if (S.boss) { S.boss.keepBody = true; (st.escort || []).forEach((t, k) => { const q = SM.spot(S.boss.x + (k ? 28 : -28), S.boss.y + 24); const e = new ZS.Zombie(t, q.x, q.y, S.ch.level, g.mods); g.zombies.push(e); }); } } else S.bossT = 0.5; }
-        // Warden Kessler cuts down Jake's two companions during the fight
-        if (S.boss && !S.boss.dead && st.boss === 'warden' && S.boss.maxHp) {
-          const hr = S.boss.hp / S.boss.maxHp;
-          if (!S.tomasDown && hr < 0.68) { S.tomasDown = true; this.killAlly(g, 'tomas', [{ who: 'sfx', text: '* Kessler slams through the sandbags and crushes Tomas against the wall. *' }, { who: 'tomas', text: 'Argh... Go, kid. Do not stop...' }, JT('Tomas!', 'shock')]); }
-          else if (!S.rheaDown && hr < 0.34) { S.rheaDown = true; this.killAlly(g, 'rhea', [{ who: 'sfx', text: '* A burst of flechettes tears across the yard. Rhea drops to her knees, still firing. *' }, { who: 'rhea', text: 'Finish him, Jake. Find your father. Tell him... we tried.' }, JT('Rhea! No!', 'scared')]); }
-        }
         if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) {
           if (!S.deadT) S.deadT = 2.2; // let the body lie there for a moment
           S.deadT -= dt; if (S.deadT <= 0) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
@@ -904,7 +888,7 @@
   };
 
   // Part 2, Chapter 2: Warden Kessler, the facility commander, steps out in front of the cell block.
-  SM.CINES.wardenIntro = bossIntro('warden', '#9ad0ff', '* A tall man in a black greatcoat and a peaked cap strides out of the command yard, two guards at his heels. His tags read KESSLER. His eyes burn cold blue. *', { who: 'rhea', text: 'That is Warden Kessler. He ran this place. Look at him...' }, 30, ['guard', 'guard']);
+  SM.CINES.wardenIntro = bossIntro('warden', '#9ad0ff', '* A tall man in a black greatcoat and a peaked cap strides out of the command yard, two guards at his heels. His tags read KESSLER. His eyes burn cold blue. *', JT('That must be the warden. Look at him...', 'shock'), 30, ['guard', 'guard']);
 
   // Jake uses Kessler's keycard on Cell Block C and finds his father.
   SM.CINES.reunion = (g, S, G) => {

@@ -41,7 +41,7 @@
   add('harvester', 'The Harvester', 1500, 19, 32, 15, [0, 0], 3000);
   // Story mode (Part 2, Chapter 2): the facility's infected guards and their commander, Warden Kessler.
   add('warden', 'Warden Kessler', 2200, 21, 34, 15, [0, 0], 3500);
-  Z.guard = { name: 'Infected Guard', hp: 170, speed: 33, dmg: 15, radius: 6.5, coins: [0, 0], score: 160 };
+  Z.guard = { name: 'Infected Guard', hp: 90, speed: 33, dmg: 15, radius: 6.5, coins: [0, 0], score: 160 };
   // Story mode (Chapter 2): the smaller flamethrower troopers who arrive with Cinder.
   Z.burner = { name: 'Burn Trooper', hp: 200, speed: 32, dmg: 12, radius: 6, coins: [0, 0], score: 150 };
   // Helper monsters the bosses create.
