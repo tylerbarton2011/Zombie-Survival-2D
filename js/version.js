@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.35.0';
+  ZS.VERSION = '2.35.1';
   ZS.CHANGELOG = [
+    { v: '2.35.1', name: 'Singleplayer & Story', notes: ['Story Mode now lives in the Singleplayer menu, next to Survival and Base Defence. The menu is now called Singleplayer & Story.'] },
     { v: '2.35.0', name: 'Story Mode', notes: ['Story Mode is here: a single-player campaign, Part 1 with three chapters. Find it on the main menu.', 'Story runs do not earn coins or leaderboard scores, and your normal progress is untouched.', 'Security fixes: banned accounts can no longer use co-op or friends, login lockouts are harder to abuse, and starting runs is rate limited.'] },
     { v: '2.34.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.34.0', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },

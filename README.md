@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.35.1 - Singleplayer & Story
+
+- Story Mode card moved from the main menu into the Singleplayer screen (hidden in the multiplayer mode picker); the menu and its title are renamed Singleplayer & Story. Back from the chapter list returns to it.
+
 ## v2.35.0 - Story Mode goes public (Part 1); Part 2, Chapter 1: Bloodline (admin accounts only)
 
 - Story Mode is on the main menu for everyone: single player, Part 1 (chapters 1-3). Part 2 chapters are filtered by `Story.chapterAllowed` and stay admin-only. Starting a chapter is refused while in a co-op lobby.
