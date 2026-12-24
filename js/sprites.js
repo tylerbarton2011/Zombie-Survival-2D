@@ -54,6 +54,21 @@
     });
   }
 
+  // ---- Jake at thirteen (story Part 2): olive hoodie, backwards cap, no bandana, a little smaller than Mark
+  function jakeFrame(f) {
+    const d = [0, 2, -2][f];
+    return mk(16, 16, (g, p) => {
+      p('#2a2420', 5 + d, 2, 4, 3); p('#2a2420', 5 - d, 11, 4, 3); // boots
+      p('#6a5a3a', 3, 5, 3, 6); p('#8a7a52', 3, 5, 3, 1); // small tan backpack
+      p('#4e6a3a', 5, 3, 6, 10); p('#3a5229', 5, 3, 2, 10); // olive hoodie
+      p('#4e6a3a', 9, 3, 3, 2); p('#4e6a3a', 11, 4, 3, 2); p('#f0bf9a', 13, 5, 2, 2); // arm
+      p('#4e6a3a', 9, 11, 3, 2); p('#4e6a3a', 11, 10, 3, 2); p('#f0bf9a', 13, 9, 2, 2); // arm
+      p('#f0bf9a', 6, 6, 6, 4); p('#f0bf9a', 7, 5, 4, 6); // head
+      p('#7a5a34', 5, 6, 5, 4); p('#7a5a34', 6, 5, 4, 6); // hair
+      p('#7a2a2a', 4, 6, 4, 4); p('#9a3a3a', 4, 6, 4, 1); p('#7a2a2a', 9, 6, 3, 1); p('#7a2a2a', 9, 9, 3, 1); // red cap worn backwards, peak behind
+    });
+  }
+
   // ---- Zombies (face +x)
   function zombieFrame(o, f) {
     const S = o.size, c = S / 2;
@@ -329,6 +344,7 @@
       S.player[k] = [0, 1, 2].map((f) => playerFrame(f, b.jacket, b.jacketDark, k === 'heavy'));
       S.playerFlash[k] = S.player[k].map(flash);
     });
+    S.jake = [0, 1, 2].map(jakeFrame); S.jakeFlash = S.jake.map(flash);
     S.zombie = {}; S.zombieFlash = {}; S.corpse = {};
     Object.keys(ZDEF).forEach((k) => {
       S.zombie[k] = [0, 1, 2].map((f) => zombieFrame(ZDEF[k], f));

@@ -69,7 +69,7 @@
     openMapSelect() {
       if (this.mp) { ZS.MP.backToLobby(); return; }
       this.mode = 'survival'; ZS.UI.baseFlow = false; this.daily = null;
-      if (this.mapId === 'base') this.setMap(this.surMap);
+      if (this.mapId === 'base' || ZS.MAPS[this.mapId].story) this.setMap(this.surMap);
       this.state = 'menu'; ZS.UI.showMaps();
     },
     // Game-over "play again": stays in whichever mode was just played.
@@ -82,7 +82,7 @@
     setMap(id) {
       if (!ZS.MAPS[id]) id = 'forest';
       this.mapId = id;
-      if (id !== 'base') { this.surMap = id; U.store.set('zs2d_map', id); }
+      if (id !== 'base' && !ZS.MAPS[id].story) { this.surMap = id; U.store.set('zs2d_map', id); }
       World.use(id);
       this.mods = Object.assign({ hp: 1, speed: 1, dmg: 1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 }, World.map.mods);
       document.body.classList.remove('map-forest', 'map-town', 'map-waste', 'map-frost', 'map-farm', 'map-metro');
@@ -220,7 +220,7 @@
       else if (this.state === 'paused') this.resume();
     },
     resume() { if (this.state !== 'paused') return; this.state = 'playing'; ZS.Input.reset(); ZS.UI.show(null); },
-    toMenu() { if (!this.sandbox && !this.story) ZS.Ach.matchEnd(this); if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; if (this.sandbox) ZS.Sandbox.end(); this.sandbox = false; if (this.story) { ZS.StoryMode.end(); this.story = false; } ZS.UI.baseFlow = false; ZS.UI.sandboxFlow = false; this.daily = null; if (this.mapId === 'base') this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
+    toMenu() { if (!this.sandbox && !this.story) ZS.Ach.matchEnd(this); if (this.mp) { ZS.MP.leaveMatch(); return; } this.buildOn = false; this.mode = 'survival'; if (this.sandbox) ZS.Sandbox.end(); this.sandbox = false; if (this.story) { ZS.StoryMode.end(); this.story = false; } ZS.UI.baseFlow = false; ZS.UI.sandboxFlow = false; this.daily = null; if (this.mapId === 'base' || ZS.MAPS[this.mapId].story) this.setMap(this.surMap); this.state = 'menu'; ZS.Input.reset(); ZS.UI.show('menu'); },
 
     openShop() {
       this.shopT = 60;

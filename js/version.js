@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.34.1';
+  ZS.VERSION = '2.35.0';
   ZS.CHANGELOG = [
+    { v: '2.35.0', name: 'Story Mode', notes: ['Story Mode is here: a single-player campaign, Part 1 with three chapters. Find it on the main menu.', 'Story runs do not earn coins or leaderboard scores, and your normal progress is untouched.', 'Security fixes: banned accounts can no longer use co-op or friends, login lockouts are harder to abuse, and starting runs is rate limited.'] },
     { v: '2.34.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.34.0', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.33.0', name: 'Blood and more', notes: ['Blood now sprays in the direction you shot from, with longer splatters on the ground. The pool still forms when a zombie dies.', 'More groundwork for something new. Nothing else changes in the normal game yet.'] },

@@ -55,6 +55,28 @@ window.StoryCast = (function () {
     if (expr === 'smile') { px(g, '#c8a04a', 18, 31, 4, 1); px(g, '#c8a04a', 20, 32, 1, 1); } // a crumb of burger
   }
 
+  // ---------------------------------------------------------------- Jake at thirteen (Part 2)
+  function jakeTeen(g, expr, nobg) {
+    expr = expr || 'neutral';
+    if (!nobg) bgFill(g);
+    const SK = '#e8b48e', SD = '#c88f6a', HR = '#7a5a34', HL = '#a07c48';
+    ell(g, '#4e6a3a', 20, 48, 17, 14); px(g, '#3a5229', 8, 36, 24, 1); px(g, '#3a5229', 9, 37, 2, 8); px(g, '#3a5229', 29, 37, 2, 8); // olive hoodie
+    px(g, '#2c3d20', 15, 35, 2, 9); px(g, '#2c3d20', 23, 35, 2, 9); px(g, '#d8d0b8', 16, 36, 1, 4); px(g, '#d8d0b8', 23, 36, 1, 4); // drawstrings
+    px(g, SD, 16, 30, 8, 6);
+    ell(g, SD, 8.5, 22, 1.8, 3.2); ell(g, SD, 31.5, 22, 1.8, 3.2);
+    ell(g, SK, 20, 20.5, 10.2, 12.2); // longer face than the boy
+    px(g, SD, 13, 29, 14, 1); px(g, SD, 17, 31, 6, 1);
+    ell(g, HR, 20, 11.5, 11.8, 7.5); px(g, HR, 8, 12, 3, 9); px(g, HR, 29, 12, 3, 9); // shaggy hair, grown out for five years
+    ell(g, SK, 20, 18.5, 9, 3.6, (y) => y >= 15);
+    [11, 13, 15, 17, 20, 23, 26, 28].forEach((x, i) => px(g, HR, x, 15 + (i % 3 === 0 ? 1 : 0), 2, 1 + (i % 2)));
+    px(g, HL, 13, 7, 6, 1); px(g, HL, 23, 8, 4, 1); px(g, HR, 18, 3, 3, 2); px(g, HR, 23, 4, 3, 2);
+    px(g, '#b87a6a', 27, 24, 1, 5); px(g, '#d8a090', 27, 24, 1, 1); // a scar on the cheek
+    face(g, { lx: 12, rx: 24, ey: 20, ew: 4, eh: 3, brow: HR, iris: '#3a5a8a', skinD: SD, mouthY: 29, lip: '#a0504a' }, expr === 'angry' ? 'neutral' : expr);
+    if (expr === 'angry') { [[12, 0], [24, 1]].forEach(([x, r]) => { px(g, HR, x, 16, 4, 1); px(g, HR, r ? x : x + 2, 17, 2, 1); }); px(g, '#a0504a', 17, 30, 6, 1); px(g, SD, 18, 31, 4, 1); }
+    px(g, SD, 19, 23, 2, 4); px(g, '#f2d0b0', 20, 23, 1, 1);
+    px(g, '#9a7a56', 14, 30, 1, 1); px(g, '#9a7a56', 25, 30, 1, 1); px(g, '#9a7a56', 17, 31, 1, 1); px(g, '#9a7a56', 22, 31, 1, 1); // first stubble
+  }
+
   // ---------------------------------------------------------------- the wife
   function wife(g, expr, nobg) {
     expr = expr || 'neutral';
@@ -287,5 +309,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
+  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, kitchen: KITCHEN, drawScene };
 })();

@@ -9,6 +9,7 @@
   const M = (t, e) => ({ who: 'mark', expr: e || 'neutral', text: t });
   const J = (t) => ({ who: 'jake', text: t });
   const W = (t) => ({ who: 'wife', text: t });
+  const JT = (t, e) => ({ who: 'jaket', expr: e || 'neutral', text: t });
 
   const CHAPTERS = [
     {
@@ -145,6 +146,87 @@
         { end: true },
       ],
     },
+    {
+      id: 4, no: 1, part: 2, hero: 'jake', title: 'Bloodline', sub: 'Sunset Farm', map: 'farm5', level: 4, mods: { hp: 1.1 },
+      steps: [
+        { card: { title: 'PART TWO', sub: 'Sunset Farm  -  Five years later' } },
+        { talk: [
+          { who: 'narr', text: 'Sunset Farm. Day 1,826.' },
+          { who: 'narr', text: 'The fences are patched with truck doors and barbed wire. Six small crosses stand in the garden behind the farmhouse. One boy has kept this place alive on his own.' },
+          JT('Another quiet one. Same as yesterday. Same as every day.'),
+          JT('Mum\'s friend drove me out here the night it all started. Grandpa\'s farm. She said Dad would come and get me. That he promised.', 'grief'),
+          JT('I stopped counting the days. That is a lie. It is eighteen hundred and twenty six.', 'grief'),
+          { who: 'sfx', text: '* The old radio on the porch crackles. *' },
+          { who: 'unk', text: '...Sector Seven is lost... all units fall back... no survivors... repeat, no survivors...' },
+          JT('Nobody out there, huh. Just us, then.'),
+          JT('Time to check the wire. I do it every evening.'),
+        ] },
+        { goto: { fx: 0.509, fy: 0.285, r: 34 }, obj: 'Check the north gate', ammo: 36 },
+        { talk: [
+          { who: 'sfx', text: '* The tin cans strung along the fence start to rattle. Then the bell at the west gate begins to ring. *' },
+          JT('That is the bell. Somebody tripped the wire.', 'shock'),
+          JT('Not somebody. Something. A lot of somethings.', 'scared'),
+          JT('Grandpa\'s shotgun. It is in the barn. Go, go, go!', 'angry'),
+        ] },
+        { goto: { fx: 0.612, fy: 0.372, r: 34, horde: 3 }, obj: 'Get the shotgun from the barn', ammo: 36, banner: ['THE FARM IS UNDER ATTACK', 'Get to the barn'] },
+        { give: 'shotgun', talk: [
+          { who: 'narr', text: 'The old shotgun hangs above the barn door with a box of shells on the shelf beneath.' },
+          JT('Grandpa said it was for emergencies. I guess this counts.', 'grief'),
+          { who: 'sfx', text: '* Wood splinters in the distance. *' },
+          JT('The west gate. They are coming in!', 'shock'),
+        ] },
+        { kill: 10, obj: 'Hold the yard', rate: 1.3, alive: 4, ammo: 60, banner: ['SHOTGUN', 'Press 2 to switch weapons'] },
+        { talk: [
+          { who: 'sfx', text: '* The west barricade groans and splits. More shapes stagger out of the dead corn. *' },
+          JT('There are too many. They are coming across the fields!', 'shock'),
+          JT('This is my home. You are not taking it!', 'angry'),
+        ] },
+        { kill: 16, obj: 'Defend the farmhouse', rate: 0.95, alive: 6, ammo: 60 },
+        { talk: [
+          { who: 'sfx', text: '* The ground shakes. Something heavy wades through the corn, slow and steady, dragging a long blade. *' },
+          JT('No... that is Mr. Hargrove. From the next farm. He used to bring us eggs.', 'shock'),
+        ] },
+        { cine: 'harvesterIntro' },
+        { boss: 'harvester', obj: 'Defeat The Harvester', ammo: 90 },
+        { talk: [
+          JT('I am sorry, Mr. Hargrove.', 'grief'),
+          { who: 'narr', text: 'The farm is silent. The fence lies in pieces. Every dead thing for miles will have heard that.' },
+          JT('They will keep coming now. I cannot hold this place alone. Not any more.', 'grief'),
+          JT('Dad promised he would come back. Five years. If he is still out there, he is never going to find us here.'),
+          JT('So I will find him.', 'angry'),
+        ] },
+        { cine: 'farewell' },
+        { map: 'town', card: { title: 'THE LONG ROAD', sub: 'Ashbury  -  Weeks later' } },
+        { talk: [
+          { who: 'narr', text: 'Weeks on the road. Dead towns, burnt cars, empty houses. Every sign points toward Ashbury.' },
+          JT('Dad\'s town. Where it started.'),
+          JT('It looks like the end of the world.', 'grief'),
+        ] },
+        { goto: { fx: 0.86, fy: 0.5, r: 40, horde: 6 }, obj: 'Follow the road through town', ammo: 60 },
+        { kill: 12, obj: 'Push into the square', rate: 1.0, alive: 6, ammo: 60 },
+        { goto: { fx: 0.28, fy: 0.3, r: 34, horde: 6 }, obj: 'Search the square', ammo: 60, item: 'pendant' },
+        { cine: 'pendantFind' },
+        { talk: [
+          { who: 'narr', text: 'The pendant is cracked and the chain is snapped. Inside, a tiny photograph of a woman and a boy of eight, smiling.' },
+          JT('That is me. That is Mum.', 'shock'),
+          JT('This is Dad\'s. He never took it off. Never.', 'grief'),
+          { who: 'narr', text: 'A dead soldier lies close by. A folded paper sticks out of his pocket.' },
+        ] },
+        { doc: { title: 'DEAD SECTOR - TRANSFER MANIFEST', paras: [
+          'TO: Containment Facility, Intake',
+          'FROM: Ashbury Sector, Extraction Team',
+          'RE: Marked civilian, male, recovered alive',
+          'Subject taken from the Undercity after the loss of Burn Team 3. Sedated and moved by air.',
+          'Status: ALIVE. Held for the Director\'s review.',
+          '- PROJECT DEAD SECTOR' ] } },
+        { talk: [
+          JT('Alive... Dad is alive.', 'shock'),
+          JT('The military has him. Somewhere out there, they have my dad.', 'angry'),
+          JT('Hold on, Dad. I am coming.'),
+        ] },
+        { end: true },
+      ],
+    },
   ];
 
   const SM = {
@@ -164,12 +246,14 @@
 
     // ---- entry ----
     start(id, step) {
-      if (!ZS.Story.allowed()) return;
-      const ch = CHAPTERS.find((c) => c.id === id); if (!ch || ch.locked) return;
+      const ch = CHAPTERS.find((c) => c.id === id); if (!ch || ch.locked || !ZS.Story.chapterAllowed(ch)) return;
+      if (ZS.Net && ZS.Net.st && ZS.Net.st.lobby) { const n = $('story-note'); if (n) n.textContent = 'Story Mode is single player. Leave your co-op lobby first.'; return; }
       const G = ZS.Game; G.daily = null; ZS.UI.baseFlow = false; ZS.UI.sandboxFlow = false;
       this.pending = { ch, step: step || 0 };
-      G.newGame('medium', ch.map);
+      G.newGame('medium', this.mapFor(ch, step || 0));
     },
+    // a step may carry map: 'xyz' to move the story to another map from that step on
+    mapFor(ch, step) { let m = ch.map; for (let i = 0; i <= step && i < ch.steps.length; i++) if (ch.steps[i].map) m = ch.steps[i].map; return m; },
     begin(g) {
       const pd = this.pending; this.pending = null;
       const p = g.player, ch = pd.ch;
@@ -205,7 +289,7 @@
     },
     restore(g, ch, step) {
       const p = g.player; let gren = 0;
-      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.prop === 'labdoor') this.setupLabDoor(); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
+      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.give) this.grantWeapon(p, st.give, 60); if (st.prop === 'labdoor') this.setupLabDoor(); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
       if (gren) p.items.grenade = gren;
     },
     end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
@@ -226,7 +310,8 @@
       const S = this.S, st = S.ch.steps[S.i]; if (!st) return;
       S.t = 0; S.target = null; S.kills0 = g.stats.kills; S.ready = true; S.spawned = 0; S.spawnT = 1;
       const p = g.player;
-      if (st.ammo) p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo);
+      if (st.map && g.mapId !== st.map) { const ch = S.ch, i = S.i; this.setObj(''); setTimeout(() => { if (ZS.Game.story) this.start(ch.id, i); }, 50); return; }
+      if (st.ammo) { p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo); (p.storyList || []).forEach((k) => { if (k !== 'pistol' && p.owned[k]) p.reserve[k] = Math.max(p.reserve[k] || 0, Math.round(st.ammo * 0.5)); }); }
       if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
       if (st.prop === 'labdoor') this.setupLabDoor();
       if (st.cine) { this.runCine(g, st.cine); return; }
@@ -241,11 +326,16 @@
         S.target = this.spot(st.goto.far ? Math.min(World.w - 80, p.x + st.goto.x) : base.x + st.goto.x, st.goto.far ? p.y + st.goto.y : base.y + st.goto.y);
         if (st.goto.far) S.target = this.spot(World.w - 120, World.h / 2);
       }
+      if (st.item === 'pendant' && S.target) S.items.push({ x: S.target.x, y: S.target.y, img: window.StoryCast.pendant(), key: 'pendant' });
       if (st.grenades) p.items.grenade = Math.max(p.items.grenade, st.grenades);
       if (st.boss) { g.wave = S.ch.level; S.boss = g.zombies.find((z) => z.type === st.boss) || null; S.bossT = 0.6; S.deadT = 0; if (S.boss) g.bossIntro(S.boss); }
       if (st.end) this.complete(g);
     },
-    next(g) { const S = this.S; if (!S) return; S.i++; this.enter(g); },
+    next(g) {
+      const S = this.S; if (!S) return; const st = S.ch.steps[S.i];
+      if (st && st.give) { const n = this.grantWeapon(g.player, st.give, 60); ZS.UI.setupWeapons && ZS.UI.setupWeapons(); ZS.Audio.play('pickup'); }
+      S.i++; this.enter(g);
+    },
     setObj(t) {
       let o = $('story-obj'); if (!o) { o = document.createElement('div'); o.id = 'story-obj'; $('hud').appendChild(o); }
       o.style.display = t ? 'block' : 'none'; o.dataset.base = t; o.textContent = t ? 'OBJECTIVE: ' + t : '';
@@ -285,9 +375,9 @@
     complete(g) {
       const S = this.S; S.done = true; this.markDone(S.ch.id); this.setObj('');
       g.state = 'paused'; ZS.Input.reset();
-      const el = $('story-end'); $('se-title').textContent = 'CHAPTER ' + S.ch.id + ' COMPLETE';
+      const el = $('story-end'); $('se-title').textContent = 'CHAPTER ' + (S.ch.no || S.ch.id) + ' COMPLETE';
       $('se-name').textContent = S.ch.title.toUpperCase();
-      const nx = CHAPTERS.find((c) => c.id === S.ch.id + 1);
+      const nx = CHAPTERS.find((c) => c.id === S.ch.id + 1 && ZS.Story.chapterAllowed(c));
       $('se-next').textContent = nx ? 'NEXT: ' + nx.title.toUpperCase() + (nx.locked ? '  -  COMING SOON' : '') : 'TO BE CONTINUED';
       ZS.UI.show('story-end');
     },
@@ -496,13 +586,48 @@
       { k: 'move', a: () => R.z, get x() { return R.stop.x; }, get y() { return R.stop.y; }, sp: speed },
       { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(6); g.fx.dust(R.z.x, R.z.y, 10); g.fx.ring && g.fx.ring(R.z.x, R.z.y, 30, ring); if (type === 'cinder') g.fx.burst(R.z.x + 12, R.z.y, 10, '#ff9a2a'); } },
       { k: 'wait', t: 0.9 },
-      { k: 'say', lines: [{ who: 'sfx', text: sfxLine }, MK(markLine, 'shock')] },
+      { k: 'say', lines: [{ who: 'sfx', text: sfxLine }, typeof markLine === 'object' ? markLine : MK(markLine, 'shock')] },
     ];
   };
   // The riot police officer marches into view and slams his shield down.
   SM.CINES.bossIntro = bossIntro('riot', '#7ab8e0', '* The officer slams his shield into the road. *', 'Stay back! I do not want to hurt you!', 38);
   // Cinder, the last trooper of Burn Team 3, steps out of the flames.
   SM.CINES.cinderIntro = bossIntro('cinder', '#ff7a18', '* A trooper in scorched fatigues steps out of the fire, two smaller troopers in the same gear at his sides. Fuel drips from their tanks. Behind the gas masks, orange eyes light up. *', 'Burn Team 3. Hey! Stand down, soldier! Stand down!', 34, ['burner', 'burner']);
+
+  // Part 2, Chapter 1: Mr. Hargrove, the farmer next door, walks out of the corn.
+  SM.CINES.harvesterIntro = bossIntro('harvester', '#e8c860', '* The Harvester stops a few paces away and lifts his scythe. A cloud of dust and chaff drifts across the yard. *', JT('Mr. Hargrove, please! It is me, Jake! Stop!', 'scared'), 30);
+
+  // Part 2, Chapter 1 ending: Jake says goodbye to the farm and walks out of the gate.
+  SM.CINES.farewell = (g, S, G) => {
+    const p = g.player, grave = SM.spot(560, 488), gate = SM.spot(1250, 607), out = SM.spot(1340, 607);
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; } },
+      { k: 'wait', t: 0.6 },
+      { k: 'move', a: p, x: grave.x, y: grave.y, sp: 60 },
+      { k: 'do', fn: () => { p.angle = -Math.PI / 2; p.moving = false; } },
+      { k: 'wait', t: 0.9 },
+      { k: 'say', lines: [JT('Bye, Grandpa. I will come back. I promise.', 'grief'), NR('He packs a small bag, a knife and every shell he has left.')] },
+      { k: 'move', a: p, x: gate.x, y: gate.y, sp: 60 },
+      { k: 'do', fn: () => { p.angle = Math.PI; p.moving = false; } },
+      { k: 'wait', t: 1.2 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Behind him the bell at the west gate swings and clinks. For the first time in five years, the farm is silent. *' }, JT('Goodbye, Sunset Farm.', 'grief')] },
+      { k: 'move', a: p, x: out.x, y: out.y, sp: 60 },
+      { k: 'wait', t: 0.5 },
+      { k: 'fade' },
+    ];
+  };
+
+  // Part 2, Chapter 1: Jake finds the pendant his father lost in Ashbury.
+  SM.CINES.pendantFind = (g, S, G) => {
+    const p = g.player;
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; const it = (S.items || []).find((q) => q.key === 'pendant'); if (it) p.angle = Math.atan2(it.y - p.y, it.x - p.x); } },
+      { k: 'wait', t: 0.7 },
+      { k: 'say', lines: [{ who: 'narr', text: 'Something small glints in the dust. A silver pendant, half buried under the ash.' }] },
+      { k: 'do', fn: () => { S.items = (S.items || []).filter((q) => q.key !== 'pendant'); ZS.Audio.play('pickup'); } },
+      { k: 'wait', t: 0.9 },
+    ];
+  };
 
   // Chapter 2 ending: Mark walks out of Ashbury.
   SM.CINES.leave = (g, S, G) => {

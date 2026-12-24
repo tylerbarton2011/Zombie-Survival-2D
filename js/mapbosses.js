@@ -37,6 +37,8 @@
   add('riot', 'Riot Police Officer', 800, 20, 30, 14, [0, 0], 1500);
   // Story mode boss (Chapter 2): Cinder, the last trooper of an army burn team, with a flamethrower.
   add('cinder', 'Cinder', 1300, 21, 30, 14, [0, 0], 2500);
+  // Story mode boss (Part 2, Chapter 1): Mr. Hargrove, the farmer next door, with his scythe.
+  add('harvester', 'The Harvester', 1500, 19, 32, 15, [0, 0], 3000);
   // Story mode (Chapter 2): the smaller flamethrower troopers who arrive with Cinder.
   Z.burner = { name: 'Burn Trooper', hp: 200, speed: 32, dmg: 12, radius: 6, coins: [0, 0], score: 150 };
   // Helper monsters the bosses create.
@@ -63,6 +65,10 @@
     flame: { type: 'fan', n: 7, spread: 0.85, spd: 230, r: 5, f: 0.25, st: 'fireball', life: 0.7, maxd: 190, cone: 175, wind: 0.8, text: 'FLAMETHROWER!', tc: '#ff9a2a' },
     fuel: { type: 'charge', trail: 'fire', spd: 300, wind: 1.0, text: 'FUEL RUSH!' },
     ignite: { type: 'spots', pat: 'player', n: 4, rad: 95, rr: 24, persist: 5, tick: 0.5, f: 0.2, bf: 0.4, st: 'fire', wind: 1.0, step: 0.15, text: 'IGNITE!', tc: '#ff9a2a' } }, { enrage: 0.35 });
+  SL('harvester', 'Swings a huge scythe in a wide arc, rolls hay bales at you and stomps the ground', ['sweep', 'bales', 'stomp'], {
+    sweep: { type: 'sweep', r: 110, half: 0.95, f: 0.9, wind: 1.0, text: 'HARVEST!', tc: '#e8c040' },
+    bales: { type: 'fan', n: 3, spread: 0.55, spd: 120, r: 13, f: 0.7, st: 'bale', life: 3.5, stay: 1, once: 1, knock: 150, wind: 1.0, text: 'ROLLING BALES!', tc: '#e8c860' },
+    stomp: { type: 'slam', r: 140, f: 0.3, wind: 1.3, col: '#e8c860' } }, { enrage: 0.35 });
   // ---- Pine Hollow
   SL('pine1', 'Roots burst from the ground in a line and a ground slam', ['roots', 'slam'], {
     roots: { type: 'spots', pat: 'line', n: 7, rr: 15, step: 0.1, wind: 0.9, f: 0.8, st: 'root', text: 'ROOTS!', tc: '#8acf5a' },

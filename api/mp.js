@@ -45,6 +45,13 @@ async function edit(path, def, fn, check) {
 }
 const lobbyView = (l) => l && { code: l.code, host: l.host, map: l.map, status: l.status, seed: l.seed, members: l.members, rev: l.rev };
 
+// Banned accounts must not use co-op or friends either. The list is cached briefly per server instance to save storage reads.
+let bansCache = { t: 0, v: {} };
+async function isBanned(k) {
+  if (Date.now() - bansCache.t > 60000) { try { bansCache = { t: Date.now(), v: ((await rd('zs/bans.json')) || {}).banned || {} }; } catch (e) { bansCache.t = Date.now() - 30000; } }
+  return !!bansCache.v[k];
+}
+
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (cors(req, res)) return;
@@ -53,6 +60,7 @@ export default async function handler(req, res) {
     const b = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : (req.body || {});
     const me = verify(b.token);
     if (!me) return fail(res, 401, 'Please log in again');
+    if (await isBanned(me)) return fail(res, 403, 'This account is banned');
     const myName = (await display(me)) || me;
 
     switch (b.action) {

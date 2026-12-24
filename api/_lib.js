@@ -9,7 +9,9 @@ const REDIS_TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_R
 const REDIS = !!(REDIS_URL && REDIS_TOKEN);
 // Presence, invites, signalling and lobbies are short-lived: let the database expire them so nothing piles up.
 const EPHEMERAL = /^zs\/(pres|inv|sig|lobby|run|rl)\//;
-const SECRET = process.env.BLOB_READ_WRITE_TOKEN || REDIS_TOKEN || 'dev-secret';
+// Set AUTH_SECRET in the project env to stop logins depending on the storage token. Tokens signed with the old secret keep working, so nobody is logged out.
+const LEGACY_SECRET = process.env.BLOB_READ_WRITE_TOKEN || REDIS_TOKEN || 'dev-secret';
+const SECRET = process.env.AUTH_SECRET || LEGACY_SECRET;
 
 // Storage errors must never look like "no data": a failed read used to be treated as an empty document, which made
 // logins fail with "wrong password" and let a registration overwrite every existing account.
@@ -55,14 +57,19 @@ export async function create(path, obj) {
 }
 export async function rm(path) { try { if (REDIS) await redis(['DEL', path]); else await del(path); } catch (e) { /* already gone */ } }
 
-export const sign = (name) => name + '.' + crypto.createHmac('sha256', SECRET).update(name).digest('hex');
+const mac = (secret, name) => crypto.createHmac('sha256', secret).update(name).digest('hex');
+export const sign = (name) => name + '.' + mac(SECRET, name);
 export function verify(tok) {
   if (typeof tok !== 'string') return null;
   const i = tok.lastIndexOf('.');
   if (i < 1) return null;
   const name = tok.slice(0, i);
-  const a = Buffer.from(sign(name)), b = Buffer.from(tok);
-  return a.length === b.length && crypto.timingSafeEqual(a, b) ? name : null;
+  const b = Buffer.from(tok);
+  for (const sec of SECRET === LEGACY_SECRET ? [SECRET] : [SECRET, LEGACY_SECRET]) {
+    const a = Buffer.from(name + '.' + mac(sec, name));
+    if (a.length === b.length && crypto.timingSafeEqual(a, b)) return name;
+  }
+  return null;
 }
 // Lets the packaged desktop app (a different origin) call the API. Tokens travel in the body, never in cookies, so '*' is safe.
 export function cors(req, res) {

@@ -46,6 +46,17 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.35.0 - Story Mode goes public (Part 1); Part 2, Chapter 1: Bloodline (admin accounts only)
+
+- Story Mode is on the main menu for everyone: single player, Part 1 (chapters 1-3). Part 2 chapters are filtered by `Story.chapterAllowed` and stay admin-only. Starting a chapter is refused while in a co-op lobby.
+- Server hardening: co-op/friends ban check, per-name+address login lockout, `run_start` rate limit, optional `AUTH_SECRET` (old tokens keep working).
+
+
+- New story-only map `farm5` (Sunset Farm, five years later): dead crop fields, a broken fence with barricaded gates, silo, tractor wreck, hay bales, watchtower, graves. Built by `js/farmstead.js`; not in the normal map list or leaderboards.
+- Playable Jake (age 13) with his own sprite and portrait. Chapters can set `hero: 'jake'`.
+- Chapter flow: the farm is overrun, Jake gets his grandfather's shotgun from the barn, holds the yard, defeats The Harvester (Mr. Hargrove, scythe boss), leaves the farm, travels to Ashbury, finds Mark's pendant and a transfer manifest saying Mark is alive.
+- Story engine: a step can carry `map` to switch maps mid-chapter, `give` to hand out a weapon, `item: 'pendant'` for pickups; `ch.no` is the chapter number inside its part.
+
 ## v2.34.1 - Chapter 3 cutscenes (admin accounts only)
 Chapter 3 now has a cutscene where a dying lab technician hands Mark his notes and the lab door code, and a longer capture scene: after the dart Mark fights the troopers holding him, a sack is pulled over his head, and he is dragged away.
 

@@ -43,6 +43,19 @@
         [K.yT, K.yB].forEach((y) => { rc(g, B, K.hx - 2, y - 1, 3, 3); rc(g, B2, K.hx - 1, y, 1, 1); }); // blood on the hands
         rc(g, '#4a6a2e', c - 8, c - 13, 2, 2); rc(g, '#4a6a2e', c - 8, c + 11, 2, 2); // green patches of exposed rot at the shoulders
       } },
+    // ---------------- Story mode: Part 2 Chapter 1 boss ----------------
+    harvester: { size: 58, skin: '#7a8a52', shirt: '#3a5a8a', shade: '#24385a', hair: '#cdbb88', boot: '#2a1e14', tw: 24, th: 32, foot: 8, al: 13, at: 5, hw: 11, stride: 2, eye: '#ffcc30', // The Harvester, a zombie farmer
+      extra(g, c, f, w, o, K) {
+        rc(g, '#2a4468', c - 6, c - 14, 3, 28); rc(g, '#2a4468', c + 2, c - 14, 3, 28); rc(g, '#8a8a90', c - 6, c - 12, 2, 2); rc(g, '#8a8a90', c + 3, c - 12, 2, 2); // dungaree straps and buttons
+        [[-8, -9, 4, 3], [-3, 4, 5, 3], [0, -4, 3, 3]].forEach(([x, y, w2, h2]) => rc(g, '#7a1a1a', c + x, c + y, w2, h2)); // old stains
+        rc(g, '#a88a42', c - 7, c + 11, 5, 3); rc(g, '#a88a42', c - 9, c - 13, 4, 2); // straw caught in the cloth
+        ell(g, '#6a7a42', c + 3, c, 7, 7); // rotten face
+        ell(g, '#d8bc60', c + 1, c, 11, 11); ell(g, '#e8d078', c + 1, c, 9, 9); ell(g, '#c8a848', c + 1, c, 6, 6); rc(g, '#8a6a2c', c - 3, c - 3, 7, 1); rc(g, '#8a6a2c', c - 2, c + 2, 6, 1); // wide straw hat, seen from above
+        rc(g, '#d8bc60', c - 9, c - 7, 2, 2); rc(g, '#d8bc60', c + 8, c + 8, 3, 2); rc(g, '#a88a42', c + 5, c - 10, 3, 2); // frayed brim
+        rc(g, '#ffcc30', c + 9, c - 5, 2, 2); rc(g, '#ffcc30', c + 9, c + 3, 2, 2); // glowing eyes peeking under the brim
+        ln(g, '#6a4a2a', K.hx - 6, K.yT, K.hx + 8, K.yT, 2); ln(g, '#6a4a2a', K.hx - 6, K.yB, K.hx + 2, K.yB, 2); // scythe handle held in both hands
+        rc(g, '#c8ccd2', K.hx + 7, K.yT - 5, 3, 13); rc(g, '#e8ecf0', K.hx + 8, K.yT - 5, 1, 13); rc(g, '#c8ccd2', K.hx + 5, K.yT - 6, 3, 2); rc(g, '#7a1a1a', K.hx + 7, K.yT + 2, 3, 3); // curved blade, bloodied
+      } },
     // ---------------- Story mode: Chapter 2 boss ----------------
     cinder: { size: 50, skin: '#6a7a48', shirt: '#4a5230', shade: '#2e341c', hair: '#14110e', boot: '#1c1812', tw: 22, th: 30, foot: 7, al: 13, at: 5, hw: 10, stride: 2, eye: '#ff8a1a', // Cinder, burn team trooper
       extra(g, c, f, w, o, K) {

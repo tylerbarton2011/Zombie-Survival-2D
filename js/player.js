@@ -291,12 +291,13 @@
     drawBody(ctx, camX, camY) {
       const S = ZS.S;
       const frame = this.moving ? 1 + (Math.floor(this.anim) % 2) : 0;
-      const spr = this.flashT > 0 ? S.playerFlash[this.build][frame] : S.player[this.build][frame];
+      const SMd = ZS.StoryMode, jk = !!(SMd && SMd.S && SMd.S.ch.hero === 'jake' && ZS.Game.story && this === ZS.Game.player);
+      const spr = jk ? (this.flashT > 0 ? S.jakeFlash[frame] : S.jake[frame]) : (this.flashT > 0 ? S.playerFlash[this.build][frame] : S.player[this.build][frame]);
       const x = Math.round(this.x - camX), y = Math.round(this.y - camY);
       ctx.save();
       ctx.translate(x, y);
       ctx.rotate(this.angle);
-      ctx.scale(this.B.scale, this.B.scale);
+      ctx.scale(this.B.scale * (jk ? 0.93 : 1), this.B.scale * (jk ? 0.93 : 1));
       ctx.drawImage(spr, -8, -8);
       const gun = S.weapons[this.cur];
       ctx.drawImage(gun, 2, -Math.floor(gun.height / 2));

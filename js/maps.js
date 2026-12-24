@@ -186,6 +186,40 @@
       notes: ['+70% zombie health, much faster', '+70% zombies, spawn very quickly', 'Dark: small light radius (optional in Settings)', '+60% coins, x2.5 score'],
     },
 
+
+    // ---------------------------------------------------------------- Story only (Part 2): Sunset Farm, five years after the outbreak
+    farm5: {
+      id: 'farm5', name: 'Sunset Farm', story: true, farmstead: true, level: 2, diffLabel: 'Story',
+      tagline: 'The farm, five years on. Boarded up, fenced in and still standing.',
+      seed: 5150912, bodyClass: 'map-farm',
+      roads: [
+        { x: 0, y: 590, w: 1600, h: 34, dir: 'h' },
+        { x: 800, y: 624, w: 28, h: 576, dir: 'v' },
+        { x: 800, y: 0, w: 28, h: 360, dir: 'v' },
+      ],
+      houses: { fixed: [
+        [610, 410, 112, 78, 'S'],   // the farmhouse
+        [1010, 400, 128, 92, 'W'],  // the barn
+        [470, 700, 60, 48, 'E'],    // tool shed
+        [900, 730, 52, 44, 'N'],    // chicken coop
+        [1180, 720, 60, 50, 'W'],   // old garage
+      ], ruin: 0.1 },
+      farmstead: { yard: { x: 380, y: 270, w: 900, h: 700 } },
+      trees: { count: 36, clumps: 4, border: true, variants: [0, 1, 2], burnChance: 0.12 },
+      props: { cars: 2, barrels: 6, barriers: 0, rubble: 8, bones: 10, craters: 0, blood: 26, fireChance: 0.35, fires: 1 },
+      ground: {
+        tiles: ['#8a8a46', '#929148', '#838340', '#98974c'], blades: ['#b39542', '#6c7836'], bladeDensity: 30,
+        flowers: false, rocks: true, shadow: 0.3, patches: { col: '#6a5636', alt: '#a38a3a', count: 45, size: 20 },
+        road: '#7c5e3e', roadDark: '#6b5033', roadLight: '#8c6e4a', curb: '#5e4630', dash: '#7c5e3e', cracks: 10, potholes: 4,
+        floor: '#8a6a40', plank: '#6e5230', wall: '#7a3a2a', wallHi: '#965444', wallLo: '#4e2218', soot: 1,
+      },
+      roofCols: ['#7a3226', '#5e4630', '#8a4a2e', '#4e4638'],
+      ambient: { tint: 'rgba(255,92,40,0.20)', ash: 46, embers: 8, motes: true },
+      mini: { grass: '#7a7a3e', tree: '#3e5a24', road: '#8c6e4a', house: '#8a4a2e' },
+      mods: { hp: 1.05, speed: 1.0, dmg: 1.0, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+      notes: ['Story only'],
+    },
+
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)
     base: {
       id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,

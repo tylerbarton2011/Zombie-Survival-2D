@@ -487,7 +487,7 @@
         if (c.spec !== (show ? t.name || 'Teammate' : '')) { c.spec = show ? t.name || 'Teammate' : ''; sp.style.display = show ? 'block' : 'none'; $('spec-name').textContent = c.spec; }
         $('spec-keys').style.display = show && G.specTargets().length > 1 ? '' : 'none'; }
       set('stat-wave', G.story ? 'STORY' : G.sandbox ? 'SANDBOX' : 'WAVE ' + G.wave);
-      set('stat-score', G.story ? 'CHAPTER ' + (ZS.StoryMode.S ? ZS.StoryMode.S.ch.id : '') : G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
+      set('stat-score', G.story ? 'CHAPTER ' + (ZS.StoryMode.S ? (ZS.StoryMode.S.ch.no || ZS.StoryMode.S.ch.id) : '') : G.sandbox ? 'NOTHING IS SAVED' : 'SCORE ' + G.score);
       set('stat-coins', G.story ? '' : G.sandbox ? '$ UNLIMITED' : '$ ' + G.coins);
       const left = G.zombies.length + G.spawnQueue.length;
       set('stat-left', 'ZOMBIES ' + left);

@@ -225,6 +225,7 @@
     this.houses.forEach((hs) => this.polishHouse(g, hs, pr));
     this.drawProps(g, rng);
     if (this.map.base && this.drawCamp) this.drawCamp(g, rng);
+    if (this.map.farmstead && this.drawFarmstead) this.drawFarmstead(g, rng);
 
     // House floors, furniture, walls
     this.houses.forEach((hs) => {

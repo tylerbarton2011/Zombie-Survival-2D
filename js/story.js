@@ -6,6 +6,7 @@
   const ART = {
     mark: (g, e, n) => window.MarkArt.portrait(g, e, n),
     jake: (g, e, n) => window.StoryCast.jake(g, e, n),
+    jaket: (g, e, n) => window.StoryCast.jakeTeen(g, e, n),
     wife: (g, e, n) => window.StoryCast.wife(g, e, n),
     soldier: (g, e, n) => window.StoryCast.soldier(g, e, n),
     tech: (g, e, n) => window.StoryCast.tech(g, e, n),
@@ -15,6 +16,7 @@
     chars: {
       mark: { name: 'Mark', art: ART.mark, td: true, voice: [105, 150, 'square', 0.045], expr: ['neutral', 'angry', 'shock', 'grief', 'smile'] },
       jake: { name: 'Jake', art: ART.jake, voice: [420, 560, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
+      jaket: { name: 'Jake', art: ART.jaket, voice: [300, 400, 'triangle', 0.075], expr: ['neutral', 'smile', 'shock', 'scared', 'grief', 'angry'] },
       wife: { name: 'Wife', art: ART.wife, voice: [250, 330, 'triangle', 0.085], expr: ['neutral', 'smile', 'shock', 'scared', 'grief'] },
       soldier: { name: 'Sgt. Cole', art: ART.soldier, voice: [90, 125, 'square', 0.05], expr: ['neutral', 'grief'] },
       tech: { name: 'Lab Technician', art: ART.tech, voice: [190, 250, 'triangle', 0.07], expr: ['neutral', 'grief'] },
@@ -22,8 +24,10 @@
       unk: { name: 'Unknown Voice', voice: [70, 95, 'sawtooth', 0.04] },
       narr: { name: '', narr: true }, sfx: { name: '', narr: true },
     },
-    allowed() { return !!(ZS.AdminUI && ZS.AdminUI.isAdmin()); },
-    syncMenu() { const b = $('btn-story'); if (b) b.hidden = !this.allowed(); },
+    allowed() { return true; }, // Part 1 is public; later parts are admin-only (see chapterAllowed)
+    isAdmin() { return !!(ZS.AdminUI && ZS.AdminUI.isAdmin()); },
+    chapterAllowed(ch) { return ch.part < 2 || this.isAdmin(); },
+    syncMenu() { const d = $('btn-story-demo'); if (d) d.hidden = !this.isAdmin(); const n = $('story-admin-note'); if (n) n.hidden = !this.isAdmin(); },
     busy() { return !!(this.cur || this.cardOn || this.docOn); },
 
     // ---------------------------------------------------------------- talk sound: short blips, no real words
@@ -134,13 +138,13 @@
     // ---------------------------------------------------------------- admin story screen
     open() {
       if (!this.allowed()) return;
-      this.renderChapters(); ZS.UI.show('story');
+      this.syncMenu(); this.renderChapters(); ZS.UI.show('story');
     },
     renderChapters() {
       const box = $('story-chapters'); box.innerHTML = ''; const done = ZS.StoryMode.save().done;
-      ZS.StoryMode.CHAPTERS.forEach((ch) => {
+      ZS.StoryMode.CHAPTERS.filter((ch) => this.chapterAllowed(ch)).forEach((ch) => {
         const b = document.createElement('button'); b.className = 'btn st-ch' + (ch.locked ? ' locked' : ''); b.disabled = !!ch.locked;
-        b.innerHTML = '<small>PART ' + ch.part + ' - CHAPTER ' + ch.id + '</small><b>' + ch.title + '</b><em>' + (done[ch.id] ? 'COMPLETED' : ch.sub) + '</em>';
+        b.innerHTML = '<small>PART ' + ch.part + ' - CHAPTER ' + (ch.no || ch.id) + '</small><b>' + ch.title + '</b><em>' + (done[ch.id] ? 'COMPLETED' : ch.sub) + '</em>';
         b.addEventListener('click', () => ZS.StoryMode.start(ch.id));
         box.appendChild(b);
       });

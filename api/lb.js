@@ -99,7 +99,7 @@ export default async function handler(req, res) {
       if (pw.length < 4 || pw.length > 64) return json(res, 400, { ok: false, error: 'Password must be 4-64 characters' });
       const ip = ipOf(req);
       if (b.action === 'register' && (await rlBlocked('r-' + ip, 10))) return json(res, 429, TOO_MANY);
-      if (b.action === 'login' && ((await rlBlocked('l-' + key, 8)) || (await rlBlocked('i-' + ip, 40)))) return json(res, 429, TOO_MANY);
+      if (b.action === 'login' && ((await rlBlocked('l-' + key + '-' + ip, 8)) || (await rlBlocked('l-' + key, 60)) || (await rlBlocked('i-' + ip, 40)))) return json(res, 429, TOO_MANY);
       if (b.action === 'register') {
         if (await findUser(key)) return json(res, 409, { ok: false, error: 'That username is taken' });
         const salt = crypto.randomBytes(16).toString('hex');
@@ -110,8 +110,8 @@ export default async function handler(req, res) {
         return json(res, 200, { ok: true, name, token: sign(key), profile: {} });
       }
       const u = await findUser(key);
-      if (!u || !same(hash(pw, u.salt), u.hash)) { await rlFail('l-' + key); await rlFail('i-' + ip); return json(res, 401, { ok: false, error: 'Wrong username or password' }); }
-      await rlClear('l-' + key);
+      if (!u || !same(hash(pw, u.salt), u.hash)) { await rlFail('l-' + key + '-' + ip); await rlFail('l-' + key); await rlFail('i-' + ip); return json(res, 401, { ok: false, error: 'Wrong username or password' }); }
+      await rlClear('l-' + key + '-' + ip); await rlClear('l-' + key);
       if (((await rd(BANS)) || {}).banned?.[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
       return json(res, 200, { ok: true, name: u.display, token: sign(key), profile: u.profile || {}, admin: isAdminUser(u) });
     }
@@ -219,7 +219,7 @@ export default async function handler(req, res) {
     const bans = (await rd(BANS)) || {};
     if (bans.banned && bans.banned[key]) return json(res, 403, { ok: false, error: 'This account is banned' });
     if (b.action === 'me') return json(res, 200, { ok: true, name: u.display, profile: u.profile || {}, admin: isAdminUser(u) });
-    if (b.action === 'run_start') { const id = crypto.randomBytes(6).toString('hex'); await wr(RUNP(key), { id, t: Date.now() }); return json(res, 200, { ok: true, id }); }
+    if (b.action === 'run_start') { if (await rlBlocked('rs-' + key, 40)) return json(res, 429, TOO_MANY); await rlFail('rs-' + key); const id = crypto.randomBytes(6).toString('hex'); await wr(RUNP(key), { id, t: Date.now() }); return json(res, 200, { ok: true, id }); }
 
     // Turn this account into an admin account with the secret code (the ADMIN_KEY). Wrong tries are slowed down and locked after 5.
     if (b.action === 'admin_claim') {

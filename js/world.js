@@ -282,6 +282,7 @@
     if (map.base) ZS.Base.trimTrees(L);
     placeProps(L, rng);
     if (map.base) ZS.Base.addStatic(L);
+    if (map.farmstead) ZS.Farmstead.addStatic(L, rng);
     buildGrid(L);
     L.renderGround(rng);   // worldgfx.js
     L.renderMini();
@@ -296,7 +297,7 @@
     roads: [], houses: [], trees: [], props: [], fires: [], grid: [], cols: 0, rows: 0, ground: null, mini: null, preview: null,
 
     // Build every map once so switching and previews are instant.
-    buildAll() { ZS.MAP_ORDER.concat(['base']).forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
+    buildAll() { ZS.MAP_ORDER.concat(['base', 'farm5']).forEach((id) => { this.levels[id] = generate(ZS.MAPS[id]); }); },
 
     use(id) {
       const L = this.levels[id];
