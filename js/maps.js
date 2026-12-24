@@ -220,6 +220,64 @@
       notes: ['Story only'],
     },
 
+    // ---------------------------------------------------------------- Story only (Part 2): the overgrown city
+    overgrown: {
+      id: 'overgrown', name: 'The Overgrowth', story: true, overgrown: true, level: 3, diffLabel: 'Story',
+      tagline: 'A dead city the forest is taking back. Vines, moss and things that hide in the green.',
+      seed: 6620417, bodyClass: 'map-town',
+      roads: [
+        { x: 0, y: 183, w: 1600, h: 34, dir: 'h' }, { x: 0, y: 583, w: 1600, h: 34, dir: 'h' }, { x: 0, y: 983, w: 1600, h: 34, dir: 'h' },
+        { x: 283, y: 0, w: 34, h: 1200, dir: 'v' }, { x: 783, y: 0, w: 34, h: 1200, dir: 'v' }, { x: 1283, y: 0, w: 34, h: 1200, dir: 'v' },
+      ],
+      houses: { scatter: 30, ruin: 0.6 },
+      trees: { count: 250, clumps: 14, border: true, variants: [0, 1, 2, 3, 4], burnChance: 0 },
+      props: { cars: 22, barrels: 4, barriers: 6, rubble: 34, bones: 10, craters: 0, blood: 10, fireChance: 0, fires: 0 },
+      ground: {
+        tiles: ['#46683a', '#4c6e3e', '#406234', '#527444'], blades: ['#2c5a26', '#74a650'], bladeDensity: 64,
+        flowers: true, rocks: true, shadow: 0.3, patches: { col: '#355a2a', alt: '#5e8a44', count: 150, size: 26 },
+        road: '#4a4c48', roadDark: '#3e403c', roadLight: '#5a5c56', curb: '#5e6058', dash: '#8a8a56', cracks: 170, potholes: 14,
+        floor: '#7a6a48', plank: '#5e5236', wall: '#5e5a48', wallHi: '#7a7660', wallLo: '#3a3828', soot: 0,
+      },
+      roofCols: ['#3e5a30', '#4a6a38', '#34502a', '#52623a'],
+      ambient: { tint: 'rgba(120,190,150,0.17)', ash: 0, embers: 0, motes: true },
+      mini: { grass: '#3e6234', tree: '#1e3a1a', road: '#5a5c56', house: '#6a7a50' },
+      mods: { hp: 1.1, speed: 1.0, dmg: 1.0, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+      notes: ['Story only'],
+    },
+
+    // ---------------------------------------------------------------- Story only (Part 2): Black Ridge military facility
+    ridge: {
+      id: 'ridge', name: 'Black Ridge', story: true, facility: true, level: 4, diffLabel: 'Story',
+      tagline: 'A military research facility in the frozen north. Walls, towers and guards.',
+      seed: 3331907, bodyClass: 'map-frost', spawn: { x: 230, y: 1030 },
+      roads: [
+        { x: 0, y: 985, w: 1045, h: 30, dir: 'h' }, { x: 1015, y: 300, w: 30, h: 700, dir: 'v' }, { x: 600, y: 585, w: 870, h: 30, dir: 'h' },
+      ],
+      houses: { fixed: [
+        [930, 150, 200, 130, 'S'],   // cell block
+        [640, 170, 170, 90, 'S'],    // command building
+        [1190, 170, 160, 90, 'S'],   // laboratory
+        [640, 360, 130, 80, 'E'], [1290, 360, 130, 80, 'W'], // barracks
+        [620, 650, 160, 110, 'N'],   // motor pool
+        [1250, 650, 200, 150, 'N'],  // hangar
+        [890, 770, 62, 50, 'N'], [1110, 770, 62, 50, 'N'], // guard shacks
+      ], ruin: 0 },
+      facility: { x: 560, y: 110, w: 940, h: 760 },
+      trees: { count: 150, clumps: 6, border: true, variants: [1, 3, 3, 1], burnChance: 0 },
+      props: { cars: 4, barrels: 8, barriers: 10, rubble: 10, bones: 4, craters: 0, blood: 18, fireChance: 0.08, fires: 1 },
+      ground: {
+        tiles: ['#dde5ed', '#d4dde7', '#cdd7e2', '#e4ebf2'], blades: ['#aebfd0', '#f2f7fb'], bladeDensity: 20,
+        flowers: false, rocks: true, shadow: 0.2, patches: { col: '#9aa8b8', alt: '#bcc7d4', count: 40, size: 20 },
+        road: '#4a4f58', roadDark: '#40454e', roadLight: '#5b616b', curb: '#aeb8c4', dash: '#c9b94a', cracks: 40, potholes: 3,
+        floor: '#8a8e92', plank: '#6c7074', wall: '#5a6068', wallHi: '#7e8690', wallLo: '#3a4048', soot: 0,
+      },
+      roofCols: ['#3a4048', '#444c56', '#2e343c', '#505a64'],
+      ambient: { tint: 'rgba(140,185,240,0.15)', ash: 90, embers: 0, snow: true },
+      mini: { grass: '#c0ccd8', tree: '#2a4a3a', road: '#7a808a', house: '#6a727c' },
+      mods: { hp: 1.15, speed: 1.0, dmg: 1.05, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+      notes: ['Story only'],
+    },
+
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)
     base: {
       id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,

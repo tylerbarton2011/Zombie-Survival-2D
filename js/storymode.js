@@ -223,10 +223,125 @@
         { end: true },
       ],
     },
+    {
+      id: 5, no: 2, part: 2, hero: 'jake', title: 'Dead Winter', sub: 'The Overgrowth', map: 'overgrown', level: 4, mods: { hp: 1.15 }, kit: { shotgun: true },
+      steps: [
+        { card: { title: 'CHAPTER TWO', sub: 'The Overgrowth  -  Weeks after Ashbury' } },
+        { talk: [
+          { who: 'narr', text: 'Somewhere north of Ashbury, a city has been taken back by the forest. Vines swallow the towers. Grass splits the roads. The only sounds are birds, and the other thing.' },
+          JT('Eleven days since the farm. Four since I saw another person.'),
+          JT('Dad is alive. The paper said so. I just have to find where they took him.', 'angry'),
+          JT('Stay quiet. Stay in the green. Do not wake the nests.'),
+        ] },
+        { goto: { fx: 0.5, fy: 0.52, r: 40, horde: 4 }, obj: 'Cross the Overgrowth', ammo: 60 },
+        { talk: [
+          { who: 'sfx', text: '* Something moves under the vines. A shape, then another. They have been lying here so long that moss has grown across them. *' },
+          JT('The nests. They were sleeping.', 'scared'),
+        ] },
+        { kill: 12, obj: 'Fight through the nests', rate: 1.1, alive: 5, ammo: 60, banner: ['THE OVERGROWTH', 'Stay mobile'] },
+        { goto: { fx: 0.22, fy: 0.78, r: 36, horde: 5 }, obj: 'Search the wrecked army convoy', ammo: 60 },
+        { talk: [
+          { who: 'narr', text: 'An army transport lies on its side, wrapped in ivy. The driver is still in his seat. A clipboard is wedged between his hands.' },
+          JT('Military. The same trucks that took Dad.', 'shock'),
+        ] },
+        { doc: { title: 'CONVOY 9 - TRANSPORT LOG', paras: [
+          'ROUTE: Ashbury Sector -> BLACK RIDGE',
+          'CARGO: 1 x civilian, male, "MARK". Sedated. Priority hold.',
+          'DESTINATION: Black Ridge Research Facility, Cell Block C',
+          'NOTE: Road north is overrun. Convoy 9 is rerouted through the old city. Do not stop. Do not engage.',
+          '- Lt. Doran. If anyone finds this, the Ridge is three days north, past the frozen pass.' ] } },
+        { talk: [
+          JT('Black Ridge. Cell Block C.'),
+          JT('Dad. I am coming.', 'angry'),
+          { who: 'narr', text: 'The ground starts to shake. Every nest in the city has woken up.' },
+        ] },
+        { kill: 10, obj: 'Get out of the city', rate: 0.9, alive: 6, ammo: 70 },
+        { map: 'ridge', card: { title: 'DEAD WINTER', sub: 'Black Ridge  -  The frozen north' } },
+        { talk: [
+          { who: 'narr', text: 'Three days of snow. A black wall on the ridge, lit like a prison. Floodlights sweep the slope. Something is burning on the west side.' },
+          JT('That has to be it.'),
+          { who: 'rhea', text: 'Hands where I can see them. Slowly.' },
+          JT('I am not one of them! I am looking for my dad!', 'scared'),
+          { who: 'rhea', text: 'A kid? Out here? Tomas, lower it.' },
+          { who: 'tomas', text: 'Another one looking for somebody inside. They all are.' },
+          { who: 'rhea', text: 'I am Rhea. I worked in that place until the night it went wrong. Tomas drove the trucks. We have been camped out here for a month, trying to find a way in.' },
+          JT('The soldiers took my dad to Cell Block C. Tell me you know where that is.'),
+          { who: 'rhea', text: 'I know every corridor. I have just never had the guns to walk them.' },
+          { who: 'tomas', text: 'You have got a shotgun and a lot of nerve. That is more than we had yesterday.' },
+        ] },
+        { doc: { title: 'THE PLAN - RHEA\'S NOTES', paras: [
+          '1. South gate: main road, two towers, floodlights. Loud. Go in hard.',
+          '2. Courtyard: motor pool, hangar, barracks. The guards that are left are infected. They do not stop.',
+          '3. Cell Block C is the north building, behind the command yard. Warden Kessler keeps the keycard.',
+          '4. When the alarm goes, every guard in the base comes for you. Do not stay. Go out through the east gap.',
+          '- Rhea' ] } },
+        { talk: [
+          { who: 'rhea', text: 'We cover you. Rhea on the left, Tomas on the right. You get your father.' },
+          JT('Thank you. Both of you.'),
+          { who: 'tomas', text: 'Do not thank us yet. Move out.' },
+        ] },
+        { allies: ['rhea', 'tomas'], goto: { fx: 0.644, fy: 0.74, r: 44, horde: 5 }, obj: 'Approach the south gate', ammo: 70, banner: ['RAID BLACK RIDGE', 'Rhea and Tomas fight beside you'], pool: ['guard', 'walker', 'walker', 'runner'] },
+        { talk: [
+          { who: 'sfx', text: '* The searchlights swing round and lock onto the road. Beyond the gate, a dozen shapes in black vests turn together. *' },
+          { who: 'tomas', text: 'Contact! They are infected, every one!' },
+          JT('Push through!', 'angry'),
+        ] },
+        { kill: 16, obj: 'Breach the south gate', rate: 1.0, alive: 6, ammo: 80, pool: ['guard', 'guard', 'guard', 'walker', 'runner', 'brute'] },
+        { goto: { fx: 0.64, fy: 0.5, r: 44, horde: 6 }, obj: 'Cross the courtyard', ammo: 80, pool: ['guard', 'guard', 'runner', 'crawler', 'spitter'] },
+        { kill: 14, obj: 'Clear the courtyard', rate: 0.9, alive: 7, ammo: 80, pool: ['guard', 'guard', 'guard', 'brute', 'runner'] },
+        { talk: [
+          { who: 'rhea', text: 'The cell block is straight ahead. Brace yourselves.' },
+          { who: 'unk', text: 'ATTENTION ALL UNITS. UNAUTHORISED ENTRY IN THE COURTYARD. WARDEN KESSLER TO CELL BLOCK.' },
+        ] },
+        { cine: 'wardenIntro' },
+        { boss: 'warden', escort: ['guard', 'guard'], obj: 'Defeat Warden Kessler', ammo: 110, grenades: 3 },
+        { talk: [
+          JT('The keycard. Dad...', 'shock'),
+          { who: 'rhea', text: 'Go. We will hold the door.' },
+        ] },
+        { cine: 'reunion' },
+        { allies: ['mark', 'rhea', 'tomas'], talk: [
+          { who: 'sfx', text: '* Alarms start to scream across the whole facility. Red lights flash on every wall. *' },
+          { who: 'mark', expr: 'angry', text: 'That is every guard in the base. Stay close, Jake. Stay behind me.' },
+          JT('I have not needed anyone to stay behind for five years, Dad.', 'angry'),
+          { who: 'mark', expr: 'smile', text: 'Then stay beside me.' },
+        ] },
+        { kill: 16, obj: 'Hold the cell block', rate: 0.85, alive: 7, ammo: 100, banner: ['MARK JOINS YOU', 'He fights beside you'], pool: ['guard', 'guard', 'guard', 'runner', 'brute', 'crawler'] },
+        { goto: { fx: 0.93, fy: 0.52, r: 44, horde: 7 }, obj: 'Fight to the east gap', ammo: 100, pool: ['guard', 'guard', 'brute', 'runner', 'spitter'] },
+        { kill: 12, obj: 'Hold the east gap', rate: 0.8, alive: 7, ammo: 100, pool: ['guard', 'guard', 'guard', 'brute', 'runner'] },
+        { talk: [
+          { who: 'narr', text: 'Beyond the east wall the snow is deep and quiet. Behind them the facility burns. Four survivors stand on the ridge, breathing hard.' },
+          { who: 'mark', expr: 'grief', text: 'Five years. I thought I had lost you both.' },
+          JT('Mum is gone, Dad. But the farm held. I held it.', 'grief'),
+          { who: 'mark', expr: 'smile', text: 'You did better than I ever did. I am so proud of you.' },
+          { who: 'rhea', text: 'Mark, what did they do to you in there?' },
+          { who: 'mark', expr: 'angry', text: 'They kept me alive because of what is in my blood. And I heard the Director talking. This was never an accident.' },
+        ] },
+        { doc: { title: 'DEAD SECTOR - DIRECTOR\'S ORDERS', paras: [
+          'ALL STATIONS: Black Ridge is compromised. Evacuate the Director\'s files.',
+          'The source of the outbreak remains at the Sector Zero site. Do NOT allow civilians within 40 km.',
+          'Subject MARK is to be recovered at any cost.',
+          '- PROJECT DEAD SECTOR' ] } },
+        { talk: [
+          { who: 'mark', expr: 'angry', text: 'Sector Zero. That is where it began. That is where it ends.' },
+          JT('Then we go together.'),
+          { who: 'tomas', text: 'I have got a truck and a full tank.' },
+          { who: 'rhea', text: 'And I know the way. Let us finish this.' },
+        ] },
+        { end: true },
+      ],
+    },
   ];
 
+  // Companions who fight beside the player (survivors and, later, Mark). Invulnerable, they shoot the nearest zombie in sight.
+  const ALLY = {
+    mark: { name: 'Mark', dmg: 20, iv: 0.4, range: 250, sp: 82, pal: { coat: '#6a5a3a', coatD: '#4a3e28', hair: '#2a1d12', pack: '#3a3a40' }, col: '#ffd84a' },
+    rhea: { name: 'Rhea', dmg: 11, iv: 0.55, range: 230, sp: 78, pal: { coat: '#4a6a4a', coatD: '#2e482e', hair: '#5a2a1a', scarf: '#c83a3a', pack: '#5a4a38' }, col: '#ffb84a' },
+    tomas: { name: 'Tomas', dmg: 11, iv: 0.62, range: 230, sp: 76, pal: { coat: '#4a5a7a', coatD: '#2e3a52', hair: '#1a1a20', hat: '#7a2a2a', hatD: '#5a1a1a', pack: '#3a4a3a' }, col: '#ffb84a' },
+  };
+
   const SM = {
-    CHAPTERS, pending: null, S: null, CINES: {},
+    CHAPTERS, ALLY, pending: null, S: null, CINES: {},
     cineOn() { return !!(this.S && this.S.cine); },
     homeHouse() {
       let best = null, bd = 1e9; World.houses.forEach((h) => { const d = Math.hypot(h.x + h.w / 2 - World.spawn.x, h.y + h.h / 2 - World.spawn.y); if (d < bd) { bd = d; best = h; } });
@@ -263,7 +378,7 @@
       p.items.grenade = 0; p.items.mine = 0;
       if (ch.mods) Object.assign(g.mods, ch.mods);
       if (ch.light) g.darkMul = ch.light; // the tunnels are dark, but you can still see what is coming
-      if (ch.kit) { if (ch.kit.rifle) this.grantWeapon(p, 'rifle', 120); if (ch.kit.grenades) p.items.grenade = ch.kit.grenades; }
+      if (ch.kit) { if (ch.kit.rifle) this.grantWeapon(p, 'rifle', 120); if (ch.kit.grenades) p.items.grenade = ch.kit.grenades; if (ch.kit.shotgun) this.grantWeapon(p, 'shotgun', 60); }
       this.restore(g, ch, pd.step);
       this.enter(g);
       ZS.UI.setupWeapons && ZS.UI.setupWeapons();
@@ -295,7 +410,7 @@
     },
     restore(g, ch, step) {
       const p = g.player; let gren = 0;
-      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.give) this.grantWeapon(p, st.give, 60); if (st.prop === 'labdoor') this.setupLabDoor(); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
+      for (let i = 0; i < step; i++) { const st = ch.steps[i]; if (st.allies) this.S.allyKinds = st.allies.slice(); if (st.grenades) gren = Math.max(gren, st.grenades); if (st.grant && st.grant.rifle) this.grantWeapon(p, 'rifle', 120); if (st.give) this.grantWeapon(p, st.give, 60); if (st.prop === 'labdoor') this.setupLabDoor(); if (st.cine === 'soldier') { this.setupTruck(); const T = this.truckSpot(); p.x = T.x - 70; p.y = T.y + 52; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } }
       if (gren) p.items.grenade = gren;
     },
     end() { if (this.S && this.S.vh0) { C.VIEW_H = this.S.vh0; this.S.vh0 = 0; ZS.Game.resize(); } const o = $('story-obj'); if (o) o.style.display = 'none'; this.bars(false); this.S = null; this.pending = null; },
@@ -319,6 +434,7 @@
       if (st.map && g.mapId !== st.map) { const ch = S.ch, i = S.i; this.setObj(''); setTimeout(() => { if (ZS.Game.story) this.start(ch.id, i); }, 50); return; }
       if (st.ammo) { p.reserve.pistol = Math.max(p.reserve.pistol, st.ammo); (p.storyList || []).forEach((k) => { if (k !== 'pistol' && p.owned[k]) p.reserve[k] = Math.max(p.reserve[k] || 0, Math.round(st.ammo * 0.5)); }); }
       if (st.checkpoint !== false && (st.goto || st.kill || st.boss)) S.cp = S.i;
+      if (st.allies) this.setAllies(g, st.allies); else this.syncAllies(g);
       if (st.prop === 'labdoor') this.setupLabDoor();
       if (st.prop === 'gunCase') this.setupGunCase();
       if (st.cine) { this.runCine(g, st.cine); return; }
@@ -343,12 +459,14 @@
       if (st && st.give) { const n = this.grantWeapon(g.player, st.give, 60); ZS.UI.setupWeapons && ZS.UI.setupWeapons(); ZS.Audio.play('pickup'); }
       S.i++; this.enter(g);
     },
+    pick(g, st) { const pool = st.pool || (this.S && this.S.ch.pool); return pool ? pool[Math.floor(Math.random() * pool.length)] : g.pickType(g.wave); },
     setObj(t) {
       let o = $('story-obj'); if (!o) { o = document.createElement('div'); o.id = 'story-obj'; $('hud').appendChild(o); }
       o.style.display = t ? 'block' : 'none'; o.dataset.base = t; o.textContent = t ? 'OBJECTIVE: ' + t : '';
     },
     update(g, dt) {
       const S = this.S; if (!S || S.done || !S.ready) return;
+      this.allyUpdate(g, dt);
       const st = S.ch.steps[S.i]; if (!st || st.talk || st.card || st.cine || st.doc || st.end) return;
       const p = g.player; S.t += dt;
       const alive = g.zombies.filter((z) => !z.dead).length;
@@ -356,7 +474,7 @@
         const total = st.goto.horde || 0, d = Math.hypot(p.x - S.target.x, p.y - S.target.y), here = d < (st.goto.r || 26) + 6;
         // a fixed number of zombies shows up on the way; the step only finishes once they have all been killed
         S.spawnT -= dt;
-        if (S.spawned < total && S.spawnT <= 0 && alive < 5) { S.spawnT = 2.0; S.spawned++; g.spawnZombie(g.pickType(g.wave)); }
+        if (S.spawned < total && S.spawnT <= 0 && alive < 5) { S.spawnT = 2.0; S.spawned++; g.spawnZombie(this.pick(g, st)); }
         const cleared = S.spawned >= total && alive === 0;
         if (here && cleared) { ZS.Audio.play('clear'); this.next(g); return; }
         const o = $('story-obj'); if (o) o.textContent = 'OBJECTIVE: ' + (here && !cleared ? 'Kill the remaining zombies (' + (alive + total - S.spawned) + ' left)' : st.obj);
@@ -376,7 +494,7 @@
         const total = st.kill, k = S.spawned - alive; $('story-obj').textContent = 'OBJECTIVE: ' + st.obj + '  (' + Math.min(k, total) + ' / ' + total + ')';
         if (S.spawned >= total && alive === 0) { ZS.Audio.play('clear'); this.next(g); return; }
         S.spawnT -= dt;
-        if (S.spawned < total && S.spawnT <= 0 && alive < (st.alive || 5)) { S.spawnT = st.rate || 1.2; S.spawned++; g.spawnZombie(g.pickType(g.wave)); }
+        if (S.spawned < total && S.spawnT <= 0 && alive < (st.alive || 5)) { S.spawnT = st.rate || 1.2; S.spawned++; g.spawnZombie(this.pick(g, st)); }
       }
     },
     complete(g) {
@@ -407,6 +525,7 @@
       this.spr.soldier = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.soldierTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
       this.spr.tech = [0, 1, 2].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.techTop(c.getContext('2d'), f === 1 ? 0 : f); return c; });
       this.spr.guard = [0, 1, 0].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.guardTop(c.getContext('2d'), f); return c; });
+      Object.keys(ALLY).forEach((k) => { this.spr[k] = [0, 1, 0].map((f) => { const c = document.createElement('canvas'); c.width = 28; c.height = 28; window.StoryCast.allyTop(c.getContext('2d'), f, ALLY[k].pal); return c; }); });
       return this.spr;
     },
     actor(kind, x, y, ang) { const a = { kind, x, y, angle: ang || 0, moving: false, anim: 0, frame: 0 }; this.S.actors.push(a); return a; },
@@ -451,6 +570,43 @@
       const CELL = World.cell || 64, ob = { x, y, w, h };
       for (let cy = Math.max(0, Math.floor(y / CELL)); cy <= Math.min(World.rows - 1, Math.floor((y + h) / CELL)); cy++) for (let cx = Math.max(0, Math.floor(x / CELL)); cx <= Math.min(World.cols - 1, Math.floor((x + w) / CELL)); cx++) World.grid[cx + cy * World.cols].push(ob);
     },
+    // ---- companions ----
+    setAllies(g, kinds) { const S = this.S; S.allyKinds = kinds.slice(); S.allies = (S.allies || []).filter((a) => kinds.indexOf(a.kind) >= 0); this.syncAllies(g); },
+    syncAllies(g) {
+      const S = this.S, p = g.player; if (!S || !S.allyKinds) return; S.allies = S.allies || [];
+      S.allyKinds.forEach((k, i) => { if (S.allies.some((a) => a.kind === k)) return; const q = this.spot(p.x + 30 + i * 18, p.y + 26); S.allies.push({ kind: k, x: q.x, y: q.y, angle: 0, cd: 0.5 + i * 0.2, anim: 0, moving: false, radius: 6, slot: 2.4 + i * 1.9 }); });
+    },
+    allyUpdate(g, dt) {
+      const S = this.S; if (!S || !S.allies || !S.allies.length || S.cine || this.talking()) return;
+      const p = g.player;
+      S.allies.forEach((a) => {
+        const D = ALLY[a.kind]; a.cd -= dt;
+        let best = null, bd = D.range;
+        g.zombies.forEach((z) => { if (z.dead || z.script) return; const d = Math.hypot(z.x - a.x, z.y - a.y); if (d < bd && World.lineClear(a.x, a.y, z.x, z.y)) { bd = d; best = z; } });
+        const tx = p.x + Math.cos(a.slot) * 40, ty = p.y + Math.sin(a.slot) * 40, dx = tx - a.x, dy = ty - a.y, d = Math.hypot(dx, dy);
+        a.moving = false;
+        if (d > 520) { const q = this.spot(p.x, p.y); a.x = q.x; a.y = q.y; }
+        else if (d > 22) { const sp = Math.min(D.sp * (d > 90 ? 1.5 : 1), d * 4) * dt; a.x += dx / d * sp; a.y += dy / d * sp; a.moving = true; a.anim += dt * 8; a.angle = Math.atan2(dy, dx); World.collide(a); }
+        if (best) {
+          a.angle = Math.atan2(best.y - a.y, best.x - a.x);
+          if (a.cd <= 0) {
+            a.cd = D.iv + Math.random() * 0.1; const an = a.angle + U.rand(-0.05, 0.05), sp = 430;
+            g.bullets.push({ x: a.x + Math.cos(an) * 10, y: a.y + Math.sin(an) * 10, px: a.x, py: a.y, vx: Math.cos(an) * sp, vy: Math.sin(an) * sp, dmg: D.dmg, life: D.range / sp + 0.1, color: D.col, pierce: 0, explosive: null, hitSet: null });
+            a.flash = 0.08; if ((this.sfxT = (this.sfxT || 0) - 1) <= 0) { this.sfxT = 2; ZS.Audio.play('smg'); }
+          }
+        }
+        if (a.flash > 0) a.flash -= dt;
+      });
+    },
+    drawAllies(ctx, cx, cy) {
+      const S = this.S; if (!S || !S.allies || !S.allies.length) return; const sp = this.sprites();
+      S.allies.forEach((a) => {
+        const img = sp[a.kind][a.moving && Math.floor(a.anim) % 2 ? 1 : 0], x = Math.round(a.x - cx), y = Math.round(a.y - cy);
+        ctx.fillStyle = 'rgba(0,0,0,0.28)'; ctx.fillRect(x - 6, y + 6, 12, 3);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(a.angle); ctx.drawImage(img, -14, -14); if (a.flash > 0) { ctx.fillStyle = '#ffe9a0'; ctx.fillRect(15, -1, 4, 3); } ctx.restore();
+        ctx.font = 'bold 7px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#000'; ctx.fillText(ALLY[a.kind].name, x + 1, y - 13); ctx.fillStyle = '#9ae6a0'; ctx.fillText(ALLY[a.kind].name, x, y - 14);
+      });
+    },
     leaveBody(g, z) { const S = this.S; if (S) (S.bodies = S.bodies || []).push({ x: z.x, y: z.y, angle: z.angle, type: z.type }); },
     drawGround(ctx, cx, cy) { this.drawActors(ctx, cx, cy); },
     drawActors(ctx, cx, cy) {
@@ -459,6 +615,7 @@
         if (q.smoke) { const t = performance.now() / 1000; for (let i = 0; i < 5; i++) { const k = (t * 0.45 + i / 5) % 1; ctx.fillStyle = 'rgba(40,40,40,' + (0.5 * (1 - k)).toFixed(2) + ')'; const r = 3 + k * 9; ctx.beginPath(); ctx.arc(Math.round(q.x - cx + 8 + Math.sin(t + i) * 4), Math.round(q.y - cy - 10 - k * 40), r, 0, 7); ctx.fill(); } } });
       (S.items || []).forEach((it) => { const t = performance.now() / 1000; ctx.drawImage(it.img, Math.round(it.x - cx - 4), Math.round(it.y - cy - 4)); if (Math.sin(t * 4 + it.x) > 0.85) { ctx.fillStyle = '#fff6b0'; ctx.fillRect(Math.round(it.x - cx + 1), Math.round(it.y - cy - 3), 1, 1); } });
       (S.bodies || []).forEach((b) => { const img = ZS.S && ZS.S.corpse && ZS.S.corpse[b.type]; if (!img) return; ctx.save(); ctx.translate(Math.round(b.x - cx), Math.round(b.y - cy)); ctx.rotate(b.angle); ctx.drawImage(img, -img.width / 2, -img.height / 2); ctx.restore(); });
+      if (!S.cine) this.drawAllies(ctx, cx, cy);
       if (!S.actors || !S.actors.length) return; const sp = this.sprites();
       S.actors.forEach((a) => {
         const f = a.frame === 2 ? 2 : (a.moving ? 1 + (Math.floor(a.anim) % 2 ? 0 : 0) : 0);
@@ -646,6 +803,39 @@
       { k: 'do', fn: () => { ZS.Audio.play('reloadDone'); cs.img = window.StoryCast.gunCase(2); } },
       { k: 'wait', t: 0.4 },
       { k: 'say', lines: [JT('Grandpa said it was for emergencies. I guess this counts.', 'grief')] },
+    ];
+  };
+
+
+  // Part 2, Chapter 2: Warden Kessler, the facility commander, steps out in front of the cell block.
+  SM.CINES.wardenIntro = bossIntro('warden', '#9ad0ff', '* A tall man in a black greatcoat and a peaked cap strides out of the command yard, two guards at his heels. His tags read KESSLER. His eyes burn cold blue. *', { who: 'rhea', text: 'That is Warden Kessler. He ran this place. Look at him...' }, 30, ['guard', 'guard']);
+
+  // Jake uses Kessler's keycard on Cell Block C and finds his father.
+  SM.CINES.reunion = (g, S, G) => {
+    const p = g.player, door = { x: 1030, y: 300 }, inn = { x: 1030, y: 244 };
+    const mk = SM.actor('mark', 1030, 204, Math.PI / 2); mk.frame = 2; // slumped against the cell wall
+    return [
+      { k: 'move', a: p, x: door.x, y: door.y, sp: 70 },
+      { k: 'do', fn: () => { ZS.Audio.play('pickup'); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The keycard light turns green. Heavy bolts slide back, one after another. *' }] },
+      { k: 'move', a: p, x: inn.x, y: inn.y, sp: 46 },
+      { k: 'wait', t: 0.6 },
+      { k: 'say', lines: [
+        JT('Dad?', 'shock'),
+        { who: 'mark', expr: 'shock', text: 'Who is there? No... it cannot be.' },
+        JT('It is me. It is Jake.', 'grief'),
+      ] },
+      { k: 'do', fn: () => { mk.frame = 0; mk.angle = Math.PI / 2; ZS.Audio.play('clear'); } },
+      { k: 'move', a: mk, x: 1030, y: 228, sp: 30 },
+      { k: 'say', lines: [
+        { who: 'mark', expr: 'grief', text: 'You were eight years old. You were so small.' },
+        JT('I found your pendant in Ashbury, Dad. I never stopped looking.', 'grief'),
+        { who: 'mark', expr: 'smile', text: 'My boy. My brave boy.' },
+        { who: 'narr', text: 'Mark pulls his son into his arms. For the first time in five years, neither of them is alone.' },
+        { who: 'mark', expr: 'neutral', text: 'We cannot stay. Is there a gun for me?' },
+        JT('Take the pistol. I have got the shotgun.'),
+      ] },
+      { k: 'fade', fn: () => { p.x = 1030; p.y = 322; p.angle = Math.PI / 2; p.moving = false; p.hp = p.maxHp; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } },
     ];
   };
 

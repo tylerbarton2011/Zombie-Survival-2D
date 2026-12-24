@@ -39,6 +39,9 @@
   add('cinder', 'Cinder', 1300, 21, 30, 14, [0, 0], 2500);
   // Story mode boss (Part 2, Chapter 1): Mr. Hargrove, the farmer next door, with his scythe.
   add('harvester', 'The Harvester', 1500, 19, 32, 15, [0, 0], 3000);
+  // Story mode (Part 2, Chapter 2): the facility's infected guards and their commander, Warden Kessler.
+  add('warden', 'Warden Kessler', 2200, 21, 34, 15, [0, 0], 3500);
+  Z.guard = { name: 'Infected Guard', hp: 170, speed: 33, dmg: 15, radius: 6.5, coins: [0, 0], score: 160 };
   // Story mode (Chapter 2): the smaller flamethrower troopers who arrive with Cinder.
   Z.burner = { name: 'Burn Trooper', hp: 200, speed: 32, dmg: 12, radius: 6, coins: [0, 0], score: 150 };
   // Helper monsters the bosses create.
@@ -69,6 +72,10 @@
     sweep: { type: 'sweep', r: 110, half: 0.95, f: 0.9, wind: 1.0, text: 'HARVEST!', tc: '#e8c040' },
     bales: { type: 'fan', n: 3, spread: 0.55, spd: 120, r: 13, f: 0.7, st: 'bale', life: 3.5, stay: 1, once: 1, knock: 150, wind: 1.0, text: 'ROLLING BALES!', tc: '#e8c860' },
     stomp: { type: 'slam', r: 140, f: 0.3, wind: 1.3, col: '#e8c860' } }, { enrage: 0.35 });
+  SL('warden', 'Facility commander. Fires a spread of flechettes, charges through anything and stomps a stun shockwave', ['flechettes', 'rush', 'stun'], {
+    flechettes: { type: 'fan', n: 6, spread: 0.7, spd: 230, r: 3, f: 0.45, st: 'scalpel', life: 1.6, wind: 0.8, text: 'SUPPRESSING FIRE!', tc: '#cfd4d8' },
+    rush: { type: 'charge', spd: 320, wind: 0.9, wide: 7, text: 'BREACH CHARGE!' },
+    stun: { type: 'slam', r: 120, f: 0.3, wind: 1.1, col: '#9ad0ff' } }, { enrage: 0.35 });
   // ---- Pine Hollow
   SL('pine1', 'Roots burst from the ground in a line and a ground slam', ['roots', 'slam'], {
     roots: { type: 'spots', pat: 'line', n: 7, rr: 15, step: 0.1, wind: 0.9, f: 0.8, st: 'root', text: 'ROOTS!', tc: '#8acf5a' },

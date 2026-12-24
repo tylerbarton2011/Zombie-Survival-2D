@@ -190,6 +190,20 @@ window.StoryCast = (function () {
     px(g, '#0a1218', c + 4, 11, 2, 6); px(g, '#6ac8ff', c + 5, 12, 1, 1); px(g, '#6ac8ff', c + 5, 15, 1, 1); // dark visor with a cold glint
   }
 
+  // a friendly survivor / Mark in a jacket, top down, 28x28, faces right. pal = { coat, coatD, hair, hat?, scarf?, pack }
+  function allyTop(g, f, pal) {
+    const c = 14; g.clearRect(0, 0, 28, 28);
+    const a = f ? 2 : 0;
+    px(g, '#1c1a18', c - 7 + a, 8, 6, 4); px(g, '#1c1a18', c - 7 - a, 16, 6, 4); // boots
+    px(g, pal.coat, c - 4, 7, 8, 14); px(g, pal.coatD, c - 4, 7, 2, 14); px(g, pal.coatD, c - 4, 12, 8, 1); // jacket
+    px(g, pal.pack, c - 7, 9, 4, 10); px(g, '#00000040', c - 7, 9, 1, 10); // backpack
+    px(g, pal.coat, c + 2, 8, 6, 3); px(g, pal.coat, c + 2, 17, 6, 3); px(g, '#c8a07a', c + 7, 9, 2, 2); px(g, '#c8a07a', c + 7, 17, 2, 2); // arms and hands
+    px(g, '#14141a', c + 3, 13, 10, 2); px(g, '#5a4a38', c + 5, 12, 3, 1); px(g, '#4a4a54', c + 9, 13, 4, 1); // rifle
+    ell(g, pal.hair, c + 1, 14, 5, 5.5); if (pal.hat) { ell(g, pal.hat, c + 1, 14, 5, 5.5); ell(g, pal.hatD || pal.hat, c + 1, 14, 3, 3.5); }
+    if (pal.scarf) { px(g, pal.scarf, c - 2, 10, 3, 9); }
+    px(g, '#c8a07a', c + 5, 12, 1, 4);
+  }
+
   // ---------------------------------------------------------------- Undercity lab entrance (top down, 64x44)
   function labDoor() {
     const c = document.createElement('canvas'); c.width = 64; c.height = 44; const g = c.getContext('2d');
@@ -335,5 +349,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
+  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, allyTop, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
 })();

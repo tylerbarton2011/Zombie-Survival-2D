@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.37.0 - Dead Winter
+
+- Part 2 Chapter 2 (admin-only): new maps `overgrown` (ivy-covered ruined city) and `ridge` (Black Ridge facility, `js/ridge.js`), companion allies (Rhea, Tomas, Mark) in `js/storymode.js`, new Infected Guard enemy and Warden Kessler boss, raid and reunion cutscenes.
+
 ## v2.36.0 - Farm cutscenes
 
 - Part 2 Chapter 1: intact farm (`farm5`) vs damaged farm (`farm5b`) swapped when the gate breach cutscene plays; short gun-case shotgun cutscene; post-boss farewell (item pickups, graves, farm truck drive-out). Part 2 remains admin-only.

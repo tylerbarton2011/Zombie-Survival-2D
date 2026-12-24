@@ -92,6 +92,20 @@
         ln(g, '#2a2a30', c - 4, c + 2, K.hx, K.yB, 1); rc(g, '#9a9aa2', K.hx - 1, K.yB - 1, 5, 2); rc(g, '#ff7a18', K.hx + 4, K.yB - 1, 2, 2); rc(g, '#ffe080', K.hx + 5, K.yB - 1, 1, 1); // flamethrower
         rc(g, '#9a1414', c - 1, c - 1, 1, 1);
       } },
+    // ---------------- Story mode: Part 2 Chapter 2 (Black Ridge) ----------------
+    guard: { size: 24, skin: '#8a9484', shirt: '#2a3038', shade: '#161a20', hair: '#14141a', boot: '#101014', tw: 9, th: 13, foot: 5, al: 6, at: 3, hw: 7, stride: 2, eye: '#6ac8ff', // infected facility guard: black vest, helmet and a cold blue glint
+      extra(g, c, f, w, o, K) {
+        rc(g, '#d0b020', c - 4, c - 6, 2, 1); rc(g, '#d0b020', c - 4, c + 5, 2, 1); rc(g, '#3a4048', c, c - 4, 3, 3); rc(g, '#3a4048', c, c + 2, 3, 3);
+        ell(g, '#3a4048', c + 1, c, 4, 4); ell(g, '#2a3036', c + 1, c, 3, 3); rc(g, '#0a1218', c + 3, c - 2, 1, 4); rc(g, '#6ac8ff', c + 3, c - 1, 1, 1);
+      } },
+    warden: { size: 56, skin: '#7a8a8a', shirt: '#2a3038', shade: '#14181e', hair: '#101014', boot: '#0e0e12', tw: 24, th: 32, foot: 8, al: 13, at: 5, hw: 11, stride: 2, eye: '#6ac8ff', // Warden Kessler: armoured commander in a black coat
+      extra(g, c, f, w, o, K) {
+        rc(g, '#3a4048', c - 8, c - 14, 6, 28); rc(g, '#4a525a', c - 8, c - 14, 6, 2); rc(g, '#1c2026', c - 2, c - 13, 2, 26); // heavy plate across the back
+        rc(g, '#d0b020', c - 6, c - 12, 3, 1); rc(g, '#d0b020', c - 6, c + 11, 3, 1); rc(g, '#c8c8c0', c + 2, c - 8, 3, 2); rc(g, '#c8c8c0', c + 2, c + 6, 3, 2); // rank stripes
+        [[-7, -4, 4, 3], [-4, 5, 4, 3]].forEach(([x, y, w2, h2]) => rc(g, '#7a1a1a', c + x, c + y, w2, h2));
+        ell(g, '#3a4048', c + 2, c, 8, 8); ell(g, '#2a3036', c + 2, c, 6, 6); ell(g, '#4a525a', c + 1, c - 1, 4, 3); // peaked cap seen from above
+        rc(g, '#0a1218', c + 7, c - 3, 2, 7); rc(g, '#6ac8ff', c + 8, c - 2, 1, 1); rc(g, '#6ac8ff', c + 8, c + 1, 1, 1);
+      } },
     // ---------------- Pine Hollow: the forest taking over ----------------
     pine1: { size: 42, skin: '#5f8a3a', shirt: '#4a3a22', shade: '#32260f', hair: '#2e5a1e', boot: '#2a2014', tw: 20, th: 28, foot: 7, al: 12, at: 6, hw: 12, stride: 2, eye: '#ffb020', // Old Mossback
       extra(g, c, f, w, o, K) {

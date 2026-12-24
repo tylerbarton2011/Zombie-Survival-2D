@@ -226,6 +226,8 @@
     this.drawProps(g, rng);
     if (this.map.base && this.drawCamp) this.drawCamp(g, rng);
     if (this.map.farmstead && this.drawFarmstead) this.drawFarmstead(g, rng);
+    if (this.map.facility && this.drawRidge) this.drawRidge(g, rng);
+    if (this.map.overgrown && this.drawOvergrowth) this.drawOvergrowth(g, rng);
 
     // House floors, furniture, walls
     this.houses.forEach((hs) => {
@@ -273,6 +275,7 @@
         }
         if (G.soot) { rg.fillStyle = 'rgba(0,0,0,0.4)'; for (let i = 0; i < 8; i++) rg.fillRect(hr() * rc.width, hr() * rc.height, 4 + hr() * 8, 3 + hr() * 5); }
       }
+      if (this.map.overgrown && this.overgrowRoof) this.overgrowRoof(rg, rc, hs);
       hs.roof = rc;
     });
   };
