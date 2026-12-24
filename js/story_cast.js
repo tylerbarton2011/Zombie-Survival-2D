@@ -197,11 +197,19 @@ window.StoryCast = (function () {
     px(g, '#1c1a18', c - 7 + a, 8, 6, 4); px(g, '#1c1a18', c - 7 - a, 16, 6, 4); // boots
     px(g, pal.coat, c - 4, 7, 8, 14); px(g, pal.coatD, c - 4, 7, 2, 14); px(g, pal.coatD, c - 4, 12, 8, 1); // jacket
     px(g, pal.pack, c - 7, 9, 4, 10); px(g, '#00000040', c - 7, 9, 1, 10); // backpack
-    px(g, pal.coat, c + 2, 8, 6, 3); px(g, pal.coat, c + 2, 17, 6, 3); px(g, '#c8a07a', c + 7, 9, 2, 2); px(g, '#c8a07a', c + 7, 17, 2, 2); // arms and hands
+    px(g, pal.coat, c + 2, 8, 6, 3); px(g, pal.coat, c + 2, 17, 6, 3); px(g, pal.skin || '#c8a07a', c + 7, 9, 2, 2); px(g, pal.skin || '#c8a07a', c + 7, 17, 2, 2); // arms and hands
     px(g, '#14141a', c + 3, 13, 10, 2); px(g, '#5a4a38', c + 5, 12, 3, 1); px(g, '#4a4a54', c + 9, 13, 4, 1); // rifle
     ell(g, pal.hair, c + 1, 14, 5, 5.5); if (pal.hat) { ell(g, pal.hat, c + 1, 14, 5, 5.5); ell(g, pal.hatD || pal.hat, c + 1, 14, 3, 3.5); }
     if (pal.scarf) { px(g, pal.scarf, c - 2, 10, 3, 9); }
-    px(g, '#c8a07a', c + 5, 12, 1, 4);
+    px(g, pal.skin || '#c8a07a', c + 5, 12, 1, 4);
+    if (pal.veins) { px(g, '#1a2a1a', c + 3, 9, 1, 3); px(g, '#1a2a1a', c + 6, 17, 1, 3); px(g, pal.veins, c + 2, 12, 1, 1); }
+  }
+  // Mark lying on the ground (top down, 44x22)
+  function markBody() {
+    const cv = document.createElement('canvas'); cv.width = 44; cv.height = 22; const g = cv.getContext('2d');
+    px(g, '#00000040', 3, 17, 38, 4); px(g, '#1c1a18', 34, 4, 7, 5); px(g, '#1c1a18', 34, 13, 7, 5); px(g, '#6a5a3a', 10, 5, 24, 12); px(g, '#4a3e28', 10, 5, 24, 2); px(g, '#4a3e28', 10, 11, 24, 1);
+    px(g, '#3a3a40', 12, 6, 6, 10); px(g, '#6a5a3a', 6, 3, 8, 3); px(g, '#6a5a3a', 8, 16, 8, 3); px(g, '#9ab88a', 5, 3, 2, 2); px(g, '#9ab88a', 7, 17, 2, 2); ell(g, '#2a1d12', 6, 11, 5, 5.5); px(g, '#9ab88a', 3, 10, 3, 2);
+    return cv;
   }
 
   // ---------------------------------------------------------------- Undercity lab entrance (top down, 64x44)
@@ -349,5 +357,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, allyTop, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
+  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, allyTop, markBody, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
 })();

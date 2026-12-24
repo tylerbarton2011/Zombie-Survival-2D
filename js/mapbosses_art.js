@@ -106,6 +106,13 @@
         ell(g, '#3a4048', c + 2, c, 8, 8); ell(g, '#2a3036', c + 2, c, 6, 6); ell(g, '#4a525a', c + 1, c - 1, 4, 3); // peaked cap seen from above
         rc(g, '#0a1218', c + 7, c - 3, 2, 7); rc(g, '#6ac8ff', c + 8, c - 2, 1, 1); rc(g, '#6ac8ff', c + 8, c + 1, 1, 1);
       } },
+    patientzero: { size: 62, skin: '#a8b49a', shirt: '#d8d8d0', shade: '#2a3a2a', hair: '#1a221a', boot: '#2a2a28', tw: 26, th: 34, foot: 8, al: 14, at: 6, hw: 12, stride: 2, eye: '#9aff6a', // Patient Zero: a pale, wasted figure in a torn hospital gown, tubes and black veins all over
+      extra(g, c, f, w, o, K) {
+        rc(g, '#e8e8e0', c - 6, c - 14, 12, 28); rc(g, '#b8b8b0', c - 6, c - 14, 2, 28); rc(g, '#7a1a1a', c - 3, c - 6, 4, 6); rc(g, '#7a1a1a', c + 1, c + 3, 3, 5); // hospital gown with blood
+        for (let i = 0; i < 6; i++) rc(g, '#1a2a1a', c - 8 + i * 3, c - 12 + (i % 3) * 8, 1, 6); // black veins
+        rc(g, '#9aff6a', c - 9, c - 15, 2, 8); rc(g, '#9aff6a', c - 9, c + 8, 2, 7); // IV tubes torn out of the arms, glowing
+        ell(g, '#a8b49a', c + 3, c, 9, 9); ell(g, '#8a967c', c + 3, c, 6, 6); rc(g, '#9aff6a', c + 9, c - 3, 2, 2); rc(g, '#9aff6a', c + 9, c + 2, 2, 2); rc(g, '#14201a', c + 9, c - 1, 2, 3);
+      } },
     // ---------------- Pine Hollow: the forest taking over ----------------
     pine1: { size: 42, skin: '#5f8a3a', shirt: '#4a3a22', shade: '#32260f', hair: '#2e5a1e', boot: '#2a2014', tw: 20, th: 28, foot: 7, al: 12, at: 6, hw: 12, stride: 2, eye: '#ffb020', // Old Mossback
       extra(g, c, f, w, o, K) {

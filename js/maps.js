@@ -278,6 +278,32 @@
       notes: ['Story only'],
     },
 
+    // ---------------------------------------------------------------- Story only (Part 2): Ground Zero, where it all began
+    groundzero: {
+      id: 'groundzero', name: 'Ground Zero', story: true, zero: true, level: 5, diffLabel: 'Story',
+      tagline: 'The wasteland around the first outbreak, and the Sector Zero complex at its heart.',
+      seed: 9917202, bodyClass: 'map-ash', spawn: { x: 170, y: 640 },
+      roads: [ { x: 0, y: 625, w: 600, h: 30, dir: 'h' }, { x: 585, y: 300, w: 30, h: 700, dir: 'v' } ],
+      houses: { fixed: [
+        [620, 230, 200, 110, 'S'], [1080, 230, 180, 110, 'S'],
+        [600, 830, 170, 120, 'N'], [1130, 830, 170, 120, 'N'],
+      ], ruin: 0.5 },
+      zero: { x: 560, y: 180, w: 780, h: 900, pit: { x: 950, y: 630, r: 120 } },
+      trees: { count: 14, clumps: 2, border: false, variants: [0, 1, 2], burnChance: 1 },
+      props: { cars: 8, barrels: 12, barriers: 8, rubble: 44, bones: 22, craters: 14, blood: 26, fireChance: 0.3, fires: 8 },
+      ground: {
+        tiles: ['#4a4440', '#443e3a', '#524a44', '#3e3834'], blades: ['#2e2a26', '#6a5e52'], bladeDensity: 8,
+        flowers: false, rocks: true, shadow: 0.3, patches: { col: '#2a2624', alt: '#5e5248', count: 120, size: 30 },
+        road: '#34322f', roadDark: '#2c2a28', roadLight: '#423f3b', curb: '#5a544c', dash: '#6a6040', cracks: 150, potholes: 16,
+        floor: '#5a5248', plank: '#443c34', wall: '#4a443c', wallHi: '#6a6258', wallLo: '#2a2622', soot: 0.5,
+      },
+      roofCols: ['#2e2a26', '#383430', '#26221e', '#403a34'],
+      ambient: { tint: 'rgba(255,90,60,0.18)', ash: 90, embers: 30 },
+      mini: { grass: '#4a4440', tree: '#1a1816', road: '#5a5650', house: '#6a625a' },
+      mods: { hp: 1.2, speed: 1.0, dmg: 1.1, count: 1, interval: 1, alive: 0, coins: 1, score: 1 },
+      notes: ['Story only'],
+    },
+
     // ---------------------------------------------------------------- Base Defence (not in the survival map list)
     base: {
       id: 'base', name: 'Fort Sentinel', level: 2, diffLabel: 'Base Defence', base: true, night: true,

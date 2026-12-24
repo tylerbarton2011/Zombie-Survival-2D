@@ -97,6 +97,10 @@
       const col = ['#5a6a4a', '#6a5a3a', '#4a5a6a', '#6a4a3a'][p.v % 4];
       R(g, col, x, y, p.w, p.h); R(g, 'rgba(255,255,255,0.22)', x, y, p.w, 3); R(g, 'rgba(0,0,0,0.28)', x, y + p.h - 3, p.w, 3);
       R(g, 'rgba(0,0,0,0.3)', x + p.w / 2, y, 1, p.h); R(g, '#1a1a1e', x + p.w / 2 - 4, y + p.h - 9, 8, 9); R(g, '#e8f0f8', x + 2, y + 1, p.w - 4, 1); // snow on the ridge
+    } else if (p.kind === 'tank') {
+      disc(g, x, y + 3, p.r + 4, 'rgba(0,0,0,0.35)'); disc(g, x, y, p.r + 3, '#3a4048'); disc(g, x, y, p.r, '#1c2a24'); disc(g, x, y, p.r - 4, '#2e5a44'); disc(g, x, y, p.r - 10, '#3e8a62');
+      disc(g, x - 6, y - 6, 8, 'rgba(210,255,230,0.35)'); R(g, '#0e1814', x - 5, y - 9, 10, 18); disc(g, x, y - 12, 5, '#0e1814'); // a figure floating in the green fluid
+      R(g, '#9aff6a', x - 2, y - 13, 1, 1); R(g, '#9aff6a', x + 1, y - 13, 1, 1);
     } else if (p.kind === 'campfire') {
       disc(g, x, y, p.r + 4, 'rgba(255,220,160,0.22)'); disc(g, x, y, p.r, '#3a3430'); disc(g, x, y, p.r - 2, '#221e1a');
       for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; R(g, '#7a5a3a', x + Math.cos(a) * (p.r - 1) - 1, y + Math.sin(a) * (p.r - 1) - 1, 3, 2); }
@@ -181,5 +185,56 @@
     for (let i = 0; i < 70; i++) { const x = rng() * W, y = rng() * H; R(g, ['#e8d860', '#f0f0e8', '#d890c8'][i % 3], x, y, 2, 2); }
     // a soft mossy cast over the whole ground
     g.fillStyle = 'rgba(40,80,40,0.12)'; g.fillRect(0, 0, W, H);
+  };
+
+  // ------------------------------------------------------------------ Ground Zero
+  const ZW = [ // ruined ring wall of the Sector Zero complex
+    [560, 180, 200, T], [860, 180, 240, T], [1200, 180, 140, T],
+    [1324, 180, T, 240], [1324, 520, T, 280], [1324, 900, T, 180],
+    [560, 1064, 140, T], [800, 1064, 200, T], [1100, 1064, 240, T],
+    [560, 180, T, 380], [560, 700, T, 380],
+  ];
+  const ZOBJ = [
+    ['crate', 700, 560, 22, 16], ['crate', 724, 566, 18, 14], ['container', 1180, 420, 64, 26], ['container', 640, 420, 60, 24],
+    ['sandbag', 760, 700, 44, 10], ['sandbag', 1060, 540, 44, 10], ['jeep', 860, 960, 38, 20], ['jeep', 1000, 440, 38, 20],
+  ];
+  Ridge.addZero = function (L, rng) {
+    const Z = { x: 560, y: 180, w: 780, h: 900 }, pit = { x: 950, y: 630, r: 120 };
+    L.trees = L.trees.filter((t) => !(t.x > Z.x - 20 && t.x < Z.x + Z.w + 20 && t.y > Z.y - 20 && t.y < Z.y + Z.h + 20) && !(t.x < 520 && t.y > 540 && t.y < 740) && !(t.x < 520 && t.y < 560));
+    const overlap = (a, b, m) => a.x < b.x + b.w + m && a.x + a.w + m > b.x && a.y < b.y + b.h + m && a.y + a.h + m > b.y, boxes = [];
+    const add = (pr) => { L.props.push(pr); boxes.push(pr.box); };
+    ZW.forEach(([x, y, w, h]) => add({ type: 'facobj', kind: 'wall', x, y, w, h, collide: 'rect', box: { x, y, w, h } }));
+    ZOBJ.forEach(([kind, x, y, w, h]) => add({ type: 'facobj', kind, x, y, w, h, collide: 'rect', box: { x, y, w, h }, v: Math.floor(rng() * 4) }));
+    add({ type: 'facobj', kind: 'tank', x: pit.x, y: pit.y, r: 38, collide: 'circle', box: { x: pit.x - 38, y: pit.y - 38, w: 76, h: 76 } });
+    const lane = [{ x: 0, y: 590, w: 620, h: 100 }, { x: pit.x - pit.r, y: pit.y - pit.r, w: pit.r * 2, h: pit.r * 2 }, { x: 100, y: 540, w: 140, h: 200 }];
+    L.props = L.props.filter((p) => p.type === 'facobj' || !p.box || (!boxes.some((b) => overlap(p.box, b, 8)) && !lane.some((b) => overlap(p.box, b, 4))));
+    L.fires = L.fires.filter((f) => !(f.x < 480 && ((f.y > 520 && f.y < 760) || f.y < 560)));
+    [[880, 560], [1030, 710], [700, 680], [1230, 620], [850, 360]].forEach(([x, y], i) => L.fires.push({ x, y, size: 1.0 + (i % 2) * 0.3, seed: 40 + i, big: true }));
+    L.zeroGlow = [pit.x, pit.y];
+  };
+  Q.drawZero = function (g) {
+    const rng = lcg(4422), pit = { x: 950, y: 630, r: 120 };
+    // a blasted concrete apron inside the ring
+    R(g, '#4a4640', 560, 180, 780, 900);
+    for (let i = 0; i < 2600; i++) R(g, rng() < 0.5 ? '#403c36' : '#58524a', 560 + rng() * 780, 180 + rng() * 900, 2 + (rng() < 0.3), 1);
+    for (let x = 640; x < 1340; x += 80) R(g, 'rgba(0,0,0,0.2)', x, 180, 1, 900);
+    for (let y = 260; y < 1080; y += 80) R(g, 'rgba(0,0,0,0.2)', 560, y, 780, 1);
+    // scorched craters and blood
+    for (let i = 0; i < 60; i++) disc(g, 570 + rng() * 760, 190 + rng() * 880, 3 + Math.floor(rng() * 9), 'rgba(10,8,8,0.35)');
+    // the containment pit: concentric hazard rings, glowing red cracks and the tank at the centre
+    disc(g, pit.x, pit.y, pit.r + 10, '#2a2622'); disc(g, pit.x, pit.y, pit.r + 4, '#d8b020'); disc(g, pit.x, pit.y, pit.r, '#1c1a18');
+    for (let a = 0; a < 40; a++) { const an = a / 40 * 6.283; R(g, a % 2 ? '#d8b020' : '#16161a', pit.x + Math.cos(an) * (pit.r + 7) - 2, pit.y + Math.sin(an) * (pit.r + 7) - 2, 4, 4); }
+    disc(g, pit.x, pit.y, pit.r - 8, '#262220'); disc(g, pit.x, pit.y, pit.r - 30, '#322c28'); disc(g, pit.x, pit.y, pit.r - 60, '#1c1816');
+    for (let i = 0; i < 14; i++) { const an = rng() * 6.283; for (let d = 40; d < pit.r - 10; d += 3) R(g, d % 6 ? '#8a1a10' : '#e0481c', pit.x + Math.cos(an + d * 0.01) * d, pit.y + Math.sin(an + d * 0.01) * d, 2, 2); }
+    const gl = g.createRadialGradient(pit.x, pit.y, 10, pit.x, pit.y, 200); gl.addColorStop(0, 'rgba(120,255,140,0.3)'); gl.addColorStop(1, 'rgba(120,255,140,0)'); g.fillStyle = gl; g.fillRect(pit.x - 200, pit.y - 200, 400, 400);
+    // the catwalk on the north side of the pit (the Director watches from here)
+    R(g, '#2a2e34', 860, 456, 180, 22); R(g, '#4a525a', 860, 456, 180, 3); R(g, '#363c44', 860, 475, 180, 3);
+    for (let x = 866; x < 1040; x += 10) R(g, '#1c2026', x, 460, 1, 14);
+    R(g, '#8a929c', 860, 452, 180, 2); R(g, '#8a929c', 860, 478, 180, 2);
+    // painted sign
+    g.save(); g.font = 'bold 10px monospace'; g.textAlign = 'center'; g.fillStyle = 'rgba(230,200,170,0.5)'; g.fillText('SECTOR ZERO', 950, 220); g.restore();
+    // rubble where the ring wall has fallen
+    for (let i = 0; i < 90; i++) R(g, ['#4a5058', '#6a727c', '#363c44'][i % 3], 540 + rng() * 820, 170 + rng() * 920, 2 + rng() * 4, 2 + rng() * 3);
+    this.props.filter((p) => p.type === 'facobj').forEach((p) => drawObj(g, p));
   };
 })();

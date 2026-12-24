@@ -227,6 +227,7 @@
     if (this.map.base && this.drawCamp) this.drawCamp(g, rng);
     if (this.map.farmstead && this.drawFarmstead) this.drawFarmstead(g, rng);
     if (this.map.facility && this.drawRidge) this.drawRidge(g, rng);
+    if (this.map.zero && this.drawZero) this.drawZero(g, rng);
     if (this.map.overgrown && this.drawOvergrowth) this.drawOvergrowth(g, rng);
 
     // House floors, furniture, walls

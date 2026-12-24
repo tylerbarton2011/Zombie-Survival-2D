@@ -39,6 +39,8 @@
   add('cinder', 'Cinder', 1300, 21, 30, 14, [0, 0], 2500);
   // Story mode boss (Part 2, Chapter 1): Mr. Hargrove, the farmer next door, with his scythe.
   add('harvester', 'The Harvester', 1500, 19, 32, 15, [0, 0], 3000);
+  // Story mode (Part 2, Chapter 3): Patient Zero, the first infected.
+  add('patientzero', 'Patient Zero', 3600, 25, 38, 17, [0, 0], 6000);
   // Story mode (Part 2, Chapter 2): the facility's infected guards and their commander, Warden Kessler.
   add('warden', 'Warden Kessler', 2200, 21, 34, 15, [0, 0], 3500);
   Z.guard = { name: 'Infected Guard', hp: 90, speed: 33, dmg: 15, radius: 6.5, coins: [0, 0], score: 160 };
@@ -76,6 +78,10 @@
     flechettes: { type: 'fan', n: 6, spread: 0.7, spd: 230, r: 3, f: 0.45, st: 'scalpel', life: 1.6, wind: 0.8, text: 'SUPPRESSING FIRE!', tc: '#cfd4d8' },
     rush: { type: 'charge', spd: 320, wind: 0.9, wide: 7, text: 'BREACH CHARGE!' },
     stun: { type: 'slam', r: 120, f: 0.3, wind: 1.1, col: '#9ad0ff' } }, { enrage: 0.35 });
+  SL('patientzero', 'The first infected. Lunges across the arena, spits waves of toxic bile and screams a shockwave that throws you back', ['lunge', 'bile', 'scream'], {
+    lunge: { type: 'charge', spd: 340, wind: 0.8, wide: 8, text: 'PATIENT ZERO LUNGES!' },
+    bile: { type: 'fan', n: 7, spread: 1.0, spd: 160, r: 8, f: 0.5, st: 'acid', life: 2.4, wind: 0.9, text: 'TOXIC BILE!', tc: '#9aff6a' },
+    scream: { type: 'slam', r: 170, f: 0.3, wind: 1.2, col: '#9aff6a' } }, { enrage: 0.4 });
   // ---- Pine Hollow
   SL('pine1', 'Roots burst from the ground in a line and a ground slam', ['roots', 'slam'], {
     roots: { type: 'spots', pat: 'line', n: 7, rr: 15, step: 0.1, wind: 0.9, f: 0.8, st: 'root', text: 'ROOTS!', tc: '#8acf5a' },

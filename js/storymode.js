@@ -322,10 +322,49 @@
         { end: true },
       ],
     },
+    {
+      id: 6, no: 3, part: 2, hero: 'jake', title: 'Dead Sector', sub: 'Ground Zero', map: 'groundzero', level: 5, mods: { hp: 1.2 }, kit: { shotgun: true }, final: true,
+      steps: [
+        { card: { title: 'CHAPTER THREE', sub: 'Ground Zero  -  Where it began' } },
+        { cine: 'zeroArrive' },
+        { allies: ['mark'], talk: [
+          { who: 'mark', expr: 'angry', text: 'Sector Zero. Every road on every map ends here.' },
+          JT('Stay close, Dad.'),
+          { who: 'mark', expr: 'smile', text: 'You keep saying that. I should be the one saying it.' },
+        ] },
+        { goto: { fx: 0.375, fy: 0.533, r: 44, horde: 5 }, obj: 'Reach the Sector Zero gate', ammo: 80, banner: ['GROUND ZERO', 'Mark fights beside you'], pool: ['walker', 'walker', 'runner', 'crawler', 'guard'] },
+        { kill: 14, obj: 'Fight through the outer ring', rate: 1.0, alive: 6, ammo: 90, pool: ['walker', 'runner', 'crawler', 'guard', 'guard', 'spitter'] },
+        { goto: { fx: 0.5, fy: 0.55, r: 44, horde: 6 }, obj: 'Enter the Sector Zero complex', ammo: 90, pool: ['guard', 'guard', 'runner', 'brute', 'spitter'] },
+        { talk: [
+          { who: 'narr', text: 'Inside the broken ring wall the ground slopes down toward a pit. A glass tank stands at the bottom, lit sick green, and something dark hangs inside it.' },
+          { who: 'mark', expr: 'shock', text: 'That is what they were hiding. That is what the whole world burned for.' },
+          JT('What is it?', 'scared'),
+        ] },
+        { doc: { title: 'PROJECT DEAD SECTOR - FILE 001', paras: [
+          'SUBJECT 0: Male, 38. Infected during Test 14. Survived. Cannot die.',
+          'LEADERSHIP DECISION: Test 14 was an accident, but the Subject is valuable. His blood carries the original strain and the only known resistance.',
+          'ORDER: Contain the Subject. Bury the incident. Tell the world it was a natural outbreak.',
+          '- Director Halden, Operation Lead' ] } },
+        { kill: 14, obj: 'Clear the complex', rate: 0.9, alive: 7, ammo: 100, pool: ['guard', 'guard', 'guard', 'brute', 'spitter', 'runner'] },
+        { goto: { fx: 0.594, fy: 0.45, r: 44, horde: 6 }, obj: 'Reach the containment pit', ammo: 100, pool: ['guard', 'guard', 'runner', 'brute', 'crawler'] },
+        { cine: 'directorRelease' },
+        { kill: 20, obj: 'Survive the outbreak', rate: 0.6, alive: 9, ammo: 120, banner: ['CONTAINMENT BREACH', 'Every infected in the facility is coming'], pool: ['walker', 'runner', 'guard', 'guard', 'brute', 'crawler', 'spitter'] },
+        { talk: [
+          { who: 'mark', expr: 'angry', text: 'The tank is empty. Whatever was in it is still down here with us.' },
+          JT('Then we finish it. Together.', 'angry'),
+        ] },
+        { cine: 'zeroIntro' },
+        { boss: 'patientzero', obj: 'Defeat Patient Zero', ammo: 140, grenades: 4 },
+        { cine: 'markTurns' },
+        { cine: 'finale' },
+        { end: true },
+      ],
+    },
   ];
 
   // Companions who fight beside the player (survivors and, later, Mark). Invulnerable, they shoot the nearest zombie in sight.
   const ALLY = {
+    markinf: { name: 'Mark', dmg: 0, iv: 9, range: 0, sp: 0, pal: { coat: '#6a5a3a', coatD: '#4a3e28', hair: '#2a1d12', pack: '#3a3a40', skin: '#9ab88a', veins: '#9aff6a' }, col: '#fff' },
     mark: { name: 'Mark', dmg: 20, iv: 0.4, range: 250, sp: 82, pal: { coat: '#6a5a3a', coatD: '#4a3e28', hair: '#2a1d12', pack: '#3a3a40' }, col: '#ffd84a' },
   };
 
@@ -355,6 +394,7 @@
     // a step may carry map: 'xyz' to move the story to another map from that step on
     mapFor(ch, step) { let m = ch.map; for (let i = 0; i <= step && i < ch.steps.length; i++) { const st = ch.steps[i]; if (st.map) m = st.map; if (st.variant) m = st.variant; } return m; },
     begin(g) {
+      if (g.canvas) { g.canvas.style.transition = ''; g.canvas.style.transform = ''; g.canvas.style.opacity = ''; }
       const pd = this.pending; this.pending = null;
       const p = g.player, ch = pd.ch;
       g.wave = ch.level; g.waveState = 'story'; g.spawnQueue = []; g.bossType = null; g.bossT = 0; g.coins = 0; g.score = 0;
@@ -497,8 +537,9 @@
       g.state = 'paused'; ZS.Input.reset();
       const el = $('story-end'); $('se-title').textContent = 'CHAPTER ' + (S.ch.no || S.ch.id) + ' COMPLETE';
       $('se-name').textContent = S.ch.title.toUpperCase();
+      if (g.canvas) { g.canvas.style.transition = ''; g.canvas.style.transform = ''; g.canvas.style.opacity = ''; }
       const nx = CHAPTERS.find((c) => c.id === S.ch.id + 1 && ZS.Story.chapterAllowed(c));
-      $('se-next').textContent = nx ? 'NEXT: ' + nx.title.toUpperCase() + (nx.locked ? '  -  COMING SOON' : '') : 'TO BE CONTINUED';
+      $('se-next').textContent = S.ch.final ? 'THE END' : nx ? 'NEXT: ' + nx.title.toUpperCase() + (nx.locked ? '  -  COMING SOON' : '') : 'TO BE CONTINUED';
       ZS.UI.show('story-end');
     },
     onDeath(g) {
@@ -884,6 +925,101 @@
       { k: 'say', lines: [{ who: 'sfx', text: '* The pickup gives one last wheeze and dies for good. *' }, JT('Thanks for getting me this far, Grandpa.', 'grief'), JT('Fine. On foot from here.', 'neutral')] },
       { k: 'do', fn: () => { S.hidePlayer = false; p.x = tr.x - 4; p.y = tr.y + 24; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
       { k: 'move', a: p, x: 240, y: 1012, sp: 55 },
+    ];
+  };
+
+  // ---- Part 2, Chapter 3 (Dead Sector) ----
+  // Jake and Mark walk across the wasteland to the Sector Zero gate.
+  SM.CINES.zeroArrive = (g, S, G) => {
+    const p = g.player, mk = SM.actor('mark', p.x - 26, p.y + 18, 0);
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.angle = 0; } },
+      { k: 'say', lines: [{ who: 'narr', text: 'The road ends at a wasteland. Ash drifts across a crater a mile wide, and at its centre, a ring of broken concrete. Sector Zero.' }] },
+      { k: 'move', a: p, x: 330, y: 640, sp: 40, bg: true },
+      { k: 'move', a: mk, x: 305, y: 660, sp: 40 },
+      { k: 'say', lines: [
+        { who: 'mark', expr: 'neutral', text: 'It is quieter than I expected.' },
+        JT('Dad... are you okay? You keep rubbing your arm.', 'neutral'),
+        { who: 'mark', expr: 'smile', text: 'Old needle marks. They itch in the cold. I am fine, son.' },
+      ] },
+      { k: 'move', a: p, x: 400, y: 640, sp: 40, bg: true },
+      { k: 'move', a: mk, x: 375, y: 660, sp: 40 },
+      { k: 'wait', t: 0.4 },
+    ];
+  };
+
+  // The Director appears on the catwalk, tells the truth and releases Patient Zero.
+  SM.CINES.directorRelease = (g, S, G) => {
+    const p = g.player, a0 = (S.allies || []).find((q) => q.kind === 'mark') || { x: p.x - 24, y: p.y + 14 };
+    const mk = SM.actor('mark', a0.x, a0.y, 0), dir = SM.actor('soldier', 950, 466, Math.PI / 2);
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; S.allies = []; S.allyKinds = []; ZS.Audio.play('groan'); } },
+      { k: 'move', a: p, x: 950, y: 568, sp: 60, bg: true },
+      { k: 'move', a: mk, x: 912, y: 576, sp: 60 },
+      { k: 'say', lines: [
+        { who: 'director', text: 'Subject Mark. I wondered whether you would crawl back to me.' },
+        { who: 'mark', expr: 'angry', text: 'Halden.' },
+        { who: 'director', text: 'You wanted the truth, so here it is. Test 14 was ours. The outbreak was never an accident. The man in that tank was my first volunteer, and he did not die.' },
+        JT('You let the whole world burn!', 'angry'),
+        { who: 'director', text: 'Command buried the files and called it nature. As long as Zero lives, we own the only cure. And you, Mark... you are the only man alive whose blood did not reject our strain.' },
+        { who: 'mark', expr: 'shock', text: 'What did you put in me?' },
+        { who: 'director', text: 'The future. But Command has ordered this site purged, and I have no use for witnesses.' },
+        { who: 'director', text: 'Release Subject Zero. Let him clean up the evidence.' },
+      ] },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(10); g.fx.ring && g.fx.ring(950, 630, 40, '#9aff6a'); g.fx.burst && g.fx.burst(950, 630, 24, '#9aff6a'); g.fx.dust(950, 630, 14); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The glass tank explodes outward. Alarms scream across the complex. Every cell door on every level slams open. *' }, { who: 'director', text: 'No... wait! Not me! I gave the order, I...' }] },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(12); } },
+      { k: 'move', a: dir, x: 950, y: 380, sp: 70 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Something huge drags the Director off the catwalk. His scream stops. *' }, { who: 'mark', expr: 'angry', text: 'Jake! Here they come!' }] },
+    ];
+  };
+  SM.CINES.zeroIntro = bossIntro('patientzero', '#9aff6a', '* The tank is empty. A pale, wasted figure unfolds itself from the wreckage, tubes trailing from its arms. It looks at Jake, then at Mark, and smiles. *', { who: 'mark', expr: 'shock', text: 'That is Zero. Do not let it touch you, Jake.' }, 30, []);
+
+  // Patient Zero is down, but Mark has been infected with the stronger strain. Jake has to put him down.
+  SM.CINES.markTurns = (g, S, G) => {
+    const p = g.player, a0 = (S.allies || []).find((q) => q.kind === 'mark') || { x: p.x - 24, y: p.y + 14 };
+    const mk = SM.actor('mark', a0.x, a0.y, 0), shake = (n) => { const o = []; for (let i = 0; i < n; i++) o.push({ k: 'do', fn: () => { mk.x += (i % 2 ? 2 : -2); g.addShake && g.addShake(2); } }, { k: 'wait', t: 0.07 }); return o; };
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; S.allies = []; S.allyKinds = []; mk.kind = 'markinf'; mk.kind = 'mark'; } },
+      { k: 'wait', t: 0.5 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Patient Zero hits the ground and does not rise. The pit goes quiet. Only the alarms and the wind. *' }] },
+      { k: 'move', a: mk, x: p.x - 24, y: p.y + 6, sp: 25 },
+      { k: 'say', lines: [JT('We did it, Dad. It is over.', 'smile'), { who: 'mark', expr: 'grief', text: 'Jake... look at my arm.' }] },
+      { k: 'do', fn: () => { mk.kind = 'markinf'; ZS.Audio.play('groan'); } },
+      { k: 'say', lines: [
+        { who: 'narr', text: 'Black veins crawl up Mark\'s forearm, past the old needle marks and past the claw cut Zero left in the last second of the fight.' },
+        JT('No. No, no. We can fix it. We can find a cure!', 'scared'),
+        { who: 'mark', expr: 'grief', text: 'Halden was right about one thing. It was not the bite. They tested a stronger strain on me at the Ridge, for weeks. It has been waiting. The bite just woke it up.' },
+        { who: 'mark', expr: 'grief', text: 'I can feel it, Jake. I have a minute. Maybe less.' },
+        JT('Dad, please...', 'grief'),
+        { who: 'mark', expr: 'neutral', text: 'There is one round left in this. I saved it for now. Take it.' },
+        JT('I can not. I will not.', 'grief'),
+        { who: 'mark', expr: 'grief', text: 'You carried me through the whole world. Carry me one more step. Do not let me be the thing that hurts you.' },
+      ] },
+      { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
+      ...shake(8),
+      { k: 'say', lines: [{ who: 'sfx', text: '* Mark\'s breath turns into a rattle. His eyes flicker green. *' }, { who: 'mark', expr: 'angry', text: 'Now, Jake... Now! While I can still see you!' }] },
+      { k: 'do', fn: () => { p.angle = Math.atan2(mk.y - p.y, mk.x - p.x); } },
+      { k: 'wait', t: 1.2 },
+      { k: 'do', fn: () => { ZS.Audio.play('pistol'); g.addShake && g.addShake(8); g.fx.burst && g.fx.burst(mk.x, mk.y, 8, '#ffffff'); } },
+      { k: 'wait', t: 1.6 },
+    ];
+  };
+
+  // The end: Jake alone in the wasteland holding his father, and the world zooms out into nothing.
+  SM.CINES.finale = (g, S, G) => {
+    const p = g.player, site = { x: 260, y: 300 }, body = { x: site.x + 12, y: site.y + 6, angle: 0.25, img: window.StoryCast.markBody(), key: 'markbody' };
+    const cv = g.canvas;
+    return [
+      { k: 'fade', fn: () => { g.zombies.length = 0; S.actors.length = 0; S.props.push(body); p.x = site.x - 8; p.y = site.y; p.angle = 0; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } },
+      { k: 'wait', t: 1.5 },
+      { k: 'say', lines: [
+        { who: 'narr', text: 'The alarms died hours ago. The fires burned out. Out in the ash there is nothing left to fight.' },
+        { who: 'narr', text: 'Jake sits in the wasteland with his father in his arms, and does not move.' },
+      ] },
+      { k: 'do', fn: () => { cv.style.transition = 'transform 16s cubic-bezier(.4,0,.9,1), opacity 4s ease-in 12s'; cv.style.transformOrigin = '50% 50%'; cv.style.transform = 'scale(0.03)'; cv.style.opacity = '0'; } },
+      { k: 'wait', t: 17 },
     ];
   };
 
