@@ -309,7 +309,6 @@
         ] },
         { kill: 16, obj: 'Hold the cell block', rate: 0.85, alive: 7, ammo: 100, banner: ['MARK JOINS YOU', 'He fights beside you'], pool: ['guard', 'guard', 'guard', 'runner', 'brute', 'crawler'] },
         { goto: { fx: 0.93, fy: 0.52, r: 44, horde: 7 }, obj: 'Fight to the east gap', ammo: 100, pool: ['guard', 'guard', 'brute', 'runner', 'spitter'] },
-        { kill: 12, obj: 'Hold the east gap', rate: 0.8, alive: 7, ammo: 100, pool: ['guard', 'guard', 'guard', 'brute', 'runner'] },
         { talk: [
           { who: 'narr', text: 'Beyond the east wall the snow is deep and quiet. Behind them the facility burns. Father and son stand on the ridge, breathing hard.' },
           { who: 'mark', expr: 'grief', text: 'Five years. I thought I had lost you both.' },
