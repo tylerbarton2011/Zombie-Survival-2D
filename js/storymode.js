@@ -253,7 +253,7 @@
           JT('Dad. I am coming.', 'angry'),
           { who: 'narr', text: 'The ground starts to shake. Every nest in the city has woken up.' },
         ] },
-        { kill: 10, obj: 'Get out of the city', rate: 0.9, alive: 6, ammo: 70 },
+        { goto: { fx: 0.425, fy: 0.527, r: 40, horde: 9 }, obj: 'Get back to the truck', ammo: 70 },
         { cine: 'leaveCity' },
         { map: 'ridge', card: { title: 'DEAD WINTER', sub: 'Black Ridge  -  The frozen north' } },
         { cine: 'ridgeArrive' },
@@ -826,7 +826,13 @@
 
   // ---- Part 2, Chapter 2 cutscenes: Jake's truck, the clue, and the long drive north ----
   const mkTruck = (x, y) => ({ x, y, angle: 0, img: window.StoryCast.farmTruck(), key: 'truck' });
-  const drive = (g, tr, n, at) => { const o = []; for (let i = 0; i < n; i++) o.push({ k: 'do', fn: () => { g.fx.dust(tr.x - 16, tr.y, 4); if (i % 4 === 0) ZS.Audio.play('groan'); } }, { k: 'wait', t: 0.33 }); return o; };
+  // drive the truck (with Jake hidden inside it) to a point: both tween together, with dust, and the scene only moves on once both have arrived
+  const ride = (g, tr, p, to, sp) => {
+    const n = Math.max(0, Math.floor(Math.hypot(to.x - tr.x, to.y - tr.y) / sp / 0.33) - 1), o = [{ k: 'move', a: p, x: to.x, y: to.y, sp, bg: true }, { k: 'move', a: tr, x: to.x, y: to.y, sp, bg: true }];
+    for (let i = 0; i < n; i++) o.push({ k: 'do', fn: () => { g.fx.dust(tr.x - 16, tr.y, 4); if (i % 4 === 0) ZS.Audio.play('groan'); } }, { k: 'wait', t: 0.33 });
+    o.push({ k: 'move', a: tr, x: to.x, y: to.y, sp }, { k: 'move', a: p, x: to.x, y: to.y, sp });
+    return o;
+  };
 
   // Jake rolls into the overgrown city in Grandpa's truck and gets out where the road ends.
   SM.CINES.cityArrive = (g, S, G) => {
@@ -835,11 +841,10 @@
       { k: 'do', fn: () => { g.zombies.length = 0; S.hidePlayer = true; S.props.push(tr); p.x = tr.x; p.y = tr.y; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; ZS.Audio.play('groan'); } },
       { k: 'wait', t: 0.8 },
       { k: 'say', lines: [{ who: 'narr', text: 'North of Ashbury the highway runs out. Grandpa\'s old pickup rattles up the cracked road into a city the forest has swallowed whole.' }] },
-      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: stop.x, y: stop.y, sp: 70, done: false })); } },
-      ...drive(g, tr, 18),
+      ...ride(g, tr, p, stop, 70),
       { k: 'wait', t: 0.6 },
       { k: 'do', fn: () => { ZS.Audio.play('clang'); S.hidePlayer = false; p.x = tr.x - 4; p.y = tr.y + 24; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
-      { k: 'move', a: p, x: tr.x + 40, y: tr.y + 30, sp: 50 },
+      { k: 'move', a: p, x: stop.x + 40, y: stop.y + 30, sp: 50 },
       { k: 'say', lines: [JT('The road ends here. Vines have eaten it.', 'neutral'), JT('From here it is on foot. Quietly.', 'neutral')] },
     ];
   };
@@ -862,21 +867,19 @@
     ];
   };
 
-  // Every nest wakes up. Jake runs back to the truck and drives out of the city.
+  // Every nest wakes up. Jake (back at the parked truck) jumps in and drives out of the city.
   SM.CINES.leaveCity = (g, S, G) => {
-    const p = g.player, tr = (S.props || []).find((q) => q.key === 'truck') || (S.props.push(mkTruck(0, 0)), S.props[S.props.length - 1]), spot = { x: 1200, y: 606 }, out = { x: 1750, y: 606 };
+    const p = g.player, find = () => (S.props || []).find((q) => q.key === 'truck'), out = { x: 1560, y: 606 };
+    let tr = find(); if (!tr) { tr = mkTruck(640, 602); S.props.push(tr); SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); }
     return [
-      { k: 'do', fn: () => { g.zombies.length = 0; } },
-      { k: 'fade', fn: () => { tr.x = spot.x; tr.y = spot.y; tr.angle = 0; p.x = spot.x - 90; p.y = spot.y + 40; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
-      { k: 'say', lines: [{ who: 'sfx', text: '* The whole city is roaring behind him. Jake sprints the last stretch to the truck, shotgun clattering against his back. *' }] },
-      { k: 'move', a: p, x: tr.x - 10, y: tr.y + 20, sp: 90 },
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The whole city is roaring behind him. Every nest has woken. *' }] },
+      { k: 'move', a: p, x: tr.x - 8, y: tr.y + 22, sp: 90 },
       { k: 'do', fn: () => { S.hidePlayer = true; p.x = tr.x; p.y = tr.y; ZS.Audio.play('clang'); } },
       { k: 'wait', t: 0.6 },
       { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(4); g.fx.dust(tr.x - 20, tr.y, 10); } },
       { k: 'say', lines: [{ who: 'sfx', text: '* The engine catches on the second try. *' }, JT('Go, go, go!', 'scared')] },
-      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: out.x, y: out.y, sp: 110, done: false })); } },
-      ...drive(g, tr, 14),
-      { k: 'fade', fn: () => { S.hidePlayer = false; } },
+      ...ride(g, tr, p, out, 100),
     ];
   };
 
@@ -887,8 +890,7 @@
       { k: 'do', fn: () => { g.zombies.length = 0; S.hidePlayer = true; S.props.push(tr); p.x = tr.x; p.y = tr.y; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; ZS.Audio.play('groan'); } },
       { k: 'wait', t: 0.8 },
       { k: 'say', lines: [{ who: 'narr', text: 'Three days of snow and switchbacks. Jake nurses the old pickup up the last frozen road toward a wall of black concrete.' }] },
-      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: stop.x, y: stop.y, sp: 60, done: false })); } },
-      ...drive(g, tr, 6),
+      ...ride(g, tr, p, stop, 60),
       { k: 'do', fn: () => { tr.smoke = true; ZS.Audio.play('clang'); g.addShake && g.addShake(3); } },
       { k: 'say', lines: [{ who: 'sfx', text: '* The engine coughs, clanks, and shudders. Steam pours from under the bonnet. *' }, JT('No. No, no, no. Not now!', 'scared')] },
       { k: 'wait', t: 0.5 },
