@@ -26,7 +26,7 @@
       on('btn-build-back', () => this.buildBack());
       on('btn-howto', () => this.show('howto'));
       on('btn-settings', () => { this.setFrom = 'menu'; ZS.Settings.render(); this.show('settings'); });
-      on('btn-story', () => ZS.Story.open()); on('btn-story-back', () => { ZS.Story.skip(); this.show('menu'); }); on('btn-story-demo', () => ZS.Story.demo()); on('btn-se-menu', () => { ZS.Game.toMenu(); });
+      { const st = $('mode-story'), go = () => { A.init(); A.play('click'); ZS.Story.open(); }; st.addEventListener('click', go); st.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); } on('btn-story-back', () => { ZS.Story.skip(); this.showModes('sp'); }); on('btn-story-demo', () => ZS.Story.demo()); on('btn-se-menu', () => { ZS.Game.toMenu(); });
       on('btn-rebind', () => { this.renderKeys(); this.show('keys'); });
       on('btn-keys-back', () => { ZS.Keys.capturing = null; this.show('settings'); });
       on('key-reset', () => { ZS.Keys.reset(); $('key-msg').textContent = 'Keys reset to the defaults.'; });
@@ -87,7 +87,7 @@
     showModes(ctx) {
       this.modeCtx = ctx; this.baseFlow = false; this.sandboxFlow = false; ZS.Game.daily = null;
       $('mode-sandbox').style.display = ctx === 'sp' ? '' : 'none'; $('mode-sandbox-sub').style.display = ctx === 'sp' ? '' : 'none';
-      $('mode-daily').style.display = ctx === 'sp' ? '' : 'none';
+      $('mode-daily').style.display = ctx === 'sp' ? '' : 'none'; $('mode-story').style.display = ctx === 'sp' ? '' : 'none';
       { const d = ZS.Daily.today(), D = ZS.Daily, st = D.status(), ex = $('daily-explain');
         $('mode-daily-sub').textContent = ctx === 'sp' ? 'Today: ' + ZS.MAPS[d.map].name + ' - ' + d.muts.map((k) => D.MUTS[k].n).join(' + ') : '';
         ex.style.display = ctx === 'sp' ? '' : 'none';
@@ -95,7 +95,7 @@
           '<p><b>Today\'s twists</b></p><ul>' + d.muts.map((k) => '<li><b>' + D.MUTS[k].n + '</b>: ' + D.MUTS[k].d + '</li>').join('') + '</ul>' +
           '<p><b>Today\'s goals</b> (checked when your run ends)</p><ul>' + D.goals().map((g) => '<li>' + D.goalText(g) + '</li>').join('') + '</ul>' +
           '<p>Goals done today: <b>' + st.done + ' / 3</b> &nbsp; Streak (all 3 goals): <b>' + st.streak + ' day' + (st.streak === 1 ? '' : 's') + '</b></p>'; }
-      $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER';
+      $('modes-title').textContent = ctx === 'mp' ? 'MULTIPLAYER' : 'SINGLEPLAYER & STORY';
       $('mode-survival-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, UP TO 4 PLAYERS' : 'SOLO RUN';
       $('mode-base-sub').textContent = ctx === 'mp' ? 'ONLINE CO-OP, SHARED BASE, UP TO 4 PLAYERS' : 'SOLO. YOUR BASE, YOUR RULES';
       this.show('modes');

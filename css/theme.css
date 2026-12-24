@@ -91,7 +91,7 @@ body.app .menu-grid .btn { font-size: 19px; padding: 8px 14px; letter-spacing: 3
 .mode-art.pic::before { content: ""; position: absolute; inset: 0; background: linear-gradient(transparent 40%, rgba(5,6,4,.85)); }
 .mode-art.pic::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: repeating-linear-gradient(-45deg, #8a6a2a 0 8px, #14130d 8px 16px); opacity: .65; }
 .mode-art b { font-family: var(--head); font-weight: 400; font-size: 14px; letter-spacing: 6px; color: #b9ae8c; position: absolute; right: 12px; top: 10px; text-shadow: 1px 1px 0 #000; }
-.m-survival .mode-art b, .m-base .mode-art b { color: #b9ae8c; }
+.m-survival .mode-art b, .m-base .mode-art b, .m-story .mode-art b { color: #b9ae8c; }
 .mode-name { font-family: var(--head); font-weight: 400; font-size: 30px; letter-spacing: 4px; color: #e0d6b6; }
 .mode-name em { background: var(--red); color: #f0e6c4; font-family: var(--font); font-weight: 700; }
 .mode-tag { color: var(--gold); font-weight: 600; } .mode-card ul { color: var(--dim); } .mode-sub { color: var(--green); font-weight: 700; letter-spacing: 2px; }
@@ -197,3 +197,9 @@ body.bg-on #menu { background: linear-gradient(90deg, rgba(4,5,3,.82) 0%, rgba(4
 #killcam .kc-sub { position: absolute; top: 66px; width: 100%; text-align: center; font-size: 12px; color: var(--dim); letter-spacing: 2px; text-transform: uppercase; }
 #killcam .kc-bar { position: absolute; left: 12%; right: 12%; bottom: 26px; height: 5px; background: rgba(0,0,0,.6); border: 1px solid #000; }
 #killcam #killcam-fill { height: 100%; width: 0; background: var(--red); }
+
+/* Singleplayer shows three mode cards (Survival, Base Defence, Story): fit them on one row */
+#modes .builds-wrap { width: min(1140px, 100%); }
+#modes .mode-cards { gap: 22px; flex-wrap: nowrap; }
+#modes .mode-card { width: 100%; max-width: 340px; min-width: 0; flex: 1 1 0; }
+@media (max-width: 900px) { #modes .mode-cards { flex-wrap: wrap; } #modes .mode-card { flex: 0 1 340px; } }
