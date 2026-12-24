@@ -227,6 +227,7 @@
       id: 5, no: 2, part: 2, hero: 'jake', title: 'Dead Winter', sub: 'The Overgrowth', map: 'overgrown', level: 4, mods: { hp: 1.15 }, kit: { shotgun: true },
       steps: [
         { card: { title: 'CHAPTER TWO', sub: 'The Overgrowth  -  Weeks after Ashbury' } },
+        { cine: 'cityArrive' },
         { talk: [
           { who: 'narr', text: 'Somewhere north of Ashbury, a city has been taken back by the forest. Vines swallow the towers. Grass splits the roads. The only sounds are birds, and the other thing.' },
           JT('Eleven days since the farm. Four since I saw another person.'),
@@ -239,11 +240,8 @@
           JT('The nests. They were sleeping.', 'scared'),
         ] },
         { kill: 12, obj: 'Fight through the nests', rate: 1.1, alive: 5, ammo: 60, banner: ['THE OVERGROWTH', 'Stay mobile'] },
-        { goto: { fx: 0.22, fy: 0.78, r: 36, horde: 5 }, obj: 'Search the wrecked army convoy', ammo: 60 },
-        { talk: [
-          { who: 'narr', text: 'An army transport lies on its side, wrapped in ivy. The driver is still in his seat. A clipboard is wedged between his hands.' },
-          JT('Military. The same trucks that took Dad.', 'shock'),
-        ] },
+        { prop: 'convoy', goto: { fx: 0.22, fy: 0.78, r: 36, horde: 5 }, obj: 'Search the wrecked army convoy', ammo: 60 },
+        { cine: 'clueFind' },
         { doc: { title: 'CONVOY 9 - TRANSPORT LOG', paras: [
           'ROUTE: Ashbury Sector -> BLACK RIDGE',
           'CARGO: 1 x civilian, male, "MARK". Sedated. Priority hold.',
@@ -256,7 +254,9 @@
           { who: 'narr', text: 'The ground starts to shake. Every nest in the city has woken up.' },
         ] },
         { kill: 10, obj: 'Get out of the city', rate: 0.9, alive: 6, ammo: 70 },
+        { cine: 'leaveCity' },
         { map: 'ridge', card: { title: 'DEAD WINTER', sub: 'Black Ridge  -  The frozen north' } },
+        { cine: 'ridgeArrive' },
         { talk: [
           { who: 'narr', text: 'Three days of snow. A black wall on the ridge, lit like a prison. Floodlights sweep the slope. Something is burning on the west side.' },
           JT('That has to be it.'),
@@ -296,11 +296,12 @@
         { cine: 'wardenIntro' },
         { boss: 'warden', escort: ['guard', 'guard'], obj: 'Defeat Warden Kessler', ammo: 110, grenades: 3 },
         { talk: [
-          JT('The keycard. Dad...', 'shock'),
-          { who: 'rhea', text: 'Go. We will hold the door.' },
+          { who: 'narr', text: 'Kessler hits the concrete and does not move again. A keycard skids out of his coat. Where Rhea and Tomas fell, the snow is blowing in through the broken door.' },
+          JT('Rhea. Tomas. You said you would cover me.', 'grief'),
+          JT('I will not waste it. Dad, I am coming.', 'angry'),
         ] },
         { cine: 'reunion' },
-        { allies: ['mark', 'rhea', 'tomas'], talk: [
+        { allies: ['mark'], talk: [
           { who: 'sfx', text: '* Alarms start to scream across the whole facility. Red lights flash on every wall. *' },
           { who: 'mark', expr: 'angry', text: 'That is every guard in the base. Stay close, Jake. Stay behind me.' },
           JT('I have not needed anyone to stay behind for five years, Dad.', 'angry'),
@@ -310,11 +311,11 @@
         { goto: { fx: 0.93, fy: 0.52, r: 44, horde: 7 }, obj: 'Fight to the east gap', ammo: 100, pool: ['guard', 'guard', 'brute', 'runner', 'spitter'] },
         { kill: 12, obj: 'Hold the east gap', rate: 0.8, alive: 7, ammo: 100, pool: ['guard', 'guard', 'guard', 'brute', 'runner'] },
         { talk: [
-          { who: 'narr', text: 'Beyond the east wall the snow is deep and quiet. Behind them the facility burns. Four survivors stand on the ridge, breathing hard.' },
+          { who: 'narr', text: 'Beyond the east wall the snow is deep and quiet. Behind them the facility burns. Father and son stand on the ridge, breathing hard.' },
           { who: 'mark', expr: 'grief', text: 'Five years. I thought I had lost you both.' },
           JT('Mum is gone, Dad. But the farm held. I held it.', 'grief'),
           { who: 'mark', expr: 'smile', text: 'You did better than I ever did. I am so proud of you.' },
-          { who: 'rhea', text: 'Mark, what did they do to you in there?' },
+          JT('Dad, what did they do to you in there?'),
           { who: 'mark', expr: 'angry', text: 'They kept me alive because of what is in my blood. And I heard the Director talking. This was never an accident.' },
         ] },
         { doc: { title: 'DEAD SECTOR - DIRECTOR\'S ORDERS', paras: [
@@ -325,8 +326,7 @@
         { talk: [
           { who: 'mark', expr: 'angry', text: 'Sector Zero. That is where it began. That is where it ends.' },
           JT('Then we go together.'),
-          { who: 'tomas', text: 'I have got a truck and a full tank.' },
-          { who: 'rhea', text: 'And I know the way. Let us finish this.' },
+          { who: 'mark', expr: 'grief', text: 'Rhea and Tomas gave everything to get us out. We finish what they started.' },
         ] },
         { end: true },
       ],
@@ -404,6 +404,11 @@
       const S = this.S; if (S.caseAdded) return; S.caseAdded = true; const T = this.spot(World.w * 0.612, World.h * 0.372);
       S.gunCase = { x: T.x - 16, y: T.y + 18, angle: 0.08, img: window.StoryCast.gunCase(0), key: 'gunCase' }; S.props.push(S.gunCase);
     },
+    // Part 2 Chapter 2: the wrecked army transport the clue is found in
+    setupConvoy() {
+      const S = this.S; if (S.convoy) return; const T = this.spot(World.w * 0.22 - 90, World.h * 0.78 - 36);
+      S.convoy = { x: T.x, y: T.y, angle: 0.5, img: window.StoryCast.truck(), key: 'convoy' }; S.props.push(S.convoy); this.addSolid(T.x - 36, T.y - 22, 72, 44);
+    },
     setupLabDoor() {
       const S = this.S; if (S.doorAdded) return; S.doorAdded = true; const D = this.spot(World.w * 0.74, World.h * 0.34 - 46);
       S.props.push({ x: D.x, y: D.y, angle: 0, img: window.StoryCast.labDoor() });
@@ -437,6 +442,7 @@
       if (st.allies) this.setAllies(g, st.allies); else this.syncAllies(g);
       if (st.prop === 'labdoor') this.setupLabDoor();
       if (st.prop === 'gunCase') this.setupGunCase();
+      if (st.prop === 'convoy') this.setupConvoy();
       if (st.cine) { this.runCine(g, st.cine); return; }
       if (st.card) { this.setObj(''); ZS.Input.reset(); ZS.Story.card(st.card.title, st.card.sub, () => this.next(g)); return; }
       if (st.talk) { this.setObj(''); ZS.Input.reset(); ZS.Story.say(st.talk, () => this.next(g), st.scene ? { scene: st.scene } : null); return; }
@@ -483,6 +489,12 @@
       if (st.boss) {
         S.bossT -= dt;
         if (!S.boss && S.bossT <= 0) { if (g.spawnZombie(st.boss)) { S.boss = g.zombies.find((z) => z.type === st.boss) || null; if (S.boss) { S.boss.keepBody = true; (st.escort || []).forEach((t, k) => { const q = SM.spot(S.boss.x + (k ? 28 : -28), S.boss.y + 24); const e = new ZS.Zombie(t, q.x, q.y, S.ch.level, g.mods); g.zombies.push(e); }); } } else S.bossT = 0.5; }
+        // Warden Kessler cuts down Jake's two companions during the fight
+        if (S.boss && !S.boss.dead && st.boss === 'warden' && S.boss.maxHp) {
+          const hr = S.boss.hp / S.boss.maxHp;
+          if (!S.tomasDown && hr < 0.68) { S.tomasDown = true; this.killAlly(g, 'tomas', [{ who: 'sfx', text: '* Kessler slams through the sandbags and crushes Tomas against the wall. *' }, { who: 'tomas', text: 'Argh... Go, kid. Do not stop...' }, JT('Tomas!', 'shock')]); }
+          else if (!S.rheaDown && hr < 0.34) { S.rheaDown = true; this.killAlly(g, 'rhea', [{ who: 'sfx', text: '* A burst of flechettes tears across the yard. Rhea drops to her knees, still firing. *' }, { who: 'rhea', text: 'Finish him, Jake. Find your father. Tell him... we tried.' }, JT('Rhea! No!', 'scared')]); }
+        }
         if (S.boss && (S.boss.dead || g.zombies.indexOf(S.boss) < 0)) {
           if (!S.deadT) S.deadT = 2.2; // let the body lie there for a moment
           S.deadT -= dt; if (S.deadT <= 0) { g.zombies.length = 0; ZS.Audio.play('clear'); this.next(g); }
@@ -575,6 +587,12 @@
     syncAllies(g) {
       const S = this.S, p = g.player; if (!S || !S.allyKinds) return; S.allies = S.allies || [];
       S.allyKinds.forEach((k, i) => { if (S.allies.some((a) => a.kind === k)) return; const q = this.spot(p.x + 30 + i * 18, p.y + 26); S.allies.push({ kind: k, x: q.x, y: q.y, angle: 0, cd: 0.5 + i * 0.2, anim: 0, moving: false, radius: 6, slot: 2.4 + i * 1.9 }); });
+    },
+    killAlly(g, kind, lines) {
+      const S = this.S, a = (S.allies || []).find((q) => q.kind === kind); if (!a) return;
+      S.allies = S.allies.filter((q) => q !== a); S.allyKinds = (S.allyKinds || []).filter((k) => k !== kind);
+      g.fx.goreBurst(a.x, a.y, a.angle, false, 'blood'); ZS.Audio.play('zdie'); g.addShake && g.addShake(5);
+      ZS.Input.reset(); ZS.Story.say(lines, () => {});
     },
     allyUpdate(g, dt) {
       const S = this.S; if (!S || !S.allies || !S.allies.length || S.cine || this.talking()) return;
@@ -806,6 +824,83 @@
     ];
   };
 
+
+  // ---- Part 2, Chapter 2 cutscenes: Jake's truck, the clue, and the long drive north ----
+  const mkTruck = (x, y) => ({ x, y, angle: 0, img: window.StoryCast.farmTruck(), key: 'truck' });
+  const drive = (g, tr, n, at) => { const o = []; for (let i = 0; i < n; i++) o.push({ k: 'do', fn: () => { g.fx.dust(tr.x - 16, tr.y, 4); if (i % 4 === 0) ZS.Audio.play('groan'); } }, { k: 'wait', t: 0.33 }); return o; };
+
+  // Jake rolls into the overgrown city in Grandpa's truck and gets out where the road ends.
+  SM.CINES.cityArrive = (g, S, G) => {
+    const p = g.player, tr = mkTruck(40, 600), stop = { x: 640, y: 602 };
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; S.hidePlayer = true; S.props.push(tr); p.x = tr.x; p.y = tr.y; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; ZS.Audio.play('groan'); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'narr', text: 'North of Ashbury the highway runs out. Grandpa\'s old pickup rattles up the cracked road into a city the forest has swallowed whole.' }] },
+      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: stop.x, y: stop.y, sp: 70, done: false })); } },
+      ...drive(g, tr, 18),
+      { k: 'wait', t: 0.6 },
+      { k: 'do', fn: () => { ZS.Audio.play('clang'); S.hidePlayer = false; p.x = tr.x - 4; p.y = tr.y + 24; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
+      { k: 'move', a: p, x: tr.x + 40, y: tr.y + 30, sp: 50 },
+      { k: 'say', lines: [JT('The road ends here. Vines have eaten it.', 'neutral'), JT('From here it is on foot. Quietly.', 'neutral')] },
+    ];
+  };
+
+  // The dead driver of an army convoy: Jake finds the clue to where his father is.
+  SM.CINES.clueFind = (g, S, G) => {
+    const p = g.player, T = S.convoy || SM.spot(300, 900), body = { x: T.x + 46, y: T.y + 38 };
+    const dead = SM.actor('soldier', body.x, body.y, 0.3); dead.frame = 2;
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; p.moving = false; } },
+      { k: 'wait', t: 0.4 },
+      { k: 'move', a: p, x: body.x - 22, y: body.y - 6, sp: 50 },
+      { k: 'say', lines: [{ who: 'narr', text: 'An army transport lies wrecked in the weeds, wrapped in ivy. A soldier sits slumped against the wheel. A clipboard is wedged under his arm.' }, JT('Military. The same trucks that took Dad.', 'shock')] },
+      { k: 'move', a: p, x: body.x - 10, y: body.y - 2, sp: 30 },
+      { k: 'do', fn: () => { ZS.Audio.play('pickup'); } },
+      { k: 'wait', t: 0.6 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The soldier\'s radio crackles in the dead man\'s belt. *' }, { who: 'unk', text: '...Convoy Nine... Black Ridge intake... one civilian aboard... do not stop... do not engage...' }, JT('Black Ridge.', 'shock')] },
+      { k: 'move', a: p, x: body.x - 40, y: body.y - 26, sp: 50 },
+      { k: 'wait', t: 0.4 },
+    ];
+  };
+
+  // Every nest wakes up. Jake runs back to the truck and drives out of the city.
+  SM.CINES.leaveCity = (g, S, G) => {
+    const p = g.player, tr = (S.props || []).find((q) => q.key === 'truck') || (S.props.push(mkTruck(0, 0)), S.props[S.props.length - 1]), spot = { x: 1200, y: 606 }, out = { x: 1750, y: 606 };
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; } },
+      { k: 'fade', fn: () => { tr.x = spot.x; tr.y = spot.y; tr.angle = 0; p.x = spot.x - 90; p.y = spot.y + 40; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The whole city is roaring behind him. Jake sprints the last stretch to the truck, shotgun clattering against his back. *' }] },
+      { k: 'move', a: p, x: tr.x - 10, y: tr.y + 20, sp: 90 },
+      { k: 'do', fn: () => { S.hidePlayer = true; p.x = tr.x; p.y = tr.y; ZS.Audio.play('clang'); } },
+      { k: 'wait', t: 0.6 },
+      { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(4); g.fx.dust(tr.x - 20, tr.y, 10); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The engine catches on the second try. *' }, JT('Go, go, go!', 'scared')] },
+      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: out.x, y: out.y, sp: 110, done: false })); } },
+      ...drive(g, tr, 14),
+      { k: 'fade', fn: () => { S.hidePlayer = false; } },
+    ];
+  };
+
+  // The truck dies on the road up to Black Ridge. Jake finishes the trip on foot.
+  SM.CINES.ridgeArrive = (g, S, G) => {
+    const p = g.player, tr = mkTruck(10, 1000), stop = { x: 190, y: 1000 };
+    return [
+      { k: 'do', fn: () => { g.zombies.length = 0; S.hidePlayer = true; S.props.push(tr); p.x = tr.x; p.y = tr.y; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; ZS.Audio.play('groan'); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'narr', text: 'Three days of snow and switchbacks. Jake nurses the old pickup up the last frozen road toward a wall of black concrete.' }] },
+      { k: 'do', fn: () => { [tr, p].forEach((a) => S.cine.tw.push({ a, x: stop.x, y: stop.y, sp: 60, done: false })); } },
+      ...drive(g, tr, 6),
+      { k: 'do', fn: () => { tr.smoke = true; ZS.Audio.play('clang'); g.addShake && g.addShake(3); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The engine coughs, clanks, and shudders. Steam pours from under the bonnet. *' }, JT('No. No, no, no. Not now!', 'scared')] },
+      { k: 'wait', t: 0.5 },
+      { k: 'do', fn: () => { ZS.Audio.play('groan'); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'do', fn: () => { ZS.Audio.play('clang'); g.addShake && g.addShake(2); } },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The pickup gives one last wheeze and dies for good. *' }, JT('Thanks for getting me this far, Grandpa.', 'grief'), JT('Fine. On foot from here.', 'neutral')] },
+      { k: 'do', fn: () => { S.hidePlayer = false; p.x = tr.x - 4; p.y = tr.y + 24; p.angle = 0; p.moving = false; SM.addSolid(tr.x - 27, tr.y - 13, 54, 26); } },
+      { k: 'move', a: p, x: 240, y: 1012, sp: 55 },
+    ];
+  };
 
   // Part 2, Chapter 2: Warden Kessler, the facility commander, steps out in front of the cell block.
   SM.CINES.wardenIntro = bossIntro('warden', '#9ad0ff', '* A tall man in a black greatcoat and a peaked cap strides out of the command yard, two guards at his heels. His tags read KESSLER. His eyes burn cold blue. *', { who: 'rhea', text: 'That is Warden Kessler. He ran this place. Look at him...' }, 30, ['guard', 'guard']);
