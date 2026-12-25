@@ -954,7 +954,7 @@
     const p = g.player, a0 = (S.allies || []).find((q) => q.kind === 'mark') || { x: p.x - 24, y: p.y + 14 };
     const mk = SM.actor('mark', a0.x, a0.y, 0), dir = SM.actor('soldier', 950, 466, Math.PI / 2);
     return [
-      { k: 'do', fn: () => { g.zombies.length = 0; S.allies = []; S.allyKinds = []; ZS.Audio.play('groan'); } },
+      { k: 'do', fn: () => { g.zombies.length = 0; ZS.Audio.play('groan'); } },
       { k: 'move', a: p, x: 950, y: 568, sp: 60, bg: true },
       { k: 'move', a: mk, x: 912, y: 576, sp: 60 },
       { k: 'say', lines: [
@@ -973,6 +973,7 @@
       { k: 'do', fn: () => { ZS.Audio.play('bossRoar'); g.addShake && g.addShake(12); } },
       { k: 'move', a: dir, x: 950, y: 380, sp: 70 },
       { k: 'say', lines: [{ who: 'sfx', text: '* Something huge drags the Director off the catwalk. His scream stops. *' }, { who: 'mark', expr: 'angry', text: 'Jake! Here they come!' }] },
+      { k: 'do', fn: () => { const al = (S.allies || []).find((q) => q.kind === 'mark'); if (al) { al.x = mk.x; al.y = mk.y; al.cd = 0.6; } } },
     ];
   };
   SM.CINES.zeroIntro = bossIntro('patientzero', '#9aff6a', '* The tank is empty. A pale, wasted figure unfolds itself from the wreckage, tubes trailing from its arms. It looks at Jake, then at Mark, and smiles. *', { who: 'mark', expr: 'shock', text: 'That is Zero. Do not let it touch you, Jake.' }, 30, []);
