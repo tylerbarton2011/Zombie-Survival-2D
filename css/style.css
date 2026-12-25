@@ -606,3 +606,7 @@ body.story-cine #hud { visibility: hidden; }
 .sdoc s { text-decoration: none; background: #111; color: #111; padding: 0 3px; user-select: none; }
 .sdoc-st { position: absolute; top: 14px; right: 18px; color: #b01818; border: 3px solid #b01818; padding: 2px 8px; font-weight: bold; letter-spacing: 3px; font-size: 13px; transform: rotate(7deg); opacity: 0.85; }
 .sdoc u { position: absolute; right: 18px; bottom: 10px; text-decoration: none; font-size: 11px; letter-spacing: 2px; color: #6a6650; }
+
+#story-tabs { display: flex; gap: 10px; justify-content: center; margin: 8px 0 14px; }
+#story-tabs .st-tab { min-width: 130px; opacity: 0.6; }
+#story-tabs .st-tab.on { opacity: 1; border-color: var(--gold, #e8c040); color: var(--gold, #e8c040); }

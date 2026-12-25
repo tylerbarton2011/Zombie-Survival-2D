@@ -2,8 +2,9 @@
    Add a new entry at the TOP of CHANGELOG and bump VERSION when you release an update. */
 (function () {
   const ZS = (window.ZS = window.ZS || {});
-  ZS.VERSION = '2.38.2';
+  ZS.VERSION = '2.38.3';
   ZS.CHANGELOG = [
+    { v: '2.38.3', name: 'Story screen', notes: ['Story Mode chapters are now split into pages, one per part.'] },
     { v: '2.38.2', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.38.1', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },
     { v: '2.38.0', name: 'Behind the scenes', notes: ['More groundwork for something new. Nothing changes in the normal game yet.'] },

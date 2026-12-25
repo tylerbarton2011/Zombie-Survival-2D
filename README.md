@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.38.3 - Story screen
+
+- Story chapter list split into one page (tab) per part; players only see the parts they are allowed to play.
+
 ## v2.38.2 - Companion fix
 
 - Part 2 Chapter 3 (admin-only): Mark no longer disappears after the Director scene; he keeps fighting until the Patient Zero cutscenes.

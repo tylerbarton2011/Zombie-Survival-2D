@@ -143,9 +143,16 @@
       if (!this.allowed()) return;
       this.syncMenu(); this.renderChapters(); ZS.UI.show('story');
     },
+    // The chapter list is split into one page per part (tabs). Players only ever see the parts they are allowed to play.
     renderChapters() {
-      const box = $('story-chapters'); box.innerHTML = ''; const done = ZS.StoryMode.save().done;
-      ZS.StoryMode.CHAPTERS.filter((ch) => this.chapterAllowed(ch)).forEach((ch) => {
+      const box = $('story-chapters'), tabs = $('story-tabs'); box.innerHTML = ''; tabs.innerHTML = ''; const done = ZS.StoryMode.save().done;
+      const list = ZS.StoryMode.CHAPTERS.filter((ch) => this.chapterAllowed(ch)), parts = Array.from(new Set(list.map((c) => c.part))).sort();
+      if (parts.indexOf(this.part) < 0) this.part = parts[0] || 1;
+      if (parts.length > 1) parts.forEach((pt) => {
+        const t = document.createElement('button'); t.className = 'btn st-tab' + (pt === this.part ? ' on' : ''); t.textContent = 'PART ' + pt;
+        t.addEventListener('click', () => { this.part = pt; this.renderChapters(); }); tabs.appendChild(t);
+      });
+      list.filter((ch) => ch.part === this.part).forEach((ch) => {
         const b = document.createElement('button'); b.className = 'btn st-ch' + (ch.locked ? ' locked' : ''); b.disabled = !!ch.locked;
         b.innerHTML = '<small>PART ' + ch.part + ' - CHAPTER ' + (ch.no || ch.id) + '</small><b>' + ch.title + '</b><em>' + (done[ch.id] ? 'COMPLETED' : ch.sub) + '</em>';
         b.addEventListener('click', () => ZS.StoryMode.start(ch.id));
