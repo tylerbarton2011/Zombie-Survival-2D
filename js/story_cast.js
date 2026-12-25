@@ -204,6 +204,16 @@ window.StoryCast = (function () {
     px(g, pal.skin || '#c8a07a', c + 5, 12, 1, 4);
     if (pal.veins) { px(g, '#1a2a1a', c + 3, 9, 1, 3); px(g, '#1a2a1a', c + 6, 17, 1, 3); px(g, pal.veins, c + 2, 12, 1, 1); }
   }
+  // a pool of blood (n = 0 small .. 3 large), and a soft glow / scorch mark for effects
+  function bloodPool(n) {
+    const r = [14, 22, 32, 42][Math.max(0, Math.min(3, n))], w = r * 2 + 8, cv = document.createElement('canvas'); cv.width = w; cv.height = w; const g = cv.getContext('2d'), c = w / 2;
+    const blob = (rad, col, jit, seed) => { g.fillStyle = col; let v = seed; for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { v = (v * 16807) % 2147483647; const d = Math.sqrt(x * x + y * y), edge = rad - jit * ((v / 2147483647)); if (d <= edge) g.fillRect(Math.round(c + x), Math.round(c + y), 1, 1); } };
+    blob(r, '#3a0606', r * 0.22, 11); blob(Math.round(r * 0.86), '#5c0a0a', r * 0.16, 23); blob(Math.round(r * 0.55), '#7a1212', r * 0.12, 37);
+    g.fillStyle = 'rgba(255,120,120,0.25)'; g.fillRect(Math.round(c - r * 0.3), Math.round(c - r * 0.35), Math.max(2, Math.round(r * 0.25)), 2);
+    return cv;
+  }
+  function glow(r, col) { const w = r * 2, cv = document.createElement('canvas'); cv.width = w; cv.height = w; const g = cv.getContext('2d'), gr = g.createRadialGradient(r, r, 1, r, r, r); gr.addColorStop(0, col); gr.addColorStop(0.45, col.replace(/[\d.]+\)$/, '0.35)')); gr.addColorStop(1, col.replace(/[\d.]+\)$/, '0)')); g.fillStyle = gr; g.fillRect(0, 0, w, w); return cv; }
+  function scorch(r, col) { const w = r * 2 + 4, cv = document.createElement('canvas'); cv.width = w; cv.height = w; const g = cv.getContext('2d'); let v = 7; for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { v = (v * 16807) % 2147483647; const d = Math.sqrt(x * x + y * y); if (d <= r - (v / 2147483647) * r * 0.35) { g.fillStyle = d < r * 0.5 ? 'rgba(8,10,8,0.85)' : col; g.fillRect(Math.round(r + 2 + x), Math.round(r + 2 + y), 1, 1); } } return cv; }
   // Mark lying on the ground (top down, 44x22)
   function markBody() {
     const cv = document.createElement('canvas'); cv.width = 44; cv.height = 22; const g = cv.getContext('2d');
@@ -357,5 +367,5 @@ window.StoryCast = (function () {
     ell(g, HR, c - 0.5, 14, 3.8, 5.4); px(g, HR, c + 2, 10, 2, 1); px(g, HR, c + 2, 18, 2, 1); px(g, HL, c - 2, 11, 2, 1);
     px(g, SK, c + 3, 12, 2, 5); px(g, '#2a1a12', c + 4, 12, 1, 1); px(g, '#2a1a12', c + 4, 16, 1, 1);
   }
-  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, allyTop, markBody, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
+  return { jake, jakeTeen, wife, wifeTop, soldier, soldierTop, tech, techTop, guardTop, allyTop, markBody, bloodPool, glow, scorch, bag, labDoor, truck, pendant, gunCase, itemKnife, itemPack, itemShells, farmTruck, kitchen: KITCHEN, drawScene };
 })();

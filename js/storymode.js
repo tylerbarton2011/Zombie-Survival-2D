@@ -355,6 +355,7 @@
         ] },
         { cine: 'zeroIntro' },
         { boss: 'patientzero', obj: 'Defeat Patient Zero', ammo: 140, grenades: 4 },
+        { cine: 'zeroDeath' },
         { cine: 'markTurns' },
         { cine: 'finale' },
         { end: true },
@@ -976,6 +977,36 @@
   };
   SM.CINES.zeroIntro = bossIntro('patientzero', '#9aff6a', '* The tank is empty. A pale, wasted figure unfolds itself from the wreckage, tubes trailing from its arms. It looks at Jake, then at Mark, and smiles. *', { who: 'mark', expr: 'shock', text: 'That is Zero. Do not let it touch you, Jake.' }, 30, []);
 
+  // Patient Zero's death: he drops to his knees, green light tears out of him, and he comes apart in a column of light.
+  SM.CINES.zeroDeath = (g, S, G) => {
+    const p = g.player, z = S.boss || { x: p.x + 70, y: p.y }, zx = z.x, zy = z.y, SC = window.StoryCast;
+    const gl = { x: zx, y: zy, angle: 0, img: SC.glow(24, 'rgba(154,255,106,0.7)'), key: 'zglow' };
+    const pulse = (i) => ({ k: 'do', fn: () => { const r = 24 + i * 14; gl.img = SC.glow(r, 'rgba(154,255,106,' + Math.min(0.95, 0.5 + i * 0.1) + ')'); g.fx.ring && g.fx.ring(zx, zy, 16 + i * 6, '#9aff6a'); g.fx.burst && g.fx.burst(zx, zy, 6 + i * 3, '#9aff6a'); g.addShake && g.addShake(2 + i * 1.5); ZS.Audio.play('groan'); } });
+    const acts = [
+      { k: 'do', fn: () => { g.zombies.length = 0; g.bullets.length = 0; g.spits.length = 0; p.angle = Math.atan2(zy - p.y, zx - p.x); S.props.push(gl); ZS.Audio.play('bossRoar'); } },
+      { k: 'wait', t: 0.6 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* Patient Zero drops to his knees. Green light spills out of every crack in his skin. *' }] },
+    ];
+    for (let i = 0; i < 7; i++) acts.push(pulse(i), { k: 'wait', t: Math.max(0.12, 0.5 - i * 0.07) });
+    acts.push(
+      { k: 'do', fn: () => {
+        gl.img = SC.glow(130, 'rgba(230,255,220,1)'); ZS.Audio.play('bossRoar'); g.addShake && g.addShake(18);
+        [20, 38, 60, 90, 130].forEach((r, i) => g.fx.ring && g.fx.ring(zx, zy, r, i % 2 ? '#ffffff' : '#9aff6a')); g.fx.burst && g.fx.burst(zx, zy, 60, '#cfffb0'); g.fx.dust(zx, zy, 24);
+        S.bodies = (S.bodies || []).filter((b) => b.type !== 'patientzero');
+        S.props.splice(S.props.indexOf(gl), 0, { x: zx, y: zy, angle: 0, img: SC.scorch(40, 'rgba(30,60,30,0.6)'), key: 'zscorch' });
+      } },
+      { k: 'wait', t: 0.35 },
+      { k: 'do', fn: () => { gl.img = SC.glow(70, 'rgba(154,255,106,0.5)'); } },
+      { k: 'wait', t: 0.35 },
+      { k: 'do', fn: () => { gl.img = SC.glow(36, 'rgba(154,255,106,0.3)'); } },
+      { k: 'wait', t: 0.35 },
+      { k: 'do', fn: () => { S.props.splice(S.props.indexOf(gl), 1); g.fx.dust(zx, zy, 14); } },
+      { k: 'wait', t: 0.8 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* He comes apart in a column of green light. The ash lifts off the ground and drifts away on the wind. Nothing is left of him but a scorch in the concrete. *' }, { who: 'mark', expr: 'neutral', text: 'It is over. It is finally over.' }] },
+    );
+    return acts;
+  };
+
   // Patient Zero is down, but Mark has been infected with the stronger strain. Jake has to put him down.
   SM.CINES.markTurns = (g, S, G) => {
     const p = g.player, a0 = (S.allies || []).find((q) => q.kind === 'mark') || { x: p.x - 24, y: p.y + 14 };
@@ -1003,16 +1034,22 @@
       { k: 'do', fn: () => { p.angle = Math.atan2(mk.y - p.y, mk.x - p.x); } },
       { k: 'wait', t: 1.2 },
       { k: 'do', fn: () => { ZS.Audio.play('pistol'); g.addShake && g.addShake(8); g.fx.burst && g.fx.burst(mk.x, mk.y, 8, '#ffffff'); } },
-      { k: 'wait', t: 1.6 },
+      { k: 'do', fn: () => {
+        S.actors.splice(S.actors.indexOf(mk), 1); const SC = window.StoryCast, pool = { x: mk.x, y: mk.y + 2, angle: 0.4, img: SC.bloodPool(0), key: 'mpool' };
+        S.props.push(pool, { x: mk.x, y: mk.y, angle: 0.3, img: SC.markBody(), key: 'markbody' }); ZS.Audio.play('hit'); g.addShake && g.addShake(4);
+        [1, 2, 3].forEach((n, i) => setTimeout(() => { pool.img = SC.bloodPool(n); }, 700 + i * 900));
+      } },
+      { k: 'wait', t: 3.4 },
+      { k: 'say', lines: [{ who: 'sfx', text: '* The shot echoes across the pit, and then there is only the wind. *' }, JT('Dad...', 'grief'), JT('I am sorry. I am so sorry.', 'grief')] },
     ];
   };
 
   // The end: Jake alone in the wasteland holding his father, and the world zooms out into nothing.
   SM.CINES.finale = (g, S, G) => {
-    const p = g.player, site = { x: 260, y: 300 }, body = { x: site.x + 12, y: site.y + 6, angle: 0.25, img: window.StoryCast.markBody(), key: 'markbody' };
+    const p = g.player, site = { x: 260, y: 300 }, body = { x: site.x + 12, y: site.y + 6, angle: 0.25, img: window.StoryCast.markBody(), key: 'markbody' }, pool = { x: site.x + 14, y: site.y + 9, angle: 0.3, img: window.StoryCast.bloodPool(3), key: 'mpool' };
     const cv = g.canvas;
     return [
-      { k: 'fade', fn: () => { g.zombies.length = 0; S.actors.length = 0; S.props.push(body); p.x = site.x - 8; p.y = site.y; p.angle = 0; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } },
+      { k: 'fade', fn: () => { g.zombies.length = 0; S.actors.length = 0; S.props = S.props.filter((q) => q.key !== 'markbody' && q.key !== 'mpool'); S.props.push(pool, body); p.x = site.x - 8; p.y = site.y; p.angle = 0; p.moving = false; g.cam.fx = p.x - g.vw / 2; g.cam.fy = p.y - g.vh / 2; } },
       { k: 'wait', t: 1.5 },
       { k: 'say', lines: [
         { who: 'narr', text: 'The alarms died hours ago. The fires burned out. Out in the ash there is nothing left to fight.' },

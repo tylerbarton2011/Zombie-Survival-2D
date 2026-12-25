@@ -46,6 +46,10 @@ Log in, then use **Multiplayer** on the main menu.
 - **How it works:** accounts, friends, lobbies and the connection handshake go through the `/api/mp` serverless function (state kept in Vercel Blob). The game itself runs peer-to-peer over WebRTC: the host simulates the world and streams it to the other players 20 times a second, while clients send their input. Teammates share zombies, loot and score; coins and upgrades are per player.
 - **Limits:** the host's tab must stay in the foreground. Players behind strict NATs may not be able to connect because the game uses free STUN servers only (no TURN relay).
 
+## v2.38.1 - Finale polish
+
+- Part 2 Chapter 3 (admin-only): Mark leaves a growing blood pool; Patient Zero now has a death cutscene.
+
 ## v2.38.0 - Dead Sector
 
 - Part 2 Chapter 3 (admin-only, the finale): new `groundzero` map, Patient Zero boss, Director scene, Mark's turn and the closing zoom-out cutscene.
